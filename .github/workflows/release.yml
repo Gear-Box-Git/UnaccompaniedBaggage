@@ -1,6 +1,7 @@
 name: Release
 # Pushing a tag such as v1.0.0 builds every download, publishes them with checksums,
 # then downloads each one from the release page and plays it on its own system.
+# The Mac file joins the release by itself, because GitHub's Macs can take long to become free.
 on:
   push: { tags: ['v*'] }
   workflow_dispatch:
@@ -11,7 +12,7 @@ jobs:
   build:
     strategy:
       matrix:
-        include: [{ os: ubuntu-latest, what: web }, { os: ubuntu-latest, what: desktop }, { os: windows-latest, what: desktop }, { os: macos-latest, what: desktop }]
+        include: [{ os: ubuntu-latest, what: web }, { os: ubuntu-latest, what: desktop }, { os: windows-latest, what: desktop }]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -45,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{ os: ubuntu-latest, file: web }, { os: ubuntu-latest, file: linux-x64 }, { os: windows-latest, file: windows-x64 }, { os: macos-latest, file: macos-arm64 }]
+        include: [{ os: ubuntu-latest, file: web }, { os: ubuntu-latest, file: linux-x64 }, { os: windows-latest, file: windows-x64 }]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
@@ -65,3 +66,30 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "verify-${{ matrix.file }}", path: out/smoke }
+  mac:
+    needs: publish
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with: { ref: "${{ env.TAG }}" }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck && npm test && npm run build && node tools/package.mjs desktop
+      - name: Play it before it goes anywhere
+        run: node tools/smoke.mjs release/*.zip out/before
+      - name: Add it and its checksum to the release
+        run: |
+          mkdir sums && gh release download "$TAG" -p SHA256SUMS.txt -D sums
+          grep -v macos sums/SHA256SUMS.txt > sums/new || true
+          (cd release && shasum -a 256 *.zip) >> sums/new && mv sums/new sums/SHA256SUMS.txt
+          gh release upload "$TAG" release/*.zip sums/SHA256SUMS.txt --clobber
+      - name: Download it from the release page and play it again
+        run: |
+          mkdir get && cd get && gh release download "$TAG" -p "*-macos-arm64.zip" -p SHA256SUMS.txt
+          grep macos SHA256SUMS.txt | shasum -a 256 -c -
+          cd .. && node tools/smoke.mjs get/*.zip out/smoke
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: verify-macos-arm64, path: out }
