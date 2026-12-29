@@ -253,7 +253,8 @@ const tests = {
       await g.get('localStorage.setItem("unaccompanied-baggage", JSON.stringify({ ...JSON.parse(localStorage.getItem("unaccompanied-baggage")), seen: ["intro"] }))'); await page.reload(); await page.waitForFunction('window.ub', null, { polling: 100, timeout: 30000 * SLOW }); await watch();
       await page.locator(`.title button:has-text("${b}")`).first().dblclick(); await g.until('ub.screen() === "scene"'); await skip(); await g.until(`ub.screen() === "${b === 'Continue' ? 'play' : 'board'}"`); ok(`${b} first shows a scene that was missed`, (await g.get('log.join()')) === 'checkin'); await clear();
     }
-    await g.get('ub.go("title")'); const other = await g.ctx.newPage(); await other.goto(url); await other.waitForFunction('window.ub', null, { polling: 100, timeout: 30000 * SLOW });
+    // The first page waits on a still menu, so that two moving title scenes do not fight over a machine without a graphics card.
+    await g.get('ub.go("title"); ub.go("board")'); const other = await g.ctx.newPage(); await other.goto(url); await other.waitForFunction('window.ub', null, { polling: 100, timeout: 30000 * SLOW });
     await other.evaluate('ub.shell.saves.result("belts-1", { passed: true, gold: true, home: 6, seconds: 30 }); ub.shell.saves.data.settings.textSize = 1.2; ub.shell.saves.write()'); await g.until('ub.shell.saves.best("belts-1").gold'); ok('a second tab is heard at once', await g.get('document.documentElement.style.getPropertyValue("--scale") === "1.2"'));
     await g.get('ub.shell.saves.result("belts-3", { passed: true, gold: false, home: 5, seconds: 30 })'); const l = await other.evaluate('JSON.parse(localStorage.getItem("unaccompanied-baggage")).levels'); ok('and both keep what they won', l['belts-1'].gold && l['belts-3'].passed && l['checkin-1'].passed);
     await other.close(); await g.close();
