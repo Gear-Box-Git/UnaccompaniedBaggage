@@ -151,7 +151,7 @@ const tests = {
     for (let i = 0; i < 6 && (await g.get('ub.play.actors[1].bag')) !== 0; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(40); }
     await page.keyboard.press('KeyM'); const p = await g.where(1); await page.mouse.move(p.x, p.y); await page.mouse.click(p.x, p.y); await page.waitForTimeout(80 * SLOW);
     const s = await g.state(); ok('each gives theirs to a bag', s.bags[0].items[0] === 'spring' && s.bags[1].items[0] === 'ladder');
-    await page.keyboard.down('KeyO'); await page.keyboard.down('KeyA'); await page.waitForTimeout(120 * SLOW); ok('both see where theirs would reach', await g.get('ub.play.actors.every((a) => a.aim) && ub.view.ghosts.every((q) => q.busy)')); if (shots) await page.screenshot({ path: `${shots}/two-aim.png` }); await page.keyboard.press('KeyS'); await page.keyboard.up('KeyA');
+    await page.keyboard.down('KeyO'); await page.keyboard.down('KeyA'); ok('both see where theirs would reach', await g.until('ub.play.actors.every((a) => a.aim) && ub.view.ghosts.every((q) => q.busy)', null, 10000).then(() => true, () => false)); if (shots) await page.screenshot({ path: `${shots}/two-aim.png` }); await page.keyboard.press('KeyS'); await page.keyboard.up('KeyA');
     await page.keyboard.up('KeyO'); await page.waitForTimeout(80 * SLOW); ok('player 2 can open him', (await g.state()).bags[0].open);
     await g.close();
   },

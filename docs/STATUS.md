@@ -10,7 +10,7 @@ Everything in the brief is built. Releases come from tags: `.github/workflows/re
 
 ## Not checked
 - Real controllers, phones, screen readers, Firefox and Safari. Sound has been measured, not heard.
-- Frame rate on a real graphics card. The closest figure is 52 frames a second with 60 bags out on GitHub's virtual Mac. The rules take about 0.03 ms a tick with 60 bags, and a crowded picture 74 to 80 draw calls.
+- Frame rate on a real graphics card. The closest figure is 52 to 57 frames a second with 60 bags out on GitHub's virtual Mac. The rules take about 0.03 ms a tick with 60 bags, and a crowded picture 74 to 80 draw calls.
 - Nobody outside the project, and no child, has played it yet.
 
 ## Known limits
