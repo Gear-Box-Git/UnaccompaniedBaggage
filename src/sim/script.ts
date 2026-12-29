@@ -11,6 +11,7 @@
  * Conditions: x>=N x<=N y>=N y<=N, right left (walking direction), out (has left the hatch),
  * ground air climb float ride home lost open closed frozen docked packed (has an item).
  * "any packed" is true once some bag meets every condition: handy for tips.
+ * "any open y>=5 and home>=4" needs both halves to be true.
  * "wait a|b ..." is not supported on purpose: answers should be simple.
  */
 import { ITEM_KINDS, SUB, TPS, type Bag, type Command, type ItemKind, type SimEvent, type SimState } from './types';
@@ -45,6 +46,8 @@ function bagTest(cond: string): (b: Bag, s: SimState, L: Level) => boolean {
 
 /** Turns "1 x>=7 closed" or "home>=3" into a test. Throws on nonsense. */
 export function parseCondition(text: string): (s: SimState, L: Level) => boolean {
+  const parts = text.split(/\s+and\s+/);
+  if (parts.length > 1) { const all = parts.map(parseCondition); return (s, L) => all.every((t) => t(s, L)); }
   const a = text.trim().split(/\s+/), c = /^(home|lost)>=(\d+)$/.exec(a[0] ?? '');
   if (c) { const n = Number(c[2]), f = c[1] === 'home' ? homeCount : lostCount; return (s) => f(s) >= n; }
   const i = Number(a[0]) - 1, tests = a.slice(1).map(bagTest);

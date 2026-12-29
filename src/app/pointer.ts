@@ -63,7 +63,8 @@ export class Pointer {
     }
     g.px = p.x; g.py = p.y;
   }
-  private hover(p: { x: number; y: number }, touch: boolean) { const a = this.me, b = this.bagFor(p, touch); a.bag = b ? b.id : -1; a.aim = b ? b.dir : 0; }
+  /** Anyone can be given anything, so carrying an item over a bag promises nothing yet. What it would do shows when he is flicked. */
+  private hover(p: { x: number; y: number }, touch: boolean) { const a = this.me, b = this.bagFor(p, touch); a.bag = b ? b.id : -1; a.aim = 0; }
   private up(e: PointerEvent) {
     const g = this.grips.get(e.pointerId), p = this.at(e), a = this.me, { play } = this; if (!g) return;
     this.grips.delete(e.pointerId);

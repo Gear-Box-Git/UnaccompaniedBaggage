@@ -83,7 +83,7 @@
  ],
  "tips": [
   {
-   "text": "Metal gate. A magnet holds it open",
+   "text": "Metal door. A magnet holds it open",
    "x": 13.5,
    "y": 4,
    "when": "1 ground",

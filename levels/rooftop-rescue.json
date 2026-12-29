@@ -77,6 +77,16 @@
    "on": 3,
    "off": 5,
    "offset": 2
+  },
+  {
+   "x": 4,
+   "y": 9.4,
+   "w": 4,
+   "h": 2,
+   "v": 0.7,
+   "on": 900,
+   "off": 0,
+   "offset": 0
   }
  ],
  "hints": [
@@ -90,10 +100,10 @@
    "pack 1 umbrella",
    "wait 2 out",
    "pack 2 cactus",
-   "wait 1 air x>=7",
+   "wait 1 x>=5.8",
    "open 1 right",
    "wait 1 y<=7.95",
-   "wait 2 x>=6.5",
+   "wait 2 x>=6.3",
    "open 2 right",
    "wait 1 ground",
    "pack 1 spring",
@@ -117,10 +127,10 @@
    "pack 1 umbrella",
    "wait 2 out",
    "pack 2 cactus",
-   "wait 1 air x>=7",
+   "wait 1 x>=5.8",
    "open 1 right",
    "wait 1 y<=7.95",
-   "wait 2 x>=6.5",
+   "wait 2 x>=6.3",
    "open 2 right",
    "wait 1 ground",
    "pack 1 spring",
@@ -147,5 +157,14 @@
    "wait 1 y>=3 x>=19",
    "close 4"
   ]
- }
+ },
+ "tips": [
+  {
+   "text": "A light breeze here nudges open umbrellas over the edge",
+   "x": 6,
+   "y": 10.6,
+   "when": "1 x>=2",
+   "until": "any open"
+  }
+ ]
 }

@@ -29,9 +29,9 @@ describe('save', () => {
     a.result('belts-2', { passed: false, gold: false, home: 2, seconds: 3 });
     expect(new Saves(s).best('belts-2')).toMatchObject({ passed: true, gold: true, home: 7, time: 40, goldTime: 50 });
   });
-  it('erases progress but not settings or home-made levels', () => {
+  it('erases progress but not settings, home-made levels or half-built ones', () => {
     const { s, m } = shelf(), a = new Saves(s); m.set('unaccompanied-baggage-levels', '[]'); m.set('unaccompanied-baggage-editor', '{}'); a.data.settings.music = 0.1; a.result('x', gold); a.saw('intro'); a.erase();
-    const b = new Saves(s); expect(b.data.levels).toEqual({}); expect(b.data.seen).toEqual([]); expect(b.data.settings.music).toBe(0.1); expect(m.has('unaccompanied-baggage-levels')).toBe(true); expect(m.has('unaccompanied-baggage-editor')).toBe(false);
+    const b = new Saves(s); expect(b.data.levels).toEqual({}); expect(b.data.seen).toEqual([]); expect(b.data.settings.music).toBe(0.1); expect(m.has('unaccompanied-baggage-levels')).toBe(true); expect(m.get('unaccompanied-baggage-editor')).toBe('{}');
   });
   it('keeps what two tabs did, in either order', () => {
     const { s } = shelf(), a = new Saves(s), b = new Saves(s);

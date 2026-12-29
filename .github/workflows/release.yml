@@ -15,7 +15,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
         with: { ref: "${{ env.TAG }}" }
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
@@ -26,15 +26,15 @@ jobs:
         run: test "v$(node -p "require('./package.json').version")" = "$TAG"
         shell: bash
       - run: node tools/package.mjs ${{ matrix.what }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with: { name: "files-${{ matrix.os }}-${{ matrix.what }}", path: release/*.zip, compression-level: 0 }
   publish:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
         with: { ref: "${{ env.TAG }}" }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with: { path: release, merge-multiple: true }
       - run: cd release && sha256sum *.zip | tee SHA256SUMS.txt
       - name: Notes from the changelog
@@ -49,7 +49,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
         with: { ref: "${{ env.TAG }}" }
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
@@ -62,6 +62,6 @@ jobs:
         run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: node tools/smoke.mjs get/*.zip out/smoke
         shell: bash
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "verify-${{ matrix.file }}", path: out/smoke }

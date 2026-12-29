@@ -67,27 +67,27 @@
   },
   {
    "text": "Near the wall, flick him towards it",
-   "bag": 1,
-   "when": "1 packed x>=5",
+   "bag": "packed",
+   "when": "any packed closed x>=5 y<=2 ground",
    "until": "any open"
   },
   {
    "text": "One more wall. Somebody needs the second ladder",
    "x": 13,
    "y": 6.5,
-   "when": "2 y>=5 ground",
-   "until": "2 packed"
+   "when": "any y>=5 ground",
+   "until": "any packed y>=5"
   },
   {
-   "text": "Close him, and he walks on with his ladder",
-   "bag": 1,
-   "when": "home>=4",
-   "until": "1 closed"
+   "text": "Close him. He turns round and goes back for his friend",
+   "bag": "packed",
+   "when": "any open y>=5 ground and home>=4",
+   "until": "any packed closed and home>=4"
   }
  ],
  "hints": [
-  "Everyone can use a ladder, except the bag who is holding it up. But a bag who closes takes his ladder along with him.",
-  "A ladder works from the top of a wall too. The bag on the middle step can come back for his friend.",
+  "Open one ladder at each wall, then leave them there. Two bags stay behind, and four is enough.",
+  "For all six: a bag who closes takes his ladder along, and a ladder works from the top of a wall too. The bag on the middle step can come back for his friend.",
   "Close the bag on the step. He turns round, hops down and climbs up again. Now flick him left, so his ladder hangs down for his friend. Then the two of them do the same at the second wall."
  ],
  "solutions": {

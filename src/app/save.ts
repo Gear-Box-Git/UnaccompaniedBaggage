@@ -31,7 +31,7 @@ export interface Save {
 }
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
-const KEY = 'unaccompanied-baggage', CUSTOM = 'unaccompanied-baggage-levels', /** The editor's own notes: half-built levels and which ones are solved. */ DRAFTS = 'unaccompanied-baggage-editor', MAX_CUSTOM = 100, /** Ending of the key that keeps text the game could not read. */ DAMAGED = '-damaged';
+const KEY = 'unaccompanied-baggage', CUSTOM = 'unaccompanied-baggage-levels', MAX_CUSTOM = 100, /** Ending of the key that keeps text the game could not read. */ DAMAGED = '-damaged';
 
 export const defaultSettings = (): Settings => ({ master: 0.8, music: 0.7, effects: 0.9, steps: 0.8, textSize: 1, contrast: 'auto', calm: 'auto', clock: true, rewind: 'hold', quality: 'high', bindings: defaultBindings() });
 export const freshSave = (): Save => ({ version: 1, levels: {}, last: '', seen: [], worn: {}, admired: 0, erased: 0, settings: defaultSettings() });
@@ -131,8 +131,8 @@ export class Saves {
   }
   hint(id: string, n: number) { this.refresh(); const b = this.best(id); if (n > b.hints) { this.data.levels[id] = { ...b, hints: Math.min(3, n) }; this.write(); } }
   saw(s: SceneId) { this.refresh(); if (!this.data.seen.includes(s)) { this.data.seen.push(s); this.write(); } }
-  /** Forgets progress and the editor's notes, but keeps settings and finished levels the player has made. */
-  erase() { this.refresh(); this.data = { ...freshSave(), settings: this.data.settings, erased: this.data.erased + 1 }; this.write(); try { this.store?.removeItem(DRAFTS); } catch { /* storage is blocked, so there is nothing to forget */ } }
+  /** Forgets progress, but keeps settings and everything the player has made in the editor, half-built or not. */
+  erase() { this.refresh(); this.data = { ...freshSave(), settings: this.data.settings, erased: this.data.erased + 1 }; this.write(); }
 
   /** Levels made in the editor, newest first. Anything damaged is left out. */
   custom(): LevelDef[] {

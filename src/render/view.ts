@@ -3,6 +3,7 @@ import type { Level } from '../sim/level';
 import { SUB, type Bag, type Dir, type ItemKind, type SimEvent, type SimState } from '../sim/types';
 import { BAG } from '../sim/tuning';
 import { Crowd, topOf } from './crowd';
+import { frameLevel, type Cover } from './framing';
 import { Effects } from './fx';
 import { Preview } from './preview';
 import { Scenery } from './scenery';
@@ -11,6 +12,9 @@ import { studio } from './studio';
 import { clock, eye, screen, screenOn, viewProjection } from './water';
 
 export interface ViewOptions { quality: 'low' | 'medium' | 'high'; calm: boolean; contrast: boolean }
+
+/** Pixels to a unit when a phone starts close up, and the least it backs off to when the crowd spreads out. */
+const CLOSE = 36, FAR = 26;
 
 /** Owns the 3D picture. Give it a state each frame; it never changes one. */
 export class GameView {
@@ -34,6 +38,10 @@ export class GameView {
   private size = { w: 0, h: 0 };
   /** Fraction of the picture hidden under the top bar, so the level is framed below it. */
   margin = { top: 0.17, bottom: 0.08 };
+  /** Exact shapes of the bars over the picture, if known. The level may then use the gaps between them. Null keeps clear of the whole `margin`. */
+  covers: Cover[] | null = null;
+  /** On a phone the picture starts close up and keeps the crowd in view until the player moves it. */
+  private follow = false;
   opts: ViewOptions = { quality: 'high', calm: false, contrast: false };
 
   constructor(readonly canvas: HTMLCanvasElement) {
@@ -61,7 +69,7 @@ export class GameView {
     this.scenery?.free(); if (this.scenery) this.scene.remove(this.scenery);
     this.level = L; this.crowd.reset(); this.fx.clearAll(); this.clearPreview(); this.bankRoll = 0; this.first = true;
     const s = (this.scenery = new Scenery(L, gateName)), t = s.theme;
-    this.scene.add(s);
+    this.scene.add(s); this.crowd.sunset = t.backdrop === 'roof';
     s.calm = this.opts.calm; s.setContrast(this.opts.contrast);
     this.scene.background = new THREE.Color(t.wallTop); this.scene.environment = studio(this.renderer, t);
     this.sun.color.set(t.sun); this.sun.intensity = t.sunPower;
@@ -75,20 +83,36 @@ export class GameView {
   }
   /** Set by the editor to steer the camera itself: centre and height in units. Null frames the whole level. */
   manual: { x: number; y: number; h: number } | null = null;
-  /** Frames the whole level. Spare height goes below first, where the Lost Property bins are. */
+  /** Frames everything that matters in the level, as close as the bars allow. Small touch screens then start closer still, at the hatch. */
   frame(now = false) {
     const L = this.level; if (!L) return;
+    this.follow = false;
     if (this.manual) { this.fit = { ...this.manual }; this.want = { ...this.manual }; if (now) this.cam = { ...this.manual }; return; }
-    let lo = L.h, hi = 0;
-    for (let r = 0; r < L.h; r++) for (let c = 0; c < L.w; c++) if (L.cells[r * L.w + c]) { lo = Math.min(lo, r); hi = Math.max(hi, r + 1); }
-    lo = Math.max(-0.4, Math.min(lo - 1.6, L.def.gate.y - 2.5));
-    hi = Math.min(L.h + 0.8, Math.max(hi + 2.1, L.def.gate.y + 3.7, L.def.hatch.y + 3));
-    // Room for the picture to roll when the plane banks.
-    const rolls = !!L.def.banks?.length; if (rolls) { lo -= L.w * 0.035; hi += L.w * 0.045; }
-    const aspect = this.camera.aspect, usable = 1 - this.margin.top - this.margin.bottom;
-    const h = Math.max((hi - lo) / usable, (L.w + (rolls ? 2 : 1.1)) / aspect), spare = h * usable - (hi - lo); lo -= Math.min(spare * 0.8, Math.max(0, lo + 1.9));
-    this.fit = { h, x: L.w / 2, y: (lo + hi) / 2 + (h * (this.margin.top - this.margin.bottom)) / 2 };
-    this.want = { ...this.fit }; if (now) this.cam = { ...this.fit };
+    const { top, bottom } = this.margin;
+const shot = (covers: Cover[], head: number) => frameLevel(L, this.camera.aspect, covers, bottom, head), { covers } = this, { shelf } = L.def;
+    this.fit = shot([{ l: -1, t: -1, r: 2, b: top }, { l: -1, t: 1 - bottom, r: 2, b: 2 }], 2);
+    // Between the bars there has to be room for whoever is thrown or floats up as well.
+    if (covers) { const near = shot(covers, shelf.spring || shelf.balloons ? 4 : 2); if (near.h < this.fit.h) this.fit = near; }
+    this.want = { ...this.fit };
+    if (this.size.h && this.size.h < 520 && this.size.h / this.fit.h < CLOSE - 4 && matchMedia('(pointer: coarse)').matches) {
+      this.follow = true; const h = (this.want.h = this.size.h / CLOSE), { x, y } = L.def.hatch; this.want.x = this.across(x); this.want.y = y + 0.7 + (h * (top - bottom)) / 2; this.clamp();
+    }
+    if (now) this.cam = { ...this.want };
+  }
+  /** Sideways, a close-up does not look past the ends of the level more than it must. */
+  private across(x: number) { const W = this.level!.w, half = Math.min((this.want.h * this.camera.aspect) / 2 - 1, W / 2); return Math.max(half, Math.min(W - half, x)); }
+  /** Keeps the crowd in the picture: moves no more than it must, and goes with most of them if they part. */
+  private track(S: SimState) {
+    const xs: number[] = [], ys: number[] = []; for (const b of S.bags) { const w = this.crowd.where(b.id); if (w && b.phase !== 'home' && b.phase !== 'lost') { xs.push(w.x); ys.push(w.y); } }
+    if (!xs.length) return;
+    const { want: w, margin: { top, bottom } } = this, need = Math.max((Math.max(...ys) - Math.min(...ys) + 3.2) / (1 - top - bottom), (Math.max(...xs) - Math.min(...xs) + 3) / this.camera.aspect);
+    w.h = Math.min(this.fit.h, Math.max(this.size.h / CLOSE, Math.min(this.size.h / FAR, need)));
+    const to = (v: number[], c: number, size: number, under: number, over: number) => {
+      v.sort((a, b) => a - b); let lo = v[0] - under, hi = v[v.length - 1] + over;
+      if (hi - lo > size) { const m = v[v.length >> 1]; lo = m - under; hi = m + over; }
+      return Math.max(hi - size / 2, Math.min(lo + size / 2, c));
+    }, off = (w.h * (top - bottom)) / 2;
+    w.x = this.across(to(xs, w.x, w.h * this.camera.aspect, 1.5, 1.5)); w.y = to(ys, w.y - off, w.h * (1 - top - bottom), 1, 2.2) + off; this.clamp();
   }
   /** Free height above a floor, up to 4 units. */
   private roomAt(x: number, y: number): number { const L = this.level!, c = Math.floor(x); if (c < 0 || c >= L.w) return 4; for (let r = Math.max(0, Math.floor(y + 0.9)); r < Math.min(L.h, y + 4); r++) if (L.cells[r * L.w + c]) return r - y; return 4; }
@@ -101,10 +125,11 @@ export class GameView {
   }
   /** Zooms by a factor about a point on screen, and pans by screen pixels. */
   zoom(f: number, sx: number, sy: number) {
+    this.follow = false;
     const before = this.toWorld(sx, sy), h = Math.max(5, Math.min(this.fit.h, this.want.h * f)), k = h / this.want.h;
     this.want = { h, x: before.x + (this.want.x - before.x) * k, y: before.y + (this.want.y - before.y) * k }; this.clamp();
   }
-  pan(dx: number, dy: number) { const u = this.want.h / this.size.h; this.want.x -= dx * u; this.want.y += dy * u; this.clamp(); }
+  pan(dx: number, dy: number) { this.follow = false; const u = this.want.h / this.size.h; this.want.x -= dx * u; this.want.y += dy * u; this.clamp(); }
   private clamp() {
     const { want: w, fit: f } = this, s = 1 - w.h / f.h, a = this.camera.aspect;
     w.x = Math.max(f.x - (f.h * a * s) / 2, Math.min(f.x + (f.h * a * s) / 2, w.x)); w.y = Math.max(f.y - (f.h * s) / 2, Math.min(f.y + (f.h * s) / 2, w.y));
@@ -137,7 +162,7 @@ export class GameView {
     let best: Bag | null = null, bd = Infinity;
     for (const b of S.bags) {
       const w = this.crowd.where(b.id); if (!w || b.phase === 'home' || b.phase === 'lost' || b.phase === 'carried') continue;
-      const c = this.toScreen(w.x, w.y + topOf(b.kind) * 0.55), dx = Math.max(0, Math.abs(sx - c.x) - BAG[b.kind].half / SUB * this.scale * 0.7), dy = Math.max(0, Math.abs(sy - c.y) - topOf(b.kind) * this.scale * 0.55);
+      const c = this.toScreen(w.x, w.y + topOf(b.kind) * 0.55, w.z), dx = Math.max(0, Math.abs(sx - c.x) - BAG[b.kind].half / SUB * this.scale * 0.7), dy = Math.max(0, Math.abs(sy - c.y) - topOf(b.kind) * this.scale * 0.55);
       const near = Math.hypot(sx - c.x, sy - c.y), out = Math.hypot(dx, dy);
       if (out > reach) continue;
       const d = near + out * 2 - (prefer?.(b) ? 60 : 0);
@@ -191,7 +216,8 @@ export class GameView {
   render(S: SimState, dt: number, now: number, flow: number, bank = 0) {
     const t0 = performance.now(), { calm, quality } = this.opts, scenery = this.scenery!;
     this.resize();
-    const k = 1 - Math.exp(-dt * 9), c = this.cam, w = this.want, snap = this.first; this.first = false;
+    if (this.follow) this.track(S);
+    const k = 1 - Math.exp(-dt * (this.follow ? 2.5 : 9)), c = this.cam, w = this.want, snap = this.first; this.first = false;
     c.x += (w.x - c.x) * k; c.y += (w.y - c.y) * k; c.h += (w.h - c.h) * k;
     this.state = S; this.crowd.boost = Math.max(1, Math.min(1.35, 84 / this.scale));
     this.crowd.update(S, 0, dt, now, flow);

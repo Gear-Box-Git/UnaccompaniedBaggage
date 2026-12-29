@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SUB, type Bag, type BagColour, type BagKind, type ItemKind } from '../sim/types';
-import { LOOK, parts, type Part } from '../render/crowd';
+import { flatten, hinge, lashShape, lidAt, lidShape, LOOK, parts, SHUT, under, type Part } from '../render/crowd';
 import { at, ball, box, cyl, merge, paint, pill, toy } from '../render/geo';
 import { buildItem } from '../render/items';
 import { BAG_HEX, INK } from '../render/palette';
@@ -55,7 +55,7 @@ const set = (m: THREE.Matrix4, x: number, y: number, z: number, rx = 0, ry = 0, 
 export class Cast extends THREE.Group {
   readonly all: Puppet[] = [];
   private bags = {} as Record<BagKind, Record<Part, THREE.InstancedMesh>>;
-  private eye: THREE.InstancedMesh; private pupil: THREE.InstancedMesh; private eyelid: THREE.InstancedMesh; private leg: THREE.InstancedMesh; private shoe: THREE.InstancedMesh; private blushes: THREE.InstancedMesh; private dusts: THREE.InstancedMesh;
+  private eye: THREE.InstancedMesh; private pupil: THREE.InstancedMesh; private eyelid: THREE.InstancedMesh; private lash: THREE.InstancedMesh; private leg: THREE.InstancedMesh; private shoe: THREE.InstancedMesh; private blushes: THREE.InstancedMesh; private dusts: THREE.InstancedMesh;
   private holds: { p: Puppet; node: THREE.Object3D; s: number; x: number; y: number; rz: number; onLid: boolean }[] = [];
   private spare: { m: THREE.Matrix4; e: number; lx: number; ly: number; shut: number; tint: number }[] = [];
 
@@ -63,7 +63,8 @@ export class Cast extends THREE.Group {
     super();
     this.eye = this.inst(paint(ball(1, 20), 0xffffff, at(0, 0, 0, 0, 0, 0, 1, 1.08, 0.72)), false, MAX * 2);
     this.pupil = this.inst(merge([paint(ball(0.48, 14), 0x0c0a12, at(0, 0, 0, 0, 0, 0, 1, 1.15, 0.5)), paint(ball(0.13, 8), 0xffffff, at(-0.14, 0.24, 0.2))]), false, MAX * 2);
-    this.eyelid = this.inst(paint(new THREE.SphereGeometry(1.1, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xffffff, at(0, 0, 0, 0, 0, 0, 1, 1.08, 0.8)), true, MAX * 4);
+    this.eyelid = this.inst(lidShape(), true, MAX * 4); this.lash = this.inst(lashShape(), false, MAX * 2);
+    this.lash.castShadow = false;
     this.leg = this.inst(paint(pill(0.036, 0.94, 8), INK), false, MAX * 4);
     this.shoe = this.inst(merge([paint(ball(0.115, 16), 0xffffff, at(0.035, 0.06, 0, 0, 0, 0, 1.35, 0.62, 0.92)), paint(cyl(0.05, 0.06, 0.045, 10), 0xffffff, at(-0.02, 0.11, 0))]), true, MAX * 2);
     this.blushes = this.inst(paint(ball(0.07, 12), 0xff6f83, at(0, 0, 0, 0, 0, 0, 1.3, 0.8, 0.2)), false, MAX * 2);
@@ -90,12 +91,16 @@ export class Cast extends THREE.Group {
 
   update(t: number) {
     const n = { regular: 0, little: 0, briefcase: 0, trunk: 0 } as Record<BagKind, number>;
-    let eyes = 0, lids = 0, legs = 0, shoes = 0, blush = 0, dust = 0;
-    const eyelid = (m: THREE.Matrix4, x: number, y: number, z: number, e: number, rx: number, rz: number, tint: number) => { set(M3, x, y, z, rx, 0, rz, e).premultiply(m); this.eyelid.setMatrixAt(lids, M3); this.eyelid.setColorAt(lids++, C.setHex(tint)); };
-    const eyeAt = (m: THREE.Matrix4, x: number, y: number, z: number, e: number, cx: number, cy: number, shut: number) => {
-      if (shut > 0.93) return;
-      set(M3, x, y, z, 0, 0, 0, e).premultiply(m); this.eye.setMatrixAt(eyes, M3);
-      set(M3, x + cx * e, y + cy * e, z + e * 0.6, 0, 0, 0, e, e * (1 - shut * 0.3), e).premultiply(m); this.pupil.setMatrixAt(eyes++, M3);
+    let eyes = 0, lids = 0, lashes = 0, legs = 0, shoes = 0, blush = 0, dust = 0;
+    const eyelid = (m: THREE.Matrix4, x: number, y: number, z: number, e: number, flat: number, rx: number, rz: number, tint: number) => { lidAt(M3, x, y, z, e, flat, rx, rz).premultiply(m); this.eyelid.setMatrixAt(lids, M3); this.eyelid.setColorAt(lids++, C.setHex(tint)); };
+    // One eye with its lids. Shut, it is nothing but a dark curve: sagging in sleep, arched when he is happy.
+    const eyeAt = (m: THREE.Matrix4, x: number, y: number, z: number, e: number, cx: number, cy: number, shut: number, tint: number, s = 0, brow = 0, smile = 0, happy = false) => {
+      if (shut >= SHUT || shut + smile * 0.5 >= 0.74) { set(M3, x, y, z, 0, 0, s * brow + (happy ? Math.PI : 0), e).premultiply(m); this.lash.setMatrixAt(lashes++, M3); return; }
+      const flat = flatten(Math.max(shut, smile * 0.6));
+      set(M3, x, y, z, 0, 0, 0, e, e, e * flat).premultiply(m); this.eye.setMatrixAt(eyes, M3);
+      set(M3, x + cx * e, y + Math.min(cy, under(shut)) * e, z + e * 0.6 * flat, 0, 0, 0, e, e * (1 - shut * 0.3), e * flat).premultiply(m); this.pupil.setMatrixAt(eyes++, M3);
+      if (shut > 0.05) eyelid(m, x, y, z + 0.004, e, flat, hinge(shut), s * brow, tint);
+      if (smile > 0.03) eyelid(m, x, y, z + 0.003, e, flat, Math.PI + 1.15 - smile * 0.95, s * 0.12, tint);
     };
     const bone = (a: THREE.Vector3, b: THREE.Vector3, s: number) => {
       V.subVectors(b, a); const len = V.length() || 0.001; Q.setFromUnitVectors(UP, V.divideScalar(len));
@@ -121,9 +126,7 @@ export class Cast extends THREE.Group {
       const q = t + rnd(b.id) * 4, every = 2.4 + rnd(b.id + 9) * 1.8, bl = b.blink ? Math.max(0, 1 - Math.abs((q % every) - 0.09) / 0.09) : 0;
       for (const s of [-1, 1]) {
         const ex = s * k.eye * 1.02 * Math.max(1, b.wide * 0.97), ey = k.lid * 0.56, ez = k.d / 2 + 0.01, shut = Math.max(s < 0 ? b.left : b.right, bl);
-        eyeAt(M2, ex, ey, ez, e, cx, cy, shut);
-        if (shut > 0.03) eyelid(M2, ex, ey, ez + 0.004, e, -0.12 + shut * 1.62, s * b.brow, tint);
-        if (b.smile > 0.03) eyelid(M2, ex, ey, ez + 0.003, e, Math.PI + 1.15 - b.smile * 0.95, s * 0.12, tint);
+        eyeAt(M2, ex, ey, ez, e, cx, cy, shut, tint, s, b.brow, b.smile, b.smile > 0.3 || b.blush > 0.3);
         if (b.blush > 0.03) { set(M3, s * k.eye * 2.35, ey - k.eye * 0.95, k.d / 2 + 0.012, 0, 0, 0, (k.eye / 0.125) * b.blush).premultiply(M2); this.blushes.setMatrixAt(blush++, M3); }
       }
       if (b.tagNode) { set(M3, -k.w * 0.4, k.base * 0.72, k.d / 2 + 0.05, 0, 0, -0.12 + b.tag + Math.sin(cyc) * 0.16 * w, k.w * 0.34).premultiply(b.body); M3.decompose(b.tagNode.position, b.tagNode.quaternion, b.tagNode.scale); }
@@ -144,14 +147,13 @@ export class Cast extends THREE.Group {
       }
     }
     for (const f of this.spare) for (const s of [-1, 1]) {
-      eyeAt(f.m, s * f.e * 1.02, 0, 0, f.e, f.lx * 0.4, f.ly * 0.4, f.shut);
-      if (f.shut > 0.03) eyelid(f.m, s * f.e * 1.02, 0, 0.004, f.e, -0.12 + f.shut * 1.62, 0, f.tint);
+      eyeAt(f.m, s * f.e * 1.02, 0, 0, f.e, f.lx * 0.4, f.ly * 0.4, f.shut, f.tint);
     }
     for (const h of this.holds) { const k = h.p.look; set(M3, h.x, h.onLid ? k.lid - 0.05 + h.y : k.base + 0.02 + h.y, h.onLid ? -0.08 : 0, 0, 0, h.rz, h.s).premultiply(h.onLid ? h.p.lid : h.p.body); M3.decompose(h.node.position, h.node.quaternion, h.node.scale); h.node.visible = h.p.shown && h.s > 0.01; }
     this.holds.length = this.spare.length = 0;
     const done = (m: THREE.InstancedMesh, count: number) => { m.count = count; m.visible = count > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; };
     for (const k of Object.keys(this.bags) as BagKind[]) for (const p of Object.values(this.bags[k])) done(p, n[k]);
-    done(this.eye, eyes); done(this.pupil, eyes); done(this.eyelid, lids); done(this.leg, legs); done(this.shoe, shoes); done(this.blushes, blush); done(this.dusts, dust);
+    done(this.eye, eyes); done(this.pupil, eyes); done(this.eyelid, lids); done(this.lash, lashes); done(this.leg, legs); done(this.shoe, shoes); done(this.blushes, blush); done(this.dusts, dust);
   }
   /** The company as the rules would see it, so footsteps and other sounds work as they do in a level. */
   asBags(): Bag[] {

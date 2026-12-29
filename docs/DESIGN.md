@@ -12,7 +12,7 @@ An open bag stays put, even on belts and slopes, unless his item moves him. Flic
 - **Umbrella.** Open in the air: slow fall, any drop is safe. Any wind moves him, in the air or on the ground.
 - **Spring.** Throws anyone whose middle reaches it 5 along and 3 up, the way it was flicked (Trunks 2 and 1). Also catches bags falling on to it, from any height. Low ceilings bonk.
 - **Fan.** Pushes floating things (umbrellas, balloons, ducks) within 6 units, in a band from just below him to 3 units up, at 1.8 units a second. Walls block it. Never pushes its own owner.
-- **Duck.** Opened within 1.6 units of water he hops in; opened while falling into water he lands afloat. Paddles the way he was flicked. At a bank he waits 3 seconds for one friend, or leaves as soon as one is aboard. The friend gets off by himself; the owner steps ashore when closed at a bank. Trunks fill a duck.
+- **Duck.** Opened within 1.6 units of water he hops in; opened while falling into water he lands afloat. Paddles the way he was flicked. At a bank he waits 3 seconds for one friend, or leaves as soon as one is aboard. The friend gets off by himself, but never on to a floor that is under water or will be within 5 seconds; the owner steps ashore when closed at a bank. Trunks fill a duck.
 - **Balloons.** Rise at 1.2 a second (Trunk 0.6) until closed. Need 2 units of headroom.
 - **Cactus.** Walkers turn round 0.7 units away, on both sides. Pops balloons and umbrellas within 1 unit.
 - **Magnet.** In front, within 6 units: rolls trolleys to him, holds metal gates open, drags Briefcases.
@@ -20,7 +20,7 @@ An open bag stays put, even on belts and slopes, unless his item moves him. Flic
 All forces add up.
 
 ## World
-Belts (0.6 u/s slow, 1.8 fast) carry closed bags and blocks. Kerbs turn bags unless there is something to step on to (ladder, duck, trolley). Trolleys and crates are walls to bags from the side, floors from above, and fall into pits; wind blows past them. A ladder comes down if its owner is moved off his spot. Metal gates never shut on anybody. The dog trots to the nearest bag on its own floor, carries him to its basket, and he slides out of the hatch again with his item. Gusts blow floating things on a visible schedule. When the plane banks, walkers speed up downhill and slow uphill, crates and trolleys slide, bags in the air under umbrellas or balloons drift. Ducks stay level with their water.
+Belts (0.6 u/s slow, 1.8 fast) carry closed bags and blocks. Kerbs turn bags unless there is something to step on to (ladder, duck, trolley). Trolleys and crates are walls to bags from the side, floors from above, and fall into pits; wind blows past them. A ladder comes down if its owner is moved off his spot. Metal doors never shut on anybody. The dog trots to the nearest bag on its own floor, carries him to its basket, and he slides out of the hatch again with his item. Gusts blow floating things on a visible schedule. When the plane banks, walkers speed up downhill and slow uphill, crates and trolleys slide, bags in the air under umbrellas or balloons drift. Ducks stay level with their water.
 
 ## Level rules
 33 levels (5, 6, 6, 6, 5, 5) plus one rescue level per area. 5-14 bags, all but 1-3 needed. The clock is about twice a clean gold run. Every written answer must survive any single order being a quarter-second late. Gold should need an idea, not just speed.

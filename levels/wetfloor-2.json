@@ -72,15 +72,6 @@
    "bottom": 1
   }
  ],
- "tips": [
-  {
-   "text": "A duck takes one friend at a time",
-   "x": 12,
-   "y": 3,
-   "when": "home>=1",
-   "until": "1 ride"
-  }
- ],
  "hints": [
   "One ladder, one bag left behind. Only he needs a boat.",
   "A duck can go back for somebody. He waits at the bank for a moment, and leaves when a friend steps on.",

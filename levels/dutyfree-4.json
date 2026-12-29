@@ -67,7 +67,7 @@
    "colour": "teal"
   }
  ],
- "need": 8,
+ "need": 9,
  "time": 100,
  "shelf": {
   "magnet": 1,
@@ -95,9 +95,9 @@
    "until": "any packed"
   },
   {
-   "text": "Flick him again to ring again",
+   "text": "Everybody by the clock stands still. Flick him again to ring again",
    "bag": 2,
-   "when": "2 open",
+   "when": "2 open packed",
    "until": "home>=1"
   }
  ],

@@ -282,7 +282,7 @@ function setBags(d: LevelDef, bags: BagSpec[], from: number[]) {
   d.bags = bags; d.need = clamp(bags.length - spare, 1, Math.max(1, bags.length));
   const now = (n: number) => from.indexOf(n - 1) + 1;
   d.tips = d.tips?.filter((t: TipDef) => {
-    if (t.bag !== undefined && !(t.bag = now(t.bag))) return false;
+    if (typeof t.bag === 'number' && !(t.bag = now(t.bag))) return false;
     for (const k of ['when', 'until'] as const) {
       const m = /^(\d+) (.*)$/.exec(t[k] ?? '');
       if (m) { const n = now(Number(m[1])); if (!n) return false; t[k] = `${n} ${m[2]}`; }

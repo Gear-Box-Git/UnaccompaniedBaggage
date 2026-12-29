@@ -7,24 +7,23 @@
   "..........................",
   "..........................",
   "..........................",
-  ".....................#####",
-  "######...##..........#####",
-  "..........#..........#####",
-  "..........###...##########",
   "..........................",
+  "..........................",
+  "..........................",
+  "#####...########...#######",
   "..........................",
   "..........................",
   ".........................."
  ],
  "hatch": {
   "x": 1.2,
-  "y": 7,
+  "y": 5,
   "dir": 1,
   "interval": 1.3
  },
  "gate": {
-  "x": 24.7,
-  "y": 8
+  "x": 24.3,
+  "y": 4
  },
  "bags": [
   {
@@ -37,11 +36,7 @@
   },
   {
    "kind": "regular",
-   "colour": "pink"
-  },
-  {
-   "kind": "regular",
-   "colour": "teal"
+   "colour": "cream"
   },
   {
    "kind": "regular",
@@ -49,7 +44,11 @@
   },
   {
    "kind": "regular",
-   "colour": "cream"
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
   },
   {
    "kind": "regular",
@@ -57,7 +56,7 @@
   },
   {
    "kind": "regular",
-   "colour": "purple"
+   "colour": "pink"
   },
   {
    "kind": "regular",
@@ -66,86 +65,71 @@
   {
    "kind": "regular",
    "colour": "orange"
-  },
-  {
-   "kind": "regular",
-   "colour": "teal"
   }
  ],
  "need": 8,
- "time": 100,
+ "time": 90,
  "shelf": {
-  "ladder": 3,
+  "ladder": 2,
   "clock": 1
  },
  "dogs": [
   {
-   "x": 23.5,
-   "y": 8
+   "x": 12.5,
+   "y": 4
   }
  ],
  "tips": [
   {
-   "text": "Shh. A clock wakes the dog",
-   "x": 23.5,
-   "y": 9.1,
+   "text": "Shh. He hears a clock from eight away, and he would carry off a ladder",
+   "x": 12.5,
+   "y": 5.1,
    "when": "1 ground",
-   "until": "any open"
+   "until": "home>=1"
   }
  ],
  "hints": [
-  "A ladder holds just as well from the far side. Then the bag on the near side is free to go.",
-  "Swapping ends takes a moment, and the crowd is right behind. A clock keeps them standing still for five seconds.",
-  "Once over the first gap, second bag flicks left. Start the clock, then close the first bag so he can bridge the next gap. When everybody is past, the ladders at the back leapfrog the same way."
+  "Two gaps, two ladders. Open one at each and leave them there. Two bags stay behind, and eight is enough.",
+  "A ladder holds just as well from the far side, and then the first bag is free. But the crowd is faster, so somebody has to stop it: a clock, well away from the dog.",
+  "Bag two crosses and flicks left. Bag five rings the clock at the first gap. Close bag one: he runs ahead to the second gap. When all are over, bag two holds that ladder from the far side."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 ladder",
+   "wait 1 x>=3.8",
+   "open 1 right",
    "wait 2 out",
    "pack 2 ladder",
-   "wait 3 out",
-   "pack 3 ladder",
-   "wait 1 x>=4.8",
-   "open 1 right",
-   "wait 2 x>=11.8 y<=5",
-   "open 2 right",
-   "wait 3 x>=19.6",
-   "open 3 right"
+   "wait 2 x>=14.8",
+   "open 2 right"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 ladder",
    "wait 2 out",
    "pack 2 ladder",
-   "wait 3 out",
-   "pack 3 ladder",
-   "wait 1 x>=4.8",
+   "wait 1 x>=3.8",
    "open 1 right",
-   "wait 4 out",
-   "pack 4 clock",
-   "wait 2 x>=9.2",
+   "wait 5 out",
+   "pack 5 clock",
+   "wait 2 x>=8.2",
    "open 2 left",
-   "open 4 right",
+   "open 5 right",
+   "after 0.2",
    "close 1",
-   "wait 1 x>=11.8 y<=5",
+   "wait 1 x>=14.7",
    "open 1 right",
-   "close 4",
-   "wait 3 x>=19.6",
-   "open 3 right",
-   "wait 11 x>=9.2",
+   "close 5",
+   "wait 5 x>=8.4",
+   "wait 10 x>=8.4",
    "close 2",
-   "wait 2 x>=16.1",
+   "wait 2 x>=19.2",
    "open 2 left",
+   "after 0.2",
    "close 1",
-   "wait 1 x>=16.1",
-   "close 2",
-   "wait 1 x>=21.2 y>=8 ground",
-   "open 1 left",
-   "wait 2 x>=21.2",
-   "close 3",
-   "wait home>=10",
-   "close 1"
+   "wait 1 x>=19.2",
+   "close 2"
   ]
  }
 }

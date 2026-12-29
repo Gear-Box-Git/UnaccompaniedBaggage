@@ -2,12 +2,16 @@ import * as THREE from 'three';
 import { Cell, type Level } from '../sim/level';
 import { SUB, TPS, type SimState } from '../sim/types';
 import { surfaceAt, windOn } from '../sim/sim';
+import { gateSize } from './framing';
 import { at, ball, blob, box, cyl, matte, merge, mesh, metal, paint, pill, shade, toy, tube } from './geo';
 import { THEMES, type Theme } from './themes';
+import { deskPanel } from './areas/desk';
 import { buildBackdrop, type Backdrop } from './backdrops';
 import { Pool } from './water';
 
 const DEPTH = 1.9, FRONT = 0.85, ZC = FRONT - DEPTH / 2, INK = 0x1d1a26, YELLOW = 0xffcf1f;
+/** Everything that shows the wind blows behind the hatch, the gate and the bags. */
+const WIND = -1.12;
 
 /** A flat label drawn once to a texture. */
 export function sign(text: string, w: number, h: number, bg: string, fg: string, size = 0.62): THREE.Mesh {
@@ -104,6 +108,7 @@ export class Scenery extends THREE.Group {
     for (let r = 0; r < L.h; r++) for (let c = 0; c < L.w; c++) {
       if (!hard(c, r) || clear(c, r + 1) || (c + (r >> 1)) % 2 || !hard(c + 1, r) || clear(c + 1, r + 1) || r % 2) continue;
       const tall = hard(c, r + 1) && !clear(c, r + 2) && hard(c + 1, r + 1) && !clear(c + 1, r + 2) ? 2 : 1;
+      if (T.backdrop === 'terminal') { gs.push(...deskPanel((c >> 1) + r * 2 + L.def.id.charCodeAt(L.def.id.length - 1), c + 1, r + tall / 2, FRONT - 0.075, tall === 2, T)); continue; }
       gs.push(paint(box(1.78, tall - 0.22, 0.06, 0.05, 2), T.fillTrim, at(c + 1, r + tall / 2, FRONT - 0.075)), paint(box(1.66, tall - 0.34, 0.06, 0.05, 2), T.fill, at(c + 1, r + tall / 2, FRONT - 0.055)));
     }
     // Whatever stands on the bottom row reaches down to the floor of the hall.
@@ -230,9 +235,8 @@ export class Scenery extends THREE.Group {
   private beacon(x: number, y: number, z: number) { const b = mesh(ball(0.13, 16), new THREE.MeshStandardMaterial({ color: 0x5fe07e, emissive: 0x3fbf63, emissiveIntensity: 0.8 }), false); b.position.set(x, y, z); return this.addTo(b); }
   /** The gate shrinks a little if there is a low ceiling over it. */
   private fit(): (g: THREE.BufferGeometry[]) => void {
-    const { x, y } = this.L.def.gate, { L } = this; let room = 5;
-    for (let c = Math.floor(x - 0.9); c <= Math.floor(x + 0.9); c++) for (let r = Math.round(y); r < L.h && r < y + room; r++) if (c >= 0 && c < L.w && L.cells[r * L.w + c]) room = r - y;
-    this.gateSize = Math.max(0.55, Math.min(1, (room - 0.05) / 3.35)); const m = at(x, y, 0).multiply(at(0, 0, 0, 0, 0, 0, this.gateSize, this.gateSize, 1)).multiply(at(-x, -y, 0));
+    const { x, y } = this.L.def.gate; this.gateSize = gateSize(this.L);
+    const m = at(x, y, 0).multiply(at(0, 0, 0, 0, 0, 0, this.gateSize, this.gateSize, 1)).multiply(at(-x, -y, 0));
     return (g) => g.forEach((q) => this.still.push(q.applyMatrix4(m)));
   }
   private gateSize = 1;
@@ -287,7 +291,7 @@ export class Scenery extends THREE.Group {
     const w = this.L.def.winds![i], n = Math.min(60, Math.max(8, Math.round(w.w * w.h * 0.3))), white = (opacity: number) => new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity, depthWrite: false });
     const streaks = new THREE.InstancedMesh(paint(tube([[-0.7, 0, 0], [-0.25, 0.06, 0], [0.25, -0.06, 0], [0.7, 0.02, 0]], 0.026, 12, 5), 0xffffff), white(0.85), n); streaks.frustumCulled = false; streaks.renderOrder = 6; this.add(streaks);
     const cols = Math.max(1, Math.round(w.w / 2.6)), rows = Math.max(1, Math.round(w.h / 1.9)), arrows = new THREE.InstancedMesh(chevron(2, 0.075), white(0.3), cols * rows * 2); arrows.frustumCulled = false; arrows.renderOrder = 5; this.add(arrows);
-    const dash: number[] = [], z = 0.2, run = (x0: number, y0: number, x1: number, y1: number) => { const len = Math.hypot(x1 - x0, y1 - y0), k = Math.max(1, Math.round(len / 0.5)); for (let j = 0; j < k; j++) for (const t of [(j + 0.2) / k, (j + 0.8) / k]) dash.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z); };
+    const dash: number[] = [], z = WIND, run = (x0: number, y0: number, x1: number, y1: number) => { const len = Math.hypot(x1 - x0, y1 - y0), k = Math.max(1, Math.round(len / 0.5)); for (let j = 0; j < k; j++) for (const t of [(j + 0.2) / k, (j + 0.8) / k]) dash.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, z); };
     run(w.x, w.y, w.x + w.w, w.y); run(w.x, w.y + w.h, w.x + w.w, w.y + w.h); run(w.x, w.y, w.x, w.y + w.h); run(w.x + w.w, w.y, w.x + w.w, w.y + w.h);
     const zone = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(dash, 3)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })); this.add(zone);
     // Windsock on the nearest floor under the region, or hanging in the middle if there is none.
@@ -326,12 +330,12 @@ export class Scenery extends THREE.Group {
     // Arrows swell in the second before it blows.
     g.k += ((on ? 1.12 : soon ? 1.25 : 0.85) - g.k) * ease;
     const cols = Math.max(1, Math.round(w.w / 2.6)), rows = Math.max(1, Math.round(w.h / 1.9));
-    for (let r = 0, j = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (const d of [-0.21, 0.21]) g.arrows.setMatrixAt(j++, place(w.x + ((c + 0.5) / cols) * w.w + (d + (on && soft ? Math.sin(now * 9 + c) * 0.05 : 0)) * g.k, w.y + ((r + 0.5) / rows) * w.h, -0.55, s > 0 ? 0 : Math.PI, g.k));
+    for (let r = 0, j = 0; r < rows; r++) for (let c = 0; c < cols; c++) for (const d of [-0.21, 0.21]) g.arrows.setMatrixAt(j++, place(w.x + ((c + 0.5) / cols) * w.w + (d + (on && soft ? Math.sin(now * 9 + c) * 0.05 : 0)) * g.k, w.y + ((r + 0.5) / rows) * w.h, WIND, s > 0 ? 0 : Math.PI, g.k));
     g.arrows.instanceMatrix.needsUpdate = true;
     if (g.streaks.visible) {
       for (let j = 0; j < g.streaks.count; j++) {
         const fx = wrap(j * 0.5698 + (t * w.v * 1.7) / w.w, 1), fy = (j * 0.7549 + 0.1) % 1, edge = Math.min(1, Math.min(fx, 1 - fx) * 8);
-        g.streaks.setMatrixAt(j, place(w.x + 0.6 + fx * (w.w - 1.2), w.y + 0.3 + fy * (w.h - 0.6), -0.35 + ((j * 0.77) % 1) * 1.1, 0, Math.max(0.01, edge), 1, 1));
+        g.streaks.setMatrixAt(j, place(w.x + 0.6 + fx * (w.w - 1.2), w.y + 0.3 + fy * (w.h - 0.6), WIND - ((j * 0.77) % 1) * 0.3, 0, Math.max(0.01, edge), 1, 1));
       }
       g.streaks.instanceMatrix.needsUpdate = true;
     }

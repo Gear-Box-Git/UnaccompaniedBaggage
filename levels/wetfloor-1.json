@@ -4,26 +4,24 @@
  "name": "Puddle Jumpers",
  "area": "wetfloor",
  "map": [
-  "..........................",
-  "..........................",
-  "..........................",
-  "..........................",
-  "###..####..##.............",
-  "###..####..##.............",
-  "#############.............",
-  "###############k..#.......",
-  "################..##k..###",
-  "################..###..###",
-  "##########################"
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "####k..###..............",
+  "#####..###..............",
+  "#############k....######",
+  "##############....######",
+  "########################"
  ],
  "hatch": {
   "x": 1.2,
-  "y": 7,
+  "y": 5,
   "dir": 1,
-  "interval": 2.8
+  "interval": 2.2
  },
  "gate": {
-  "x": 24.7,
+  "x": 21.6,
   "y": 3
  },
  "bags": [
@@ -50,51 +48,23 @@
   {
    "kind": "regular",
    "colour": "purple"
-  },
-  {
-   "kind": "regular",
-   "colour": "cream"
-  },
-  {
-   "kind": "regular",
-   "colour": "orange"
-  },
-  {
-   "kind": "regular",
-   "colour": "blue"
-  },
-  {
-   "kind": "regular",
-   "colour": "teal"
   }
  ],
- "need": 8,
- "time": 100,
+ "need": 4,
+ "time": 90,
  "shelf": {
   "duck": 2
  },
  "water": [
   {
-   "x": 3,
+   "x": 5,
    "w": 2,
-   "surface": 6.5,
-   "bottom": 5
+   "surface": 4.5,
+   "bottom": 3
   },
   {
-   "x": 9,
-   "w": 2,
-   "surface": 6.5,
-   "bottom": 5
-  },
-  {
-   "x": 16,
-   "w": 2,
-   "surface": 3.5,
-   "bottom": 1
-  },
-  {
-   "x": 21,
-   "w": 2,
+   "x": 14,
+   "w": 4,
    "surface": 2.5,
    "bottom": 1
   }
@@ -108,61 +78,73 @@
   },
   {
    "text": "Flick him right at the water",
-   "bag": 1,
-   "when": "1 packed closed x>=1.6",
+   "bag": "packed",
+   "when": "any packed closed x>=1.6",
    "until": "any open"
   },
   {
-   "text": "Close him and he steps ashore. The duck is still his",
-   "bag": 1,
-   "when": "10 x>=5.5",
-   "until": "1 closed x>=5"
+   "text": "Everybody steps over him. Then close him: he keeps his duck",
+   "bag": "packed",
+   "when": "any packed float x<=7",
+   "until": "any packed closed x>=7.1"
+  },
+  {
+   "text": "A duck takes one friend at a time",
+   "x": 16,
+   "y": 3.6,
+   "when": "any float x>=14",
+   "until": "home>=1"
   }
  ],
  "hints": [
-  "The water is just as wide as a duck. In there, he is a stepping stone.",
-  "Four waters, two ducks. A duck is free again once everybody has crossed him.",
-  "First bag floats in the first water, second bag in the second. When all are over, close them both. The same two do the next two waters, one each. Close them again and they come home too."
+  "The little water is just as wide as a duck. In there, he is a stepping stone for everybody.",
+  "The big water is a ferry crossing. A duck takes one friend over, and he can come back for another.",
+  "First bag floats in the little water until all are over, then closes. Second bag takes a friend over the big water, goes back left for another, then right again. First bag does the same."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 duck",
-   "wait 1 x>=1.9",
+   "wait 1 x>=3.9",
    "open 1 right",
    "wait 2 out",
    "pack 2 duck",
-   "wait 2 x>=7.9",
+   "wait 2 x>=12.6 y<=3 right",
    "open 2 right",
-   "wait 10 x>=5.6",
+   "wait 6 x>=8",
    "close 1",
-   "wait 1 x>=11.5",
+   "wait 2 docked x>=16",
+   "wait home>=1",
    "close 2",
-   "wait 1 x>=14.6 y<=4 right",
+   "wait 1 x>=12.6 y<=3 right",
    "open 1 right",
-   "wait 2 x>=19.5 y<=3 right",
-   "open 2 right"
+   "wait home>=3",
+   "close 1"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 duck",
-   "wait 1 x>=1.9",
+   "wait 1 x>=3.9",
    "open 1 right",
    "wait 2 out",
    "pack 2 duck",
-   "wait 2 x>=7.9",
+   "wait 2 x>=12.6 y<=3 right",
    "open 2 right",
-   "wait 10 x>=5.6",
+   "wait 6 x>=8",
    "close 1",
-   "wait 1 x>=11.5",
-   "close 2",
-   "wait 1 x>=14.6 y<=4 right",
+   "wait home>=1",
+   "open 2 left",
+   "wait 1 x>=12.6 y<=3 right",
    "open 1 right",
-   "wait 2 x>=19.5 y<=3 right",
+   "wait home>=2",
+   "wait any ride",
    "open 2 right",
-   "wait home>=8",
+   "wait home>=3",
+   "open 1 left",
+   "wait any ride",
+   "open 1 right",
+   "wait home>=4",
    "close 1",
-   "wait 1 home",
    "close 2"
   ]
  }

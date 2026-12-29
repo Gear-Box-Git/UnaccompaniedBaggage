@@ -4,14 +4,14 @@ import { h } from './dom';
 import { icon } from './icons';
 import type { Input } from './input';
 import type { Saves, Settings } from './save';
-import { button, choice, panelHead, slider } from './ui';
+import { button, choice, fades, panelHead, slider } from './ui';
 
 const TABS = [['sound', 'Sound'], ['look', 'Picture'], ['play', 'Playing'], ['keys', 'Controls'], ['save', 'Progress']] as const;
 type Tab = (typeof TABS)[number][0];
 export interface SettingsHost { saves: Saves; input: Input; changed(k: keyof Settings): void; confirmErase(): void; back(): void }
 
 export function settingsScreen(host: SettingsHost, tab: Tab = 'sound'): HTMLElement {
-  const s = host.saves.data.settings, body = h('div.scroll'), set = <K extends keyof Settings>(k: K, v: Settings[K]) => { s[k] = v; host.saves.write(); host.changed(k); };
+  const s = host.saves.data.settings, body = fades(h('div.scroll')), set = <K extends keyof Settings>(k: K, v: Settings[K]) => { s[k] = v; host.saves.write(); host.changed(k); };
   const auto: [Settings['calm'], string][] = [['auto', 'Same as device'], ['on', 'On'], ['off', 'Off']];
   const tabs = TABS.map(([id, name]) => { const b = h('button.opt', { type: 'button', role: 'tab', 'data-first': id === tab }, name); b.onclick = () => { emit('ui', 'move'); show(id); }; return [id, b] as const; });
   const show = (t: Tab) => {
@@ -24,7 +24,7 @@ export function settingsScreen(host: SettingsHost, tab: Tab = 'sound'): HTMLElem
     }
     if (t === 'play') body.replaceChildren(choice('Flight clock', 'Off: the flight waits as long as you need', [[true, 'On'], [false, 'Off']], s.clock, (v) => set('clock', v)), choice<Settings['rewind']>('Rewind', 'Hold the control down, or press once to start and once to stop', [['hold', 'Hold'], ['toggle', 'Press']], s.rewind, (v) => set('rewind', v)));
     if (t === 'keys') body.replaceChildren(keysTable(host));
-    if (t === 'save') body.replaceChildren(h('p.lead', null, host.saves.remembers ? 'Everything is saved on this device as you play.' : 'This browser is not letting the game save, so progress lasts until you close it.'), h('div.acts', null, button('Erase progress', host.confirmErase, { cls: 'hot' })), h('p', null, 'Settings and finished levels of your own are kept. Half-built ones go.'));
+    if (t === 'save') body.replaceChildren(h('p.lead', null, host.saves.remembers ? 'Everything is saved on this device as you play.' : 'This browser is not letting the game save, so progress lasts until you close it.'), h('div.acts', null, button('Erase progress', host.confirmErase, { cls: 'hot' })), h('p', null, 'Only passes, gold tags and stickers go. Settings and your own levels are kept, half-built ones too.'));
   };
   const el = h('main.panel.sheet.settings', null, panelHead('Settings', () => { host.input.capture = null; host.back(); }), h('div.tabs', { role: 'tablist' }, ...tabs.map(([, b]) => b)), body);
   show(tab);
@@ -57,5 +57,5 @@ function keysTable({ saves, input, changed }: SettingsHost): HTMLElement {
   };
   const table = h('div.keys', null, ...GROUPS.flatMap(([g, title]) => [h('h2', null, title), ...ACTIONS.filter((a) => a.group === g).map((a) => h('div.bindrow', null, h('span', null, a.name), cell(a.id, 'keys'), PAD_ACTIONS.includes(a.id) ? cell(a.id, 'pad') : h('span')))]));
   draw();
-  return h('div', null, h('div.keyhead', null, note, h('button.item', { type: 'button', onclick: () => { Object.assign(b, defaultBindings()); saves.write(); changed('bindings'); draw(); emit('ui', 'back'); note.textContent = 'Back to how they started.'; } }, icon('restart'), h('span', null, 'Put all back'))), table);
+  return h('div', null, h('div.keyhead', null, note, h('button.item', { type: 'button', onclick: () => { Object.assign(b, defaultBindings()); saves.write(); changed('bindings'); draw(); emit('ui', 'back'); note.textContent = 'Back to how they started.'; } }, icon('restart'), h('span', null, 'Reset controls'))), table);
 }

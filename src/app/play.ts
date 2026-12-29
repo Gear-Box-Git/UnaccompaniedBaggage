@@ -1,4 +1,4 @@
-import { bankAt, inPlay, lostCount, slotsFree } from '../sim/sim';
+import { applyCommand, bankAt, cloneState, homeCount, inPlay, lostCount, step } from '../sim/sim';
 import { runScript } from '../sim/script';
 import { Session, type LogEntry } from '../sim/session';
 import type { Level } from '../sim/level';
@@ -19,6 +19,8 @@ export interface Actor {
   at: { x: number; y: number } | null;
 }
 export const ACTOR_COLOURS = [0xffd21f, 0x3ee0ff];
+/** Seconds before the flight leaves when everything turns tense, and running fast stops by itself. */
+export const PANIC = 10;
 const NO_CLOCK = 36000 * TPS;
 /** Rewinding starts gently and gathers speed: 1.5x at first, 16x after about four seconds. */
 const rewindSpeed = (held: number) => Math.min(16, 1.5 * Math.exp(held * 0.58));
@@ -147,6 +149,8 @@ export class Play {
       while (n-- > 0 && !s.state.over) {
         while (this.replay?.length && this.replay[0].tick <= s.state.tick) s.order(this.replay.shift()!.cmd, this.events);
         s.advance(1, this.events);
+        // The last seconds are for deciding, so they come at their own pace. Fast can be pressed again.
+        if (this.fast && !this.replay && !this.noClock && s.state.tick === this.level.timeTicks - PANIC * TPS) { this.fast = false; this.carry = n = 0; }
       }
       if (this.events.length) { this.view.react(this.events, (id) => this.state.bags[id]); emit('sim', { events: this.events, state: this.state }); }
     }
@@ -161,8 +165,7 @@ export class Play {
       const b = this.state.bags[a.bag];
       if (!b || !inPlay(b)) { a.bag = -1; a.aim = 0; this.view.clearPreview(a.id); continue; }
       m.set(b.id, a.colour);
-      const items = a.held && slotsFree(b) > 0 ? [...b.items, a.held] : b.items;
-      if (items.length && a.aim) this.view.preview(this.state, b, a.aim, items, a.id); else this.view.clearPreview(a.id);
+      if (b.items.length && a.aim) this.view.preview(this.state, b, a.aim, b.items, a.id); else this.view.clearPreview(a.id);
     }
   }
 
@@ -204,6 +207,18 @@ export class Play {
   /** Bags standing open while the flight is about to go. */
   get openBags() { return this.state.bags.filter((b) => b.open && inPlay(b)); }
   closeAll() { for (const b of this.openBags) this.order({ type: 'close', bag: b.id }); }
+  private tried = { key: '', made: [] as number[] };
+  /** Which of the open bags would get home in time if all of them were closed this very moment. Tried out on a copy, so it is never a guess. */
+  get runners(): number[] {
+    const { level: L, state: S } = this, still = this.flow === 'pause', key = `${still ? S.tick : Math.floor(S.tick / 15)}|${still}|${this.session.log.length}`;
+    if (key === this.tried.key) return this.tried.made;
+    const end = (close: boolean) => { const s = cloneState(S); if (close) for (const b of this.openBags) applyCommand(L, s, { type: 'close', bag: b.id }); while (!s.over) step(L, s); return s; };
+    // While time runs, half a second is kept back for the hand on the button.
+    const run = end(true), last = L.timeTicks - (still ? 0 : TPS / 2), made = this.openBags.filter((b) => run.bags[b.id].phase === 'home' && run.bags[b.id].doneAt <= last).map((b) => b.id);
+    // Not worth it either if somebody else was counting on what he holds out.
+    this.tried = { key, made: made.length && homeCount(run) > homeCount(end(false)) ? made : [] };
+    return this.tried.made;
+  }
   /** Not enough bags left to pass. */
   get hopeless() { return this.state.bags.length - lostCount(this.state) < this.level.def.need; }
 

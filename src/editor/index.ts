@@ -21,7 +21,7 @@ function store(): Store | null { try { return window.localStorage; } catch { ret
  */
 export function openEditor(host: EditorHost): void {
   const library = new Library(host, store());
-  const home: Home = new Home(host.ui, library, {
+  const home: Home = new Home(host.ui, host.view.canvas, library, {
     exit: () => { home.hide(); host.exit(); },
     edit: (def) => {
       home.hide();

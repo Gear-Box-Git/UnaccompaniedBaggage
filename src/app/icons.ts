@@ -15,10 +15,11 @@ export const icon = (k: IconId) => SVG(ICONS[k]);
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const mix = (n: number, k: number) => hex([16, 8, 0].reduce((o, s) => { const c = (n >> s) & 255, v = k > 0 ? c + (255 - c) * k : c * (1 + k); return o | (Math.round(v) << s); }, 0));
 /** A flat little portrait of a bag for menus. `letter` replaces his eyes, for the logotype. */
-export function bagPic(colour: BagColour, kind: BagKind = 'regular', o: { mood?: 'happy' | 'plain' | 'gone'; letter?: string; walk?: boolean } = {}): HTMLElement {
+export function bagPic(colour: BagColour, kind: BagKind = 'regular', o: { mood?: 'happy' | 'plain' | 'sad' | 'sulky' | 'sleepy'; letter?: string; walk?: boolean } = {}): HTMLElement {
   const c = BAG_HEX[colour], [w, h] = { regular: [92, 78], little: [62, 58], briefcase: [104, 64], trunk: [116, 96] }[kind], x = 60 - w / 2, y = 104 - h, mid = y + h / 2, sx = w * 0.3, e = kind === 'little' ? 9 : kind === 'trunk' ? 14 : 12, ey = y + h * 0.25;
+  const lids = { sad: 22, sulky: -18, sleepy: 1 }[o.mood as string] ?? 0;
   const eyes = o.mood === 'happy' ? [-1, 1].map((s) => `<path d="M${60 + s * e * 1.1 - e * 0.8} ${ey + 3}q${e * 0.8} ${-e} ${e * 1.6} 0" fill="none" stroke="#1d1a26" stroke-width="4.500" stroke-linecap="round"/>`).join('')
-    : [-1, 1].map((s) => `<circle cx="${60 + s * e * 1.02}" cy="${ey}" r="${e}" fill="#fff"/><circle cx="${60 + s * e * 1.02 + e * 0.2}" cy="${ey + 1}" r="${e * 0.52}" fill="#1d1a26"/><circle cx="${60 + s * e * 1.02}" cy="${ey - 3}" r="${e * 0.16}" fill="#fff"/>`).join('');
+    : [-1, 1].map((s) => `<circle cx="${60 + s * e * 1.02}" cy="${ey}" r="${e}" fill="#fff"/><circle cx="${60 + s * e * 1.02 + e * 0.2}" cy="${ey + 1}" r="${e * 0.52}" fill="#1d1a26"/><circle cx="${60 + s * e * 1.02}" cy="${ey - 3}" r="${e * 0.16}" fill="#fff"/>${lids ? `<path d="M${60 + s * e * 1.02 - e - 0.5} ${ey}a${e + 0.5} ${e + 0.5} 0 0 1 ${2 * e + 1} 0z" fill="${mix(c, -0.18)}" transform="rotate(${s * lids} ${60 + s * e * 1.02} ${ey})"/>` : ''}`).join('');
   const shoe = (s: number) => `<g class="leg l${s < 0 ? 0 : 1}"><path d="M${60 + s * w * 0.18} 100v14" stroke="#1d1a26" stroke-width="5.500"/><ellipse cx="${60 + s * w * 0.18 + 5}" cy="117" rx="11" ry="6" fill="${o.letter ? '#fff' : '#1d1a26'}"/></g>`;
   const span = document.createElement('span'); span.className = `bagpic ${o.mood ?? ''}${o.walk ? ' walk' : ''}`; span.setAttribute('aria-hidden', 'true');
   span.innerHTML = `<svg viewBox="0 0 120 126">${shoe(-1)}${shoe(1)}<g class="body"><path d="M${60 - 15} ${y + 3}v-7a10 10 0 0 1 10-10h10a10 10 0 0 1 10 10v7" fill="none" stroke="#1d1a26" stroke-width="6.500"/>

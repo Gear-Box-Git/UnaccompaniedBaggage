@@ -1,6 +1,6 @@
 /**
  * Drives the real interface in a browser: mouse, keyboard, gamepad, touch and two players.
- *   node tests/e2e/ui.mjs [--url http://localhost:5202/] [--shots folder] [--only mouse,keys,pad,touch,two,missed,settings,first,time,journey,unplug,spoken,editor,file,room,shots]
+ *   node tests/e2e/ui.mjs [--url http://localhost:5202/] [--shots folder] [--only mouse,keys,pad,touch,two,missed,settings,tips,panic,first,time,journey,unplug,spoken,editor,file,room,shots]
  * Without --url it starts its own server. Exits non-zero if anything is wrong.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -146,7 +146,7 @@ const tests = {
     await page.locator('[data-item=ladder]').click(); await page.keyboard.press('Comma'); await page.waitForTimeout(80);
     ok('both hold something from one shelf', JSON.stringify(await g.get('ub.play.actors.map((a) => a.held)')) === '["ladder","spring"]');
     await page.keyboard.press('Comma'); await page.keyboard.press('Comma'); ok('nobody can take what the other holds', (await g.get('ub.play.actors[1].held')) !== 'ladder');
-    if (shots) await page.screenshot({ path: `${shots}/two.png` });
+    ok('player 2 is shown their keys, by name', /Comma/.test(await page.locator('.second').textContent())); if (shots) await page.screenshot({ path: `${shots}/two.png` });
     for (let i = 0; i < 6 && (await g.get('ub.play.actors[1].bag')) !== 0; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(40); }
     await page.keyboard.press('KeyM'); const p = await g.where(1); await page.mouse.move(p.x, p.y); await page.mouse.click(p.x, p.y); await page.waitForTimeout(80);
     const s = await g.state(); ok('each gives theirs to a bag', s.bags[0].items[0] === 'spring' && s.bags[1].items[0] === 'ladder');
@@ -163,7 +163,8 @@ const tests = {
     // The plain answer, then close the gate early and use Save the last bag.
     await g.get('ub.jump(20, "ordinary")'); await page.keyboard.press('Space'); await g.until('ub.play.canFinish || ub.play.state.over'); await page.keyboard.press('KeyG'); await g.until('ub.screen() === "results"'); ok('six home is a pass', (await g.state()).home === 6);
     if (shots) { await page.waitForTimeout(1500); await page.screenshot({ path: `${shots}/passed.png` }); }
-    const t = (await g.state()).tick; await page.locator('.results .big.gold').click(); await g.until('!ub.play.busy && ub.play.flow === "pause"'); const u = await g.state(); ok('Save the last bag rewinds instead of restarting', u.tick > 0 && u.tick < t && u.over === null && u.bags[0].phase !== 'lost');
+    const t = (await g.state()).tick; ok('the next flight is the main button, and an empty tag says what gold takes', /Next flight/.test(await page.locator('.results .big.gold').innerText()) && /All 7 home earns gold/i.test(await page.locator('.bigtag.empty').innerText()));
+    await page.locator('.results .big:has-text("Save the last bag")').click(); await g.until('!ub.play.busy && ub.play.flow === "pause"'); const u = await g.state(); ok('Save the last bag rewinds instead of restarting', u.tick > 0 && u.tick < t && u.over === null && u.bags[0].phase !== 'lost');
     const n = await g.get('ub.play.session.log.length'); await page.keyboard.press('KeyZ'); await g.until('!ub.play.busy'); ok('undo takes back one order', (await g.get('ub.play.session.log.length')) === n - 1);
     await g.close();
   },
@@ -180,8 +181,39 @@ const tests = {
     await g.get('ub.go("play", "belts-2")'); await page.keyboard.press('KeyR'); await page.waitForTimeout(300); ok('the new pause key plays', (await g.state()).flow === 'play'); ok('the flight waits', /waits/.test(await page.locator('.pill.clock').innerText()));
     if (shots) await page.screenshot({ path: `${shots}/large-text.png` });
     await page.keyboard.press('Escape'); await page.locator('.pause button:has-text("Settings")').click(); await tab('Playing'); await page.locator('.field:has-text("Flight clock") button:text-is("On")').click(); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); ok('the clock comes back mid flight', /leaves/i.test(await page.locator('.pill.clock').innerText()) && (await g.screen()) === 'play');
-    await g.get('ub.go("title")'); await page.locator('.title button:has-text("Settings")').click(); await tab('Progress'); await g.get('localStorage.setItem("unaccompanied-baggage-editor", "{}")'); await page.locator('button:has-text("Erase progress")').click(); ok('erasing asks first', (await g.screen()) === 'confirm'); await page.locator('button:has-text("Erase it")').click();
-    ok('progress is gone, settings stay', await g.get('Object.keys(ub.shell.saves.data.levels).length === 0 && localStorage.getItem("unaccompanied-baggage-editor") === null && ub.shell.saves.data.settings.textSize === 1.45'));
+    await g.get('ub.go("title")'); await page.locator('.title button:has-text("Settings")').click(); await tab('Progress'); await g.get('localStorage.setItem("unaccompanied-baggage-editor", "[1]")'); await page.locator('button:has-text("Erase progress")').click(); ok('erasing asks first', (await g.screen()) === 'confirm'); await page.locator('button:has-text("Erase it")').click();
+    ok('progress is gone, settings and half-built levels stay', await g.get('Object.keys(ub.shell.saves.data.levels).length === 0 && localStorage.getItem("unaccompanied-baggage-editor") === "[1]" && ub.shell.saves.data.settings.textSize === 1.45'));
+    await g.close();
+  },
+  /** Tips find whoever was packed, keep off the bags, and their line stops before his face. Dragging promises nothing; opening shows it. */
+  async tips() {
+    for (const [name, size] of [['wide', [1280, 720]], ['phone', [844, 390]]]) {
+      const g = await open({ size }), { page } = g;
+      await g.get(`(() => { ub.go('play', 'checkin-1'); const def = structuredClone(ub.play.level.def); def.id = 'my-own'; def.bags.forEach((b, i) => (b.colour = i ? 'blue' : 'red')); def.shelf = { ladder: 3 }; def.tips = []; ub.shell.load(def, 'test'); ub.play.session.advance(360); ub.play.flow = 'pause'; })()`);
+      await g.get(`(() => { const o = ub.hud.overlay; o.tips = [{ text: 'Near the wall, flick him towards it', bag: 'packed', when: 'any packed closed', each: [], doneAt: Infinity }]; })()`); await page.waitForTimeout(200);
+      ok(`${name}: nothing packed, no tip`, !(await page.locator('.callout').isVisible().catch(() => false)));
+      const r = await page.locator('[data-item=ladder]').boundingBox(), p = await g.where(1); await page.mouse.move(r.x + 20, r.y + 20); await page.mouse.down(); await page.mouse.move(p.x, p.y, { steps: 4 }); await page.waitForTimeout(150);
+      ok(`${name}: carrying an item over a bag only says he will take it`, /carry it/.test(await page.locator('.carry:visible').innerText()) && !(await g.get('ub.view.ghosts.some((q) => q.busy)'))); await page.mouse.up(); await page.waitForTimeout(700);
+      const see = () => g.get(`(() => { const c = document.querySelector('.callout').getBoundingClientRect(), l = document.querySelector('.overlay line:not(.shade)'), v = ub.view, face = (i) => { const w = v.crowd.where(i), a = v.toScreen(w.x - 0.45, w.y + 1), b = v.toScreen(w.x + 0.45, w.y); return { l: a.x, t: a.y, r: b.x, b: b.y }; };
+        const over = ub.play.state.bags.filter((b) => v.crowd.where(b.id)).filter((b) => { const f = face(b.id); return c.left < f.r && c.right > f.l && c.top < f.b && c.bottom > f.t; }).length, f = face(1), x = +l.getAttribute('x1'), y = +l.getAttribute('y1'); return { over, inside: x > f.l && x < f.r && y > f.t && y < f.b, near: Math.hypot(x - (f.l + f.r) / 2, y - (f.t + f.b) / 2) < v.scale * 2.2 }; })()`);
+      let s = await see(); ok(`${name}: the tip follows bag 2, the one that was packed`, s.near); ok(`${name}: it covers no bag and stays off his face`, s.over === 0 && !s.inside);
+      await g.get('ub.play.actors[0].at = null; ub.play.actors[0].bag = 1; ub.play.actors[0].aim = 1'); await page.waitForTimeout(700); s = await see(); ok(`${name}: opening shows the reach, still uncovered`, await g.get('ub.view.ghosts[0].busy') && s.over === 0 && !s.inside); if (shots) await page.screenshot({ path: `${shots}/${name}-tip.png` });
+      await g.get('ub.play.actors[0].aim = 0; ub.play.pack(0, "ladder")'); await page.waitForTimeout(500); ok(`${name}: and moves on to whoever is packed next`, (await g.get('ub.hud.overlay.about(ub.hud.overlay.tips[0])')) === 0);
+      await g.close();
+    }
+  },
+  /** The last ten seconds: running fast stops, and "run" is offered exactly when it is true. */
+  async panic() {
+    const g = await open(), { page } = g; await g.get('ub.go("play", "belts-2"); ub.jump(3); ub.play.level.timeTicks = ub.play.state.tick + 11 * 60; ub.play.fast = true; ub.play.flow = "play"'); await g.until('ub.play.session.left <= 10');
+    ok('fast-forward stops at ten seconds', !(await g.get('ub.play.fast')) && (await g.get('ub.play.session.left')) > 8); await page.keyboard.press('KeyF'); ok('and can be pressed again', await g.get('ub.play.fast'));
+    let yes = 0, no = 0, wrong = 0;
+    for (const id of ['belts-2', 'rooftop-1', 'checkin-1', 'checkin-2']) for (const left of [3, 6, 9.5]) for (const at of [14, 19, 22, 25, 30, 40]) {
+      const r = await g.get(`(() => { ub.go('play', '${id}'); ub.jump(${at}); const p = ub.play; if (p.state.over || !p.openBags.length) return null; p.level.timeTicks = p.state.tick + ${left} * 60; const open = p.openBags.map((b) => b.id), said = p.runners.slice(); p.closeAll(); while (!p.state.over) p.session.advance(1); return { said, open, home: open.filter((i) => p.state.bags[i].phase === 'home') }; })()`);
+      if (!r) continue; if (r.said.length) { yes++; if (r.said.join() !== r.home.join()) wrong++; } else no++;
+    }
+    ok(`what the run button promises comes true (${yes} offered, ${no} not)`, wrong === 0 && yes > 0 && no > 0);
+    const at = (sec) => g.get(`ub.go('play', 'belts-2'); ub.jump(20); ub.play.level.timeTicks = ub.play.state.tick + ${sec} * 60`); await at(1.5); await page.waitForTimeout(200);
+    ok('too late, it says so instead', !(await page.locator('button:has-text("and run")').isVisible()) && /will not get (him|them) home/.test(await page.locator('.callout').first().innerText()));
     await g.close();
   },
   /** The way a new player really starts, with scenes, curtains and pausing in the background all on. */
@@ -273,12 +305,16 @@ const tests = {
       const g = await open({ size, touch }), { page } = g, ids = await g.get('ub.levels()'), bad = [];
       for (const id of ids) {
         await g.get(`ub.go("play", "${id}")`); await page.waitForTimeout(60);
-        const gap = await g.get(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
-          const L = ub.play.level, v = ub.view; let low = 1e9; for (let y = 0; y < L.h && low > 1e8; y++) for (let x = 0; x < L.w; x++) if (L.cells[y * L.w + x]) { low = y + 1; break; }
-          r(Math.min(...[...document.querySelectorAll('.bottom, .banner, .strip .big, .tc')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().top)) - v.toScreen(L.w / 2, low).y); })))`);
-        if (gap < 0) bad.push(`${id} ${gap | 0}`);
+        // With the whole level in view, no floor top, hatch or gate may lie under anything that takes the mouse or shows words.
+        const hid = await g.get(`new Promise((r) => { const v = ub.view; v.zoom(100, innerWidth / 2, innerHeight / 2); setTimeout(() => {
+          const L = ub.play.level, d = L.def, solid = (x, y) => y >= 0 && y < L.h && L.cells[y * L.w + x], pts = [[d.hatch.x, d.hatch.y + 1], [d.gate.x, d.gate.y + 1]];
+          const lid = (y) => y >= d.hatch.y && y >= d.gate.y && [...Array(L.w).keys()].every((x) => solid(x, y));
+          for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (solid(x, y) && !solid(x, y + 1) && ![...Array(y + 1).keys()].some(lid)) pts.push([x + .5, y + 1], [x + .5, y + 2]);
+          const boxes = [...document.querySelectorAll('.top > *, .bottom > *, .banner, .strip .big')].filter((e) => e.offsetParent).map((e) => [e.className, e.getBoundingClientRect()]);
+          r(pts.flatMap(([x, y]) => { const p = v.toScreen(x, y); return p.x < 0 || p.y < 0 || p.x > innerWidth || p.y > innerHeight ? ['off'] : boxes.filter(([, b]) => p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom).map(([c]) => c + '@' + x + ',' + y); })[0] ?? ''); }, 700); })`);
+        if (hid) bad.push(`${id} ${hid}`);
       }
-      ok(`${name}: the bottom strip is clear of all ${ids.length} levels${bad.length ? `: ${bad.join(', ')}` : ''}`, !bad.length); await g.close();
+      ok(`${name}: the bars are clear of all ${ids.length} levels${bad.length ? `: ${bad.join(', ')}` : ''}`, !bad.length); await g.close();
     }
   },
   /** Every screen at both sizes, for looking at; also checks that nothing pokes out of the window. */

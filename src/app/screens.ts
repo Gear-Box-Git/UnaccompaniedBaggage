@@ -7,9 +7,10 @@ import { CREDITS } from './credits';
 import { clock, h, plural } from './dom';
 import { bagPic, icon } from './icons';
 import { STATUS_TEXT, type Progress } from './progress';
+import { portrait } from './portraits';
 import type { Saves } from './save';
 import type { Session } from '../sim/session';
-import { button, flap, goldTag, panelHead } from './ui';
+import { button, fades, flap, goldTag, panelHead } from './ui';
 
 const LOGO: [string, BagColour][] = [['B', 'blue'], ['A', 'red'], ['G', 'yellow'], ['G', 'teal'], ['A', 'pink'], ['G', 'orange'], ['E', 'purple']];
 /** The name, with BAGGAGE spelt by seven bags on the march. */
@@ -64,20 +65,21 @@ function rewindButton(text: string, cls: string, on: ResultActions, first: boole
   b.onclick = (e) => { if (e.detail === 0) on.save(); };
   return b;
 }
-export function resultsScreen(s: Session, news: { faster: boolean; lines: string[] }, on: ResultActions): HTMLElement {
+export function resultsScreen(s: Session, news: { faster: boolean; lines: string[]; /** Enough flights from here have been flown, so there is time to look back. */ areaDone: boolean }, on: ResultActions): HTMLElement {
   const { bags } = s.state, n = bags.length, left = n - s.home, secs = bags.reduce((t, b) => (b.phase === 'home' ? Math.max(t, b.doneAt) : t), 0) / TPS, home = bags.filter((b) => b.phase === 'home').sort((a, b) => a.doneAt - b.doneAt);
-  const parade = h('div.parade', { 'aria-hidden': 'true', style: `--n:${Math.min(20, n)}` }, ...[...home, ...bags.filter((b) => b.phase !== 'home')].slice(0, 20).map((b, i) => { const g = b.phase !== 'home', p = bagPic(b.colour, b.kind, { mood: g ? 'gone' : 'happy' }); p.style.setProperty('--i', String(i)); return p; }));
+  const parade = h('div.parade', { 'aria-hidden': 'true', style: `--n:${Math.min(20, n)}` }, ...[...home, ...bags.filter((b) => b.phase !== 'home')].slice(0, 20).map((b, i) => { const g = b.phase !== 'home', p = portrait({ colour: b.colour, kind: b.kind, mood: g ? 'sad' : 'happy' }); if (g) p.classList.add('left'); p.style.setProperty('--i', String(i)); return p; }));
+  const save = s.gold ? null : on.next && !news.areaDone ? 'white' : 'gold', next = on.next ? button('Next flight', on.next, { cls: save === 'gold' ? 'white' : 'gold', ic: 'next', first: save !== 'gold' }) : null, rescue = save ? rewindButton(left === 1 ? 'Save the last bag' : 'Save the rest', save, on, save === 'gold') : null;
   return h('section.panel.results', { role: 'dialog', 'aria-modal': 'true', class: s.gold ? 'gold' : '', 'aria-label': s.gold ? 'Everyone is home' : 'Passed' },
-    s.gold ? h('div.bigtag', { 'aria-hidden': 'true' }, h('span', null, 'All', h('br'), 'home')) : null,
+    s.gold ? h('div.bigtag', { 'aria-hidden': 'true' }, h('span', null, 'All', h('br'), 'home')) : h('div.bigtag.empty', null, h('span', null, `All ${n} home earns gold`)),
     h('h1', { tabindex: '-1' }, s.gold ? 'Everyone is home!' : 'And they are off!'),
     h('p.sum', null, s.gold ? 'A gold tag for all of you.' : `${s.home} of ${n} home. ${left === 1 ? 'One is still waiting for a lift.' : `${left} are still waiting for a lift.`}`), parade,
     h('p.facts', null, h('span', null, 'Time ', h('b.num', null, clock(secs))), news.faster ? h('span.new', null, 'Your quickest yet') : null, ...news.lines.map((l) => h('span.new', null, l))),
-    h('div.acts', null, on.next ? button('Next flight', on.next, { cls: s.gold ? 'gold' : 'white', ic: 'next', first: s.gold }) : null, s.gold ? null : rewindButton(left === 1 ? 'Save the last bag' : 'Save the rest', 'gold', on, true), button('Again', on.again, { ic: 'restart' }), on.watch ? button('Watch', on.watch, { ic: 'eye', label: 'Watch it done' }) : null, button(on.leaveName, on.leave, { ic: 'plane' })));
+    h('div.acts', null, next, rescue, button('Again', on.again, { ic: 'restart' }), on.watch ? button('Watch', on.watch, { ic: 'eye', label: 'Watch it done' }) : null, button(on.leaveName, on.leave, { ic: 'plane' })));
 }
 export function missedScreen(s: Session, need: number, hold: boolean, on: ResultActions): HTMLElement {
-  const n = s.state.bags.length, more = need - s.home;
-  return h('section.panel.results.missed', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Missed flight' }, h('div.napping', { 'aria-hidden': 'true' }, bagPic('teal', 'regular', { mood: 'happy' }), bagPic('pink', 'little', { mood: 'happy' }), bagPic('orange', 'regular', { mood: 'happy' })),
-    h('h1', { tabindex: '-1' }, hold ? 'Down we go without them' : 'That one left without us'), h('p.sum', null, `${s.home} of ${n} made it. ${plural(more, 'more bag')} and they fly. Everyone else is safe in Lost Property.`),
+  const { bags } = s.state, n = bags.length, more = need - s.home, late = bags.filter((b) => b.phase !== 'home').slice(0, 7);
+  return h('section.panel.results.missed', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Missed flight' }, h('div.napping', { 'aria-hidden': 'true' }, ...late.map((b, i) => portrait({ colour: b.colour, kind: b.kind, mood: i % 2 ? 'sulky' : 'sleepy' }))),
+    h('h1', { tabindex: '-1' }, hold ? 'Down we go without them' : 'The flight left without us'), h('p.sum', null, `${s.home} of ${n} made it. You needed ${more} more. Everyone else is safe in Lost Property.`),
     h('div.acts', null, rewindButton('Hold to rewind', 'gold', on, true), button('Start again', on.again, { ic: 'restart' }), on.watch ? button('Watch', on.watch, { ic: 'eye', label: 'Watch it done' }) : null, button(on.leaveName, on.leave, { ic: 'plane' })), h('p.note', null, 'Let go when it looks right, and try something else.'));
 }
 
@@ -88,11 +90,11 @@ export function pauseScreen(name: string, area: string, on: { resume(): void; ag
 }
 export const howTo = (controls: [string, string][]) => h('dl', null, ...controls.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)]));
 
-export function hintScreen(l: LevelDef, shown: number, answer: 'now' | 'later' | 'never', on: { more(): void; watch(): void; close(): void }): HTMLElement {
+export function hintScreen(l: LevelDef, shown: number, answer: 'now' | 'later' | 'never', /** Closing this lets time run on. */ runs: boolean, on: { more(): void; watch(): void; close(): void }): HTMLElement {
   const all = l.hints ?? [], left = all.length - shown, canWatch = answer === 'now';
   return h('section.panel.hints', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Hints' }, h('h1', { tabindex: '-1' }, 'Hints'),
     all.length ? h('ol', null, ...all.map((t, i) => h('li', { class: i < shown ? 'on' : '' }, i < shown ? t : i === shown ? 'Ready when you are' : ''))) : h('p.sum', null, 'No hints for this flight.'),
-    h('div.acts', null, left > 0 ? button(shown ? 'One more' : 'Show the first', on.more, { cls: 'gold', ic: 'hint', first: true }) : null, canWatch ? button('Watch it done', on.watch, { ic: 'eye' }) : null, button('Back to it', on.close, { ic: 'play', first: left <= 0, cls: left > 0 ? 'white' : 'gold' })),
+    h('div.acts', null, left > 0 ? button(shown ? 'One more' : 'Show the first', on.more, { cls: 'gold', ic: 'hint', first: true }) : null, canWatch ? button('Watch it done', on.watch, { ic: 'eye' }) : null, button('Back to it', on.close, { ic: runs ? 'play' : 'back', first: left <= 0, cls: left > 0 ? 'white' : 'gold' })),
     all.length && !canWatch ? h('p.note', null, answer === 'later' ? 'Hints are free. After the last one you can watch it done.' : 'Hints are free.') : null);
 }
 
@@ -116,14 +118,14 @@ export function stickersScreen(saves: Saves, gold: number, back: () => void, cha
   };
   draw(); (bags.firstElementChild as HTMLElement).dataset.first = '';
   name.textContent = gold ? 'Choose a bag, then a sticker.' : 'Bring everyone home on a flight to earn your first sticker.';
-  return h('main.panel.sheet.stickerbook', null, panelHead('Stickers', back, h('span.golds', null, `Gold tags: ${gold}`)), h('div.scroll', null, bags, grid), name);
+  return h('main.panel.sheet.stickerbook', null, panelHead('Stickers', back, h('span.golds', null, `Gold tags: ${gold}`)), fades(h('div.scroll', null, bags, grid)), name);
 }
 
 const SCENE_NAMES: Record<SceneId, string> = { intro: 'Lost Property', checkin: 'Through check-in', belts: 'Off the belts', dutyfree: 'Past the shops', wetfloor: 'Out of the water', rooftop: 'Up to the plane', ending: 'Arrivals', goldending: 'Every single bag' };
 export function creditsScreen(seen: SceneId[], watch: (s: SceneId) => void, back: () => void): HTMLElement {
-  return h('main.panel.sheet.credits', null, panelHead('Credits', back), h('div.scroll', { tabindex: '0', 'aria-label': 'Credits' }, h('div.cols', null,
+  return h('main.panel.sheet.credits', null, panelHead('Credits', back), fades(h('div.scroll', { tabindex: '0', 'aria-label': 'Credits' }, h('div.cols', null,
     h('div', null, h('p.lead', null, 'Unaccompanied Baggage'), ...CREDITS.made.map((t) => h('p', null, t)), h('h2', null, 'With thanks to'), h('ul.libs', null, ...CREDITS.others.map((o) => h('li', null, h('b', null, o.name), ` ${o.what}`, h('small', null, `${o.by}. ${o.licence}.`)))), h('p', null, CREDITS.thanks)),
-    h('div', null, h('h2', null, 'Watch again'), h('div.scenes', null, ...SCENES.map((s) => { const ok = seen.includes(s); return h('button.item', { type: 'button', disabled: !ok, onclick: () => { emit('ui', 'press'); watch(s); } }, icon(ok ? 'film' : 'lock'), h('span', null, ok ? SCENE_NAMES[s] : 'Not seen yet')); }))))));
+    h('div', null, h('h2', null, 'Watch again'), h('div.scenes', null, ...SCENES.map((s) => { const ok = seen.includes(s); return h('button.item', { type: 'button', disabled: !ok, onclick: () => { emit('ui', 'press'); watch(s); } }, icon(ok ? 'film' : 'lock'), h('span', null, ok ? SCENE_NAMES[s] : 'Not seen yet')); })))))));
 }
 export function confirmScreen(title: string, text: string, yes: string, no: string, f: () => void, close: () => void): HTMLElement {
   return h('section.panel.confirm', { role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title }, h('h1', { tabindex: '-1' }, title), h('p.sum', null, text), h('div.acts', null, button(no, close, { cls: 'white', first: true }), button(yes, () => { close(); f(); }, { cls: 'hot' })));

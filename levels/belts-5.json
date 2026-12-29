@@ -61,7 +61,7 @@
    "colour": "yellow"
   }
  ],
- "need": 6,
+ "need": 7,
  "time": 110,
  "shelf": {
   "cactus": 1,
@@ -75,6 +75,12 @@
    "y": 7,
    "when": "1 ground",
    "until": "any packed"
+  },
+  {
+   "text": "Too close to the step, they only bump into it. Close him, and flick him left again on his way back",
+   "bag": "packed",
+   "when": "any open left x>=5 x<=6.5 y<=4 ground",
+   "until": "home>=1"
   }
  ],
  "hints": [
@@ -84,14 +90,21 @@
  ],
  "solutions": {
   "ordinary": [
-   "wait 1 out",
+   "wait 1 ground",
    "pack 1 cactus",
    "wait 1 x>=15.55",
    "open 1 right",
    "wait 2 left",
    "pack 2 spring",
-   "wait 2 x<=8.6",
-   "open 2 left"
+   "wait 2 x<=8.7",
+   "open 2 left",
+   "wait 8 left ground",
+   "pack 8 ladder",
+   "open 8 right",
+   "wait 8 open",
+   "close 1",
+   "wait 1 x<=14 left",
+   "close 8"
   ],
   "gold": [
    "wait 1 ground",

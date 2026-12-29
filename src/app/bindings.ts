@@ -97,10 +97,12 @@ export function cleanBindings(raw: unknown): Bindings {
   return out;
 }
 
-const KEY_NAMES: Record<string, string> = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Enter: 'Enter', Escape: 'Esc', Backspace: '⌫', Equal: '+', Minus: '−', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\', Backquote: '`', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', CapsLock: 'Caps' };
+const KEY_NAMES: Record<string, string> = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Enter: 'Enter', Escape: 'Esc', Backspace: '⌫', Equal: 'Plus', Minus: 'Minus', Comma: 'Comma', Period: 'Full stop', Slash: 'Slash', Semicolon: 'Semicolon', Quote: 'Quote', BracketLeft: 'Left bracket', BracketRight: 'Right bracket', Backslash: 'Backslash', Backquote: 'Backtick', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', CapsLock: 'Caps' };
+/** Little marks are easy to miss or to take for part of the sentence, so they go by name. */
+const MARKS: Record<string, string> = { ',': 'Comma', '.': 'Full stop', '/': 'Slash', '\\': 'Backslash', ';': 'Semicolon', ':': 'Colon', "'": 'Quote', '`': 'Backtick', '^': 'Caret', '´': 'Accent', '[': 'Left bracket', ']': 'Right bracket', '-': 'Minus', '=': 'Plus', '+': 'Plus', '<': 'Less than', '!': 'Exclamation mark', '*': 'Star', '$': 'Dollar', '#': 'Hash' };
 export const keyName = (code: string, layout?: { get(c: string): string | undefined } | null): string => {
-  if (KEY_NAMES[code] && !(layout?.get(code) && code.length > 5 && /^(Bracket|Semi|Quote|Backs|Backq|Comma|Period|Slash|Equal|Minus)/.test(code))) return KEY_NAMES[code];
-  const l = layout?.get(code); if (l) return l.toUpperCase();
+  if (KEY_NAMES[code] && !(layout?.get(code) && /^(Bracket|Semi|Quote|Backs|Backq|Comma|Period|Slash|Equal|Minus)/.test(code))) return KEY_NAMES[code];
+  const l = layout?.get(code); if (l) return MARKS[l] ?? l.toUpperCase();
   return code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
 };
 const PADS = {

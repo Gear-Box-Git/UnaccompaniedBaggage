@@ -159,11 +159,13 @@ export function parseLevel(input: unknown): { level: LevelDef; errors: [] } | { 
   const hints = input.hints === undefined ? [] : strings(input.hints, 'Hints', 3);
   const tips = list('tips', 12).map((o) => {
     const t: NonNullable<LevelDef['tips']>[number] = { text: typeof o.text === 'string' && o.text.length <= LIMITS.maxText ? o.text : (bad('A tip needs some short text.'), '') };
-    if (o.bag !== undefined) t.bag = num(o, 'bag', 'tip', 1, Math.max(1, bags.length)); else { t.x = num(o, 'x', 'tip', 0, W); t.y = num(o, 'y', 'tip', 0, H); }
+    if (o.bag === 'packed') {
+      t.bag = 'packed';
+      if (o.when !== undefined && !/^\s*any\s/.test(String(o.when))) bad('A tip for the packed bag needs a "when" that starts with "any".');
+    } else if (o.bag !== undefined) t.bag = num(o, 'bag', 'tip', 1, Math.max(1, bags.length)); else { t.x = num(o, 'x', 'tip', 0, W); t.y = num(o, 'y', 'tip', 0, H); }
     for (const k of ['when', 'until'] as const) if (o[k] !== undefined) {
       if (typeof o[k] !== 'string' || (o[k] as string).length > LIMITS.maxText) { bad(`A tip's "${k}" must be text.`); continue; }
-      const n = /^\s*(\d+)\s/.exec(o[k] as string);
-      try { parseCondition(o[k] as string); if (n && Number(n[1]) > bags.length) throw new Error(`There is no bag ${n[1]}`); t[k] = o[k] as string; } catch (e) { bad(`Tip: ${(e as Error).message}.`); }
+      try { parseCondition(o[k] as string); for (const [, n] of (o[k] as string).matchAll(/(?:^|\sand)\s*(\d+)\s/g)) if (Number(n) > bags.length) throw new Error(`There is no bag ${n}`); t[k] = o[k] as string; } catch (e) { bad(`Tip: ${(e as Error).message}.`); }
     }
     return t;
   });

@@ -14,7 +14,7 @@
   "......................",
   "................###...",
   "......................",
-  "..##...###(((((((((###",
+  "..########(((((((((###",
   "......................",
   "......................",
   "##....................",
@@ -75,50 +75,42 @@
   },
   {
    "text": "Flick him right before the edge. He throws everyone over",
-   "bag": 1,
-   "when": "1 packed closed x>=5",
+   "bag": "packed",
+   "when": "any packed closed x>=5 y>=11 ground",
    "until": "any open"
   },
   {
-   "text": "Another gap. Another spring?",
-   "x": 5.5,
-   "y": 6,
-   "when": "2 left y<=6 ground",
-   "until": "any left open"
+   "text": "Too far for him to fall. Unless something soft is waiting below",
+   "bag": "packed",
+   "when": "any open y>=11 ground and home>=3",
+   "until": "any open y<=6 ground"
   }
  ],
  "hints": [
-  "A spring throws everyone except the bag who owns it. The one left behind can still step off the edge himself.",
-  "That fall is far too long, unless something soft is waiting. A spring catches a bag from any height, and one of them is already on the floor below.",
-  "Put the second spring right under the top gap, so he can catch the first one. Then it is the first one's turn: down on the ground, he waits under the next gap, flicks right and catches his friend."
+  "One spring at the edge throws everybody over. Only the bag who owns it stays behind.",
+  "For gold: a spring also catches a bag who falls on to it, from any height. Is there one left on the shelf?",
+  "Give the second spring to the last bag. When he comes back along the belt, open him right under the gap and flick him left. Then close the first bag: he steps off and lands on the spring."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 ground",
    "pack 1 spring",
    "wait 1 x>=6.6",
-   "open 1 right",
-   "wait 2 left y<=6 x<=8.8 ground",
-   "pack 2 spring",
-   "open 2 left"
+   "open 1 right"
   ],
   "gold": [
    "wait 1 ground",
    "pack 1 spring",
    "wait 1 x>=6.6",
    "open 1 right",
-   "wait 2 left y<=6 x<=8.8 ground",
-   "pack 2 spring",
-   "open 2 left",
-   "wait 7 x>=11 ground",
-   "wait 2 open",
+   "wait 7 ground",
+   "pack 7 spring",
+   "wait 7 left y<=6 x<=8.8 ground",
+   "open 7 left",
+   "after 0.3",
    "close 1",
-   "wait 1 right y<=1 x>=6.1 ground",
-   "open 1 right",
-   "wait 1 y<=1 open",
-   "close 2",
-   "wait 2 home",
-   "close 1"
+   "wait 1 y<=6 x<=6 ground",
+   "close 7"
   ]
  }
 }

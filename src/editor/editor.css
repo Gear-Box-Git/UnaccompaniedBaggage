@@ -58,8 +58,8 @@
 .ed-toast { position: absolute; z-index: 3; left: 50%; bottom: 62px; transform: translateX(-50%); background: #fff; color: var(--ink); font-weight: 700; font-size: 1.1em; padding: .6em 1.1em; border-radius: 10px; opacity: 0; transition: opacity .15s; pointer-events: none; box-shadow: 0 6px 18px rgb(20 10 30 / .3); max-width: 90%; text-align: center; } .ed-toast.show { opacity: 1; }
 .ed-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.ed-home { position: absolute; inset: 0; background: var(--panel); pointer-events: auto; display: flex; flex-direction: column; }
-.ed-home header { display: flex; align-items: center; gap: 16px; padding: 20px 28px 22px; border-bottom: 2px solid var(--line); } .ed-home h1 { margin: 0; font-size: 2.1em; font-weight: 800; }
+.ed-home { position: absolute; inset: 1.6rem max(1rem, calc(50% - 40rem)); background: var(--panel); border: .56rem solid var(--rim); border-radius: 1.5rem; overflow: hidden; pointer-events: auto; display: flex; flex-direction: column; }
+.ed-home header { display: flex; align-items: center; gap: 16px; padding: 20px 28px 22px; border-bottom: 2px solid var(--line); } .ed-home h1 { margin: 0; font-size: 2.1em; font-weight: 800; color: var(--gold); }
 .ed-cards { flex: 1; overflow: auto; padding: 24px 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(17.5em, 1fr)); gap: 20px; align-content: start; }
 .ed-card { background: var(--row); border-radius: 14px; padding: 10px; display: grid; gap: 6px; } .ed-card h2 { margin: 2px 4px 0; font-size: 1.25em; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ed-card p { margin: 0 4px; color: #cfc9dc; } .ed-home .ed-card input { background: #17141f; padding: .15em .4em; }
 .ed-open { position: relative; border-radius: 9px; } .ed-open .ed-badge { position: absolute; left: 8px; top: 8px; } .ed-thumb { width: 100%; height: auto; display: block; border-radius: 9px; }
@@ -75,7 +75,7 @@
 @media (max-height: 500px), (max-width: 760px) {
   .ed, .ed-home, .ed-dialog { font-size: .74em; }
   .ed-top { padding: 5px 7px; gap: 4px; } .ed-tb, .ed-chip { height: 2.95em; } .ed-tools, .ed-rail, .ed-panel { top: 4em; max-height: calc(100% - 4.4em); } .ed-tools .fold { height: 2.3em; }
-  .ed-rail button { height: 4.1em; } .ed-home header { padding: 10px 14px 13px; } .ed-cards { padding: 14px; gap: 12px; } .ed-shapes { gap: 8px; } .ed-shapes .ed-thumb { max-height: 80px; object-fit: cover; } .ed-dialog { padding: 14px; } .ed-time { bottom: 6px; padding: 4px 12px; }
+  .ed-rail button { height: 4.1em; } .ed-home { inset: .5rem max(.6rem, env(safe-area-inset-left)); border-width: .4rem; border-radius: 1.1rem; } .ed-home header { padding: 10px 14px 13px; } .ed-cards { padding: 14px; gap: 12px; } .ed-shapes { gap: 8px; } .ed-shapes .ed-thumb { max-height: 80px; object-fit: cover; } .ed-dialog { padding: 14px; } .ed-time { bottom: 6px; padding: 4px 12px; }
 }
 @media (pointer: coarse) { .ed-step button, .ed-ico { min-width: 2.7em; min-height: 2.7em; } .ed-bagrow { grid-template-columns: 1fr repeat(3, 2.7em); } }
 @media (prefers-reduced-motion: reduce) { .ed-toast { transition: none; } }

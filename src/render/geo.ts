@@ -63,14 +63,19 @@ dyed.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#includ
 dyed.customProgramCacheKey = () => 'dyed';
 
 /** Dark shell drawn behind a shape to outline it, a constant width in world units. */
-export const outline = new THREE.MeshBasicMaterial({ color: 0x14111c, side: THREE.BackSide });
-outline.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `
+const shell = (color: number, width: number) => {
+  const m = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `
 vec4 mvPosition = vec4( transformed, 1.0 ); vec3 on = normal;
 #ifdef USE_INSTANCING
 mvPosition = instanceMatrix * mvPosition; on = mat3( instanceMatrix ) * on;
 #endif
-mvPosition = modelViewMatrix * mvPosition; mvPosition.xyz += normalize( normalMatrix * on ) * 0.045; gl_Position = projectionMatrix * mvPosition;`); };
-outline.customProgramCacheKey = () => 'outline';
+mvPosition = modelViewMatrix * mvPosition; mvPosition.xyz += normalize( normalMatrix * on ) * ${width.toFixed(3)}; gl_Position = projectionMatrix * mvPosition;`); };
+  m.customProgramCacheKey = () => `outline${width}`; return m;
+};
+export const outline = shell(0x14111c, 0.045);
+/** A thinner, warmer rim, for a pale bag against a pale sky. */
+export const rim = shell(0x6a2f48, 0.03);
 
 let blobTex: THREE.Texture | null = null;
 /** A soft round spot, for contact shadows and glows. */

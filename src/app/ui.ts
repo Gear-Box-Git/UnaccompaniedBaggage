@@ -10,7 +10,14 @@ export const button = (text: string, f: () => void, o: { ic?: IconId; cls?: stri
 export function flap(text: string, delay = 0): HTMLElement {
   return h('span.flap', null, h('span.sr', null, text), h('span', { 'aria-hidden': 'true' }, ...text.split(/(\s)/).map((w, i, all) => (/^\s$/.test(w) ? ' ' : h('span.word', null, ...[...w].map((c, j) => h('i', { style: `--d:${Math.min(900, delay + (all.slice(0, i).join('').length + j) * 22)}ms` }, c)))))));
 }
-export const goldTag = (on: boolean, rescue = false) => h('i.tag', { class: `${on ? 'on' : ''}${rescue ? ' rescue' : ''}` });
+export const goldTag = (on: boolean, rescue = false) => h('i.tag', { class: `${on ? 'on' : ''}${rescue ? ' rescue' : ''}` }, rescue ? icon('heart') : null);
+/** Fades the edge of a list where there is more of it to scroll to. */
+export function fades(el: HTMLElement): HTMLElement {
+  const look = () => { el.classList.toggle('more-up', el.scrollTop > 4); el.classList.toggle('more-down', el.scrollHeight - el.scrollTop - el.clientHeight > 4); }, size = new ResizeObserver(look);
+  size.observe(el); new MutationObserver(() => { size.disconnect(); size.observe(el); for (const c of el.children) size.observe(c); look(); }).observe(el, { childList: true });
+  for (const c of el.children) size.observe(c);
+  el.addEventListener('scroll', look, { passive: true }); return el;
+}
 
 export function slider(name: string, value: number, set: (v: number) => void): HTMLElement {
   const out = h('output', null, `${Math.round(value * 100)}%`), i = h('input', { type: 'range', min: 0, max: 100, step: 5, value: Math.round(value * 100), 'aria-label': name });

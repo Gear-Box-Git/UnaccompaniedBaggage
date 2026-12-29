@@ -147,6 +147,22 @@ describe('duck', () => {
     const up = run(L({ water: [{ x: 6, w: 6, surface: 1.5, rise: [{ t: 10, surface: 2.5 }] }], time: 40 }), ['wait 1 out', 'pack 1 duck', 'wait 1 x>=5', 'open 1 right', 'wait 1 docked x>=9 y>=2.9', 'close 1', 'wait 1 home']);
     expect(up.problem).toBeNull();
   });
+  describe('and rising water', () => {
+    const tide = (t: number) => world([...E(18, 4), '............######', '............######', '######......######', '######......######', '##################'], {
+      kinds: ['regular', 'regular'], hatch: { x: 1.5, y: 3, dir: 1, interval: 2 }, gate: { x: 16, y: 5 }, time: 60, water: [{ x: 0, w: 12, surface: 2.5, rise: [{ t, surface: 2.5 }, { t: t + 12, surface: 4.5 }] }] });
+    const start = ['wait 1 out', 'pack 1 duck', 'wait 1 x>=5', 'open 1 right', 'after 0.6'];
+    it('keeps a friend who stepped on at the bank it faces', () => {
+      const r = run(tide(10), [...start, 'open 1 left', 'wait 2 ride', 'after 25', 'wait 2 ride', 'open 1 right', 'wait 2 home', 'close 1']);
+      expect(r.problem).toBeNull(); expect(r.gold).toBe(true); expect(count(r, 'board', 2)).toBe(1); expect(count(r, 'ashore', 2)).toBe(1);
+    });
+    it('never puts a friend ashore on a floor that is flooding, only on a dry one', () => {
+      // Out to the middle and back again: at 12 seconds the floor is safe or about to go under.
+      const back = [...start, 'wait 2 ride', 'wait 1 x>=8.5', 'open 1 left', 'after 6'];
+      const dry = run(tide(40), back), wet = run(tide(7), [...back, 'wait 2 ride', 'after 15', 'wait 2 ride', 'open 1 right', 'wait 2 home', 'close 1']);
+      expect(count(dry, 'ashore', 2)).toBe(1);
+      expect(wet.problem).toBeNull(); expect(wet.gold).toBe(true); expect(count(wet, 'ashore', 2)).toBe(1);
+    });
+  });
 });
 
 describe('cactus', () => {

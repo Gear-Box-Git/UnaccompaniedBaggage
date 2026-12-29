@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SUB, TPS, type Bag, type BagKind, type ItemKind, type SimState } from '../sim/types';
-import { at, ball, blob, box, cyl, dyeable, dyed, merge, outline, paint, pill, shade, toy, tube } from './geo';
+import { at, ball, blob, box, cyl, dyeable, dyed, merge, outline, paint, pill, rim, shade, toy, tube } from './geo';
 import { ladderGeometry, pieceGeometry, pieceMaterial, PIECES, type Piece } from './items';
 import { BAG_HEX, GOLD, INK } from './palette';
 import { SHEET, stickerCell, stickerSheet } from './stickers';
@@ -13,6 +13,21 @@ export const LOOK: Record<BagKind, { w: number; base: number; lid: number; d: nu
   trunk: { w: 1.5, base: 0.6, lid: 0.55, d: 0.66, leg: 0.24, eye: 0.17, shoe: 1.3 },
 };
 export const topOf = (k: BagKind) => LOOK[k].leg + LOOK[k].base + LOOK[k].lid;
+
+/** An eyelid: a cap over the eye with a dark lash line round its edge. Never drawn over a shut eye: that is only a lash line. */
+export const lidShape = () => merge([shade(paint(new THREE.SphereGeometry(1.07, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xffffff), (_, y) => 0.8 + 0.2 * y), paint(new THREE.TorusGeometry(1.05, 0.085, 6, 22), 0x0c0a12, at(0, 0, 0, Math.PI / 2))]);
+/** A shut eye: one dark curve lying on the lid, sagging in sleep. Upside down it is a happy squint. */
+export const lashShape = () => paint(tube([[-0.8, 0.14, 0], [-0.44, -0.17, 0], [0, -0.28, 0], [0.44, -0.17, 0], [0.8, 0.14, 0]], 0.15, 14, 6), INK);
+/** Past this an eye counts as shut. */
+export const SHUT = 0.6;
+/** Eyes sink flat into the lid as they close, so that they never bulge. */
+export const flatten = (shut: number) => 1 - 0.8 * Math.min(1, Math.max(0, shut) / SHUT);
+/** Puts an eyelid at a place on the face, hinged down by `rx` and slanted by `rz`. */
+export const lidAt = (m: THREE.Matrix4, x: number, y: number, z: number, e: number, flat: number, rx: number, rz: number) =>
+  m.makeRotationFromQuaternion(Q.setFromAxisAngle(FWD, rz).multiply(Q2.setFromEuler(EU.set(rx, 0, 0)))).premultiply(M4.makeScale(e, e * 1.08, e * 0.92 * flat)).setPosition(x, y, z);
+/** How far the hinge has come round, and how high a pupil may sit without poking through the lid. */
+export const hinge = (shut: number) => -0.95 + shut * 2.05;
+export const under = (shut: number) => (shut > 0.05 ? -Math.sin(hinge(shut)) * 1.1 - 0.02 : 1);
 
 export type Part = 'lid' | 'lidTrim' | 'base' | 'baseTrim';
 export function parts(kind: BagKind): Record<Part, THREE.BufferGeometry> {
@@ -42,7 +57,10 @@ interface Look {
   pop: number; popV: number; held: number; drop: number;
   turn: number; squash: number; squashV: number; gape: number;
   blink: number; nextBlink: number; lids: number; wide: number; x: number; y: number; px: number; py: number; tilt: number;
-  spin: number; boing: number; room: number; dizzy: number; seen: boolean; ladder?: THREE.Mesh; ramp?: THREE.Mesh; shape?: Bag['ladder'];
+  spin: number; boing: number; room: number; dizzy: number;
+  /** Where he is drawn, a little aside and nearer or further when bags bunch up, and where he is heading. */
+  gx: number; fx: number; fz: number; toX: number; toZ: number;
+  seen: boolean; ladder?: THREE.Mesh; ramp?: THREE.Mesh; shape?: Bag['ladder'];
 }
 const MAX = 80, KINDS = Object.keys(LOOK) as BagKind[], PIECE_NAMES = Object.keys(PIECES) as Piece[], PALE = 0xf6f3ee, DARK = 0x2a2230, HOME_TICKS = 62;
 const STRIDE: Record<BagKind, number> = { regular: 0.86, little: 0.5, briefcase: 0.86, trunk: 1 }, PACE: Record<BagKind, number> = { regular: 20, little: 20, briefcase: 32, trunk: 12 };
@@ -75,7 +93,9 @@ class Batch {
 /** Draws every bag and everything they carry with a few dozen draw calls, however many there are. */
 export class Crowd extends THREE.Group {
   private base = {} as Record<BagKind, Batch>; private lid = {} as Record<BagKind, Batch>; private piece = {} as Record<Piece, Batch>;
-  private eye: Batch; private pupil: Batch; private eyelid: Batch; private leg: Batch; private shoe: Batch; private blush: Batch; private ring: Batch; private ice: Batch; private star: Batch; private shadow: Batch; private patch: Batch;
+  /** Rims for cream bags, used where the sky is as pale as they are. */
+  private rims = {} as Record<BagKind, [Batch, Batch]>; sunset = false;
+  private eye: Batch; private pupil: Batch; private eyelid: Batch; private lash: Batch; private leg: Batch; private shoe: Batch; private blush: Batch; private ring: Batch; private ice: Batch; private star: Batch; private shadow: Batch; private patch: Batch;
   private patchCell: THREE.InstancedBufferAttribute;
   private all: Batch[] = [];
   private looks: Look[] = [];
@@ -93,7 +113,7 @@ export class Crowd extends THREE.Group {
   /** Free height above a point, so that balloons fit under ceilings. */
   roomAt: (x: number, y: number) => number = () => 4;
   /** Where he stands in depth. The title scene spreads the crowd out with this. */
-  depth: (b: Bag) => number = (b) => ((b.id * 0.618) % 1) * 0.5 - 0.25;
+  depth: ((b: Bag) => number) | null = null;
   /** Lets open bags keep walking (title scene only). */
   march = false;
 
@@ -104,10 +124,11 @@ export class Crowd extends THREE.Group {
       const p = parts(k);
       this.lid[k] = add(dyeable([p.lid], [p.lidTrim]), dyed, MAX, { tint: true, cast: true, shell: true });
       this.base[k] = add(dyeable([p.base], [p.baseTrim]), dyed, MAX, { tint: true, cast: true, shell: true });
+      const thin = { receive: false }; this.rims[k] = [add(this.base[k].mesh.geometry, rim, MAX, thin), add(this.lid[k].mesh.geometry, rim, MAX, thin)];
     }
     this.eye = add(paint(ball(1, 18), 0xffffff, at(0, 0, 0, 0, 0, 0, 1, 1.08, 0.72)), toy, MAX * 2, { shell: true });
     this.pupil = add(merge([paint(ball(0.48, 12), 0x0c0a12, at(0, 0, 0, 0, 0, 0, 1, 1.15, 0.5)), paint(ball(0.14, 6), 0xffffff, at(-0.15, 0.25, 0.2))]), toy, MAX * 2, { receive: false });
-    this.eyelid = add(shade(paint(new THREE.SphereGeometry(1.07, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xffffff), (_, y) => 0.8 + 0.2 * y), toy, MAX * 2, { tint: true });
+    this.eyelid = add(lidShape(), toy, MAX * 2, { tint: true }); this.lash = add(lashShape(), toy, MAX * 2, { receive: false });
     this.leg = add(paint(new THREE.CapsuleGeometry(0.036, 0.94, 2, 7), INK), toy, MAX * 4, { cast: true });
     this.shoe = add(merge([paint(ball(0.115, 12), 0xffffff, at(0.035, 0.06, 0, 0, 0, 0, 1.35, 0.62, 0.92)), paint(cyl(0.05, 0.06, 0.045, 7), 0xffffff, at(-0.02, 0.11, 0))]), toy, MAX * 2, { tint: true, cast: true, shell: true });
     this.blush = add(paint(ball(0.07, 12), 0xff6f83, at(0, 0, 0, 0, 0, 0, 1.3, 0.8, 0.2)), toy, MAX * 2);
@@ -124,8 +145,8 @@ export class Crowd extends THREE.Group {
   }
   reset() { for (const l of this.looks) if (l) this.hideLadder(l); this.looks = []; }
   free() { this.reset(); for (const b of this.all) b.free(); }
-  /** Smoothed position of a bag's feet, in units. */
-  where(id: number): { x: number; y: number } | null { const l = this.looks[id]; return l?.seen ? { x: l.x, y: l.y } : null; }
+  /** Smoothed position of a bag's feet as drawn, in units. */
+  where(id: number): { x: number; y: number; z: number } | null { const l = this.looks[id]; return l?.seen ? { x: l.gx, y: l.y, z: l.fz } : null; }
   boing(id: number) { const l = this.looks[id]; if (l) l.boing = 1; }
   /** He bumped his head: stars, and eyes that go round. */
   dizzy(id: number) { const l = this.looks[id]; if (l) l.dizzy = 1.7; }
@@ -138,17 +159,33 @@ export class Crowd extends THREE.Group {
    */
   update(S: SimState, _alpha: number, dt: number, now: number, flow: number) {
     if (this.stickers.length && !(this.patch.mesh.material as THREE.MeshStandardMaterial).map) { const m = this.patch.mesh.material as THREE.MeshStandardMaterial; m.map = stickerSheet(); m.needsUpdate = true; }
+    this.fan(S);
     for (const b of S.bags) {
       const since = S.tick - b.doneAt, shown = b.phase !== 'queue' && b.phase !== 'chute' && !(b.phase === 'home' && since > HOME_TICKS) && !(b.phase === 'lost' && (since > 40 || (b.lost === 'flight' && S.over === null)));
       let l = this.looks[b.id];
       if (!shown) { if (l) { this.hideLadder(l); l.seen = false; } continue; }
       const X = b.x / SUB, Y = b.y / SUB;
-      if (!l) l = this.looks[b.id] = { open: 0, openV: 0, wasOpen: false, wind: 0, pop: 0, popV: 0, held: 0, drop: 0, turn: b.dir, squash: 0, squashV: 0, gape: 0, blink: 0, nextBlink: now + 1 + ((b.id * 0.7) % 3), lids: 0, wide: 1, x: X, y: Y, px: X, py: Y, tilt: 0, spin: b.id, boing: 0, room: 4, dizzy: 0, seen: false };
-      if (!l.seen) { l.x = l.px = X; l.y = l.py = Y; l.seen = true; l.wasOpen = b.open; l.open = l.pop = b.open ? 1 : 0; l.openV = l.popV = l.wind = l.squash = l.squashV = l.dizzy = l.drop = 0; l.held = b.items.length; l.turn = b.dir; l.wide = 1; }
+      if (!l) l = this.looks[b.id] = { open: 0, openV: 0, wasOpen: false, wind: 0, pop: 0, popV: 0, held: 0, drop: 0, turn: b.dir, squash: 0, squashV: 0, gape: 0, blink: 0, nextBlink: now + 1 + ((b.id * 0.7) % 3), lids: 0, wide: 1, x: X, y: Y, px: X, py: Y, tilt: 0, spin: b.id, boing: 0, room: 4, dizzy: 0, gx: X, fx: 0, fz: 0, toX: 0, toZ: 0, seen: false };
+      if (!l.seen) { l.x = l.px = X; l.y = l.py = Y; l.seen = true; l.wasOpen = b.open; l.open = l.pop = b.open ? 1 : 0; l.openV = l.popV = l.wind = l.squash = l.squashV = l.dizzy = l.drop = 0; l.held = b.items.length; l.turn = b.dir; l.wide = 1; l.fx = l.toX; l.fz = l.toZ; }
       this.pose(S, b, l, X, Y, dt, now, flow);
     }
     for (const b of this.all) b.done(this.contrast);
     this.patchCell.needsUpdate = this.stickers.length > 0;
+  }
+
+  /** Bags in a bunch stand one behind another and a little apart, so that each can be seen. Only the picture changes: the rules know nothing of it. */
+  private fan(S: SimState) {
+    const out = S.bags.filter((b) => b.phase === 'walk');
+    for (const b of S.bags) { const l = this.looks[b.id]; if (l) { l.toX = 0; l.toZ = ((b.id * 0.618) % 1) * 0.5 - 0.25; } }
+    if (this.depth) return;
+    for (const b of out) {
+      const l = this.looks[b.id]; if (!l) continue;
+      let n = 1, before = 0; for (const o of out) if (o !== b && Math.abs(o.x - b.x) < 520 && Math.abs(o.y - b.y) < 300) { n++; if (o.id < b.id) before++; }
+      if (n < 2) continue;
+      const p = before / (n - 1) - 0.5;
+      // Steps are shuffled in depth, so that neighbours in the row are never at the same distance. Open bags keep their place: what they hold must line up.
+      l.toZ = 0.02 - ((before % 2 ? Math.ceil(n / 2) + (before >> 1) : before >> 1) / (n - 1) - 0.5) * 1.0; if (!b.open) l.toX = p * Math.min(0.64, 0.24 * (n - 1));
+    }
   }
 
   private pose(S: SimState, b: Bag, l: Look, X: number, Y: number, dt: number, now: number, flow: number) {
@@ -157,6 +194,8 @@ export class Crowd extends THREE.Group {
     const jump = Math.abs(X - l.px) > 0.12 || Math.abs(Y - l.py) > 0.45;
     if (jump && Math.abs(X - l.x) < 3) { l.x = ease(l.x, X, 14); l.y = ease(l.y, Y, 14); if (Math.abs(l.x - X) + Math.abs(l.y - Y) < 0.05) { l.px = X; l.py = Y; } }
     else { l.x = l.px = X; l.y = l.py = Y; }
+
+    l.fx = ease(l.fx, l.toX, 5); l.fz = ease(l.fz, l.toZ, 5); l.gx = l.x + l.fx;
 
     // Lid and item. He crouches first, the lid flings back, and the item jumps out a moment after it.
     const target = b.open ? 1 : 0;
@@ -189,35 +228,37 @@ export class Crowd extends THREE.Group {
     l.gape = this.calm ? 0 : ease(l.gape, b.open ? 0 : done && done < 0.62 ? 0.34 : scared ? 0.3 + Math.sin(now * 30 + b.id) * 0.14 : flying ? 0.18 : 0, 18);
     const shiver = frozen && !this.calm && flow !== 0 ? Math.sin(now * 55 + b.id) * 0.008 : 0;
     const sq = clamp(l.squash + (moving && !this.calm ? Math.cos(cyc * 2) * 0.014 : 0) + (sulk ? 0.05 : 0), -0.35, 0.35);
-    const z = this.depth(b) + (b.phase === 'climb' ? 0.25 : 0) - into * 1.1;
+    const z = this.zOf(b, l) + (b.phase === 'climb' ? 0.25 : 0) - into * 1.1;
     const lift = (b.phase === 'ride' ? 0.32 : 0) + (b.phase === 'float' ? -0.06 : 0) + hop;
     const scale = done ? Math.max(0.001, 1 - into * into * 0.75) * (into >= 1 ? 0.001 : 1) : gone ? Math.max(0.001, 1 - gone) : 1;
-    const legH = k.leg * (1 - Math.max(0, sq) * 0.8) * scale, x = l.x + shiver, y0 = l.y + lift + 0.02;
+    const legH = k.leg * (1 - Math.max(0, sq) * 0.8) * scale, x = l.gx + shiver, y0 = l.y + lift + 0.02;
     set(M, x, y0 + legH + step * 0.04, z, 0, l.turn * 0.3, l.tilt, scale * (1 + sq * 0.5), scale * (1 - sq), scale * (1 + sq * 0.5));
-    this.base[b.kind].put(M, tint);
+    const edged = this.sunset && b.colour === 'cream' && !this.contrast;
+    this.base[b.kind].put(M, tint); if (edged) this.rims[b.kind][0].put(M);
 
     // Lid: closed on top, ajar like a mouth, or thrown right back away from the item.
     const o = l.open, od = b.openDir, sway = b.open && !this.calm ? Math.sin(now * (sulk ? 1.4 : 3) + b.id) * 0.04 : 0, roll = od * (1.42 * o + sway);
     set(M2, -od * k.w * 0.52 * o, k.base + 0.012 + (k.lid * 0.75 + 0.1) * o + step * 0.012 * (1 - Math.min(1, o)), 0, 0, 0, roll).premultiply(M);
     if (l.gape > 0.005) { set(M3, 0, 0, -k.d / 2, -l.gape).multiply(M4.makeTranslation(0, 0, k.d / 2)); M2.multiply(M3); }
-    this.lid[b.kind].put(M2, tint);
+    this.lid[b.kind].put(M2, tint); if (edged) this.rims[b.kind][1].put(M2);
 
     this.face(b, l, k, tint, now, d, { o, roll, sulk, scared, frozen, air, done, flying });
     this.legs(b, l, k, now, { x, y0, z, legH, cyc, moving, air, stride, scale, scared });
 
     // Contact shadow on whatever is below him.
-    const fy = b.phase === 'ride' || b.phase === 'float' || b.phase === 'climb' || gone ? null : this.floorAt(l.x, l.y);
-    if (fy !== null) { const h = Math.max(0, l.y + lift - fy), s = Math.max(0, 1 - h / 5) * scale; if (s > 0.05) this.shadow.put(set(M3, l.x, fy + 0.02, z, 0, 0, 0, k.w * 1.45 * (0.55 + 0.45 * s), 1, k.d * 2.1 * (0.55 + 0.45 * s))); }
+    const fy = b.phase === 'ride' || b.phase === 'float' || b.phase === 'climb' || gone ? null : this.floorAt(l.gx, l.y);
+    if (fy !== null) { const h = Math.max(0, l.y + lift - fy), s = Math.max(0, 1 - h / 5) * scale; if (s > 0.05) this.shadow.put(set(M3, l.gx, fy + 0.02, z, 0, 0, 0, k.w * 1.45 * (0.55 + 0.45 * s), 1, k.d * 2.1 * (0.55 + 0.45 * s))); }
     const mark = this.marks.get(b.id);
-    if (mark !== undefined) this.ring.put(set(M3, l.x, l.y + lift + 0.06, z, 0, 0, 0, k.w * (1.04 + (this.calm ? 0 : Math.sin(now * 6) * 0.03))), C.setHex(mark));
-    if (frozen) this.ice.put(set(M3, l.x, l.y, z, 0, 0, 0, k.w * (b.open ? 1.4 : 1), topOf(b.kind) + 0.12, k.d + 0.75));
-    if (l.dizzy > 0) for (let i = 0; i < 4; i++) { const a = now * 5 + (i * Math.PI) / 2; this.star.put(set(M3, l.x + Math.cos(a) * k.w * 0.55, l.y + lift + topOf(b.kind) + 0.24 + Math.sin(a * 2) * 0.03, z + Math.sin(a) * 0.35, 0, 0, Math.sin(a) * 0.4, Math.min(1, l.dizzy * 3) * (1 + Math.sin(a) * 0.2))); }
+    if (mark !== undefined) this.ring.put(set(M3, l.gx, l.y + lift + 0.06, z, 0, 0, 0, k.w * (1.04 + (this.calm ? 0 : Math.sin(now * 6) * 0.03))), C.setHex(mark));
+    if (frozen) this.ice.put(set(M3, l.gx, l.y, z, 0, 0, 0, k.w * (b.open ? 1.4 : 1), topOf(b.kind) + 0.12, k.d + 0.75));
+    if (l.dizzy > 0) for (let i = 0; i < 4; i++) { const a = now * 5 + (i * Math.PI) / 2; this.star.put(set(M3, l.gx + Math.cos(a) * k.w * 0.55, l.y + lift + topOf(b.kind) + 0.24 + Math.sin(a * 2) * 0.03, z + Math.sin(a) * 0.35, 0, 0, Math.sin(a) * 0.4, Math.min(1, l.dizzy * 3) * (1 + Math.sin(a) * 0.2))); }
     const st = this.stickers.length ? stickerCell(this.stickers[b.id % this.stickers.length]) : null;
     if (st && this.patch.n < MAX) { this.patchCell.setXY(this.patch.n, st[0], st[1]); this.patch.put(set(M3, k.w * 0.04, k.base * 0.44, k.d / 2 + 0.006, 0, 0, ((b.id * 0.37) % 1 - 0.5) * 0.5, k.base * 0.88).premultiply(M)); }
 
     this.items(b, l, k, d, now, flow, scale);
   }
-  private tint(b: Bag) { const c = C2.setHex(BAG_HEX[b.colour]); if (this.contrast) { c.getHSL(HSL); c.setHSL(HSL.h, Math.min(1, HSL.s * 1.25), Math.min(0.9, HSL.l * 1.12)); } return c; }
+  private zOf(b: Bag, l: Look) { return this.depth ? this.depth(b) : l.fz; }
+  private tint(b: Bag) { const c = C2.setHex(this.sunset && b.colour === 'cream' ? 0xf4f8ff : BAG_HEX[b.colour]); if (this.contrast) { c.getHSL(HSL); c.setHSL(HSL.h, Math.min(1, HSL.s * 1.25), Math.min(0.9, HSL.l * 1.12)); } return c; }
 
   private face(b: Bag, l: Look, k: (typeof LOOK)[BagKind], tint: THREE.Color, now: number, d: number, f: { o: number; roll: number; sulk: boolean; scared: boolean; frozen: boolean; air: boolean; done: number; flying: number }) {
     if (now > l.nextBlink + 0.15) l.nextBlink = now + 1.6 + ((b.id * 1.3 + now) % 3);
@@ -227,7 +268,7 @@ export class Crowd extends THREE.Group {
     const own = b.kind === 'trunk' ? 0.44 : (b.id * 7) % 5 === 0 ? 0.3 : 0, shock = b.open && b.openFor < 40;
     l.lids = ease(l.lids, f.done ? 0.92 : f.frozen ? 0 : f.sulk ? 0.56 : l.dizzy > 0 ? 0.36 : f.scared || f.flying || b.open ? 0 : own, 11);
     l.wide = ease(l.wide, f.scared ? 1.26 : shock || f.frozen ? 1.18 : f.air && !b.open ? 1.12 : 1, 16);
-    const shut = Math.max(l.lids, f.scared || f.frozen ? 0 : Math.sin(l.blink * Math.PI)), e = k.eye * l.wide, small = f.scared ? 0.7 : shock || f.frozen ? 0.82 : 1;
+    const shut = Math.max(l.lids, f.scared || f.frozen ? 0 : Math.sin(l.blink * Math.PI)), e = k.eye * l.wide, flat = flatten(shut), small = f.scared ? 0.7 : shock || f.frozen ? 0.82 : 1;
     let lx: number, ly: number;
     if (l.dizzy > 0) { lx = 0; ly = 0; }
     else if (f.frozen) { lx = 0.05; ly = 0; }
@@ -238,19 +279,17 @@ export class Crowd extends THREE.Group {
     else { lx = 0.36 * l.turn; ly = f.flying ? 0.3 : this.calm ? 0 : Math.sin(now * 0.7 + b.id * 2) * 0.09; }
     const cx = Math.cos(f.roll) * lx + Math.sin(f.roll) * ly, cy = -Math.sin(f.roll) * lx + Math.cos(f.roll) * ly;
     for (const s of [-1, 1]) {
-      const ex = s * k.eye * 1.02 * Math.max(1, l.wide * 0.97), ey = k.lid * 0.56, ez = k.d / 2 + 0.01;
-      this.eye.put(set(M3, ex, ey, ez, 0, 0, 0, e).premultiply(M2));
+      const ex = s * k.eye * 1.02 * Math.max(1, l.wide * 0.97), ey = k.lid * 0.56, ez = k.d / 2 + 0.01, slant = -f.roll + (f.sulk ? s * 0.34 : f.done ? -s * 0.12 : 0);
+      if ((b.open && !f.sulk) || f.done) this.blush.put(set(M3, s * k.eye * 2.3, ey - k.eye * 0.95, k.d / 2 + 0.012, 0, 0, 0, (k.eye / 0.125) * (b.open ? Math.min(1, b.openFor / 14) : 1)).premultiply(M2));
+      if (shut >= SHUT) { this.lash.put(set(M3, ex, ey, ez, 0, 0, slant + (f.done ? Math.PI : 0), e).premultiply(M2)); continue; }
+      this.eye.put(set(M3, ex, ey, ez, 0, 0, 0, e, e, e * flat).premultiply(M2));
       let px = cx, py = cy;
       if (l.dizzy > 0) { const a = now * 11 * s + s; px = Math.cos(a) * 0.34; py = Math.sin(a) * 0.34; }
+      if (Math.abs(f.roll) < 0.3) py = Math.min(py, under(shut));
       // Pupils sit on the curve of the eye, so they never sink in when he looks hard to one side.
-      this.pupil.put(set(M3, ex + px * e, ey + py * e, ez + e * 0.72 * Math.sqrt(Math.max(0.2, 1 - px * px - (py * py) / 1.17)) - e * 0.12, 0, 0, 0, e * small).premultiply(M2));
-      if (shut > 0.05) {
-        // Lids hinge from above the eye as we see it, whichever way his lid is turned.
-        Q.setFromAxisAngle(FWD, -f.roll + (f.sulk ? s * 0.34 : f.done ? -s * 0.12 : 0)).multiply(Q2.setFromEuler(EU.set(-0.95 + shut * 2.05, 0, 0)));
-        M3.makeRotationFromQuaternion(Q).premultiply(M4.makeScale(e, e * 1.08, e * 0.8)).setPosition(ex, ey, ez + 0.004).premultiply(M2);
-        this.eyelid.put(M3, tint);
-      }
-      if ((b.open && !f.sulk) || f.done) this.blush.put(set(M3, s * k.eye * 2.3, ey - k.eye * 0.95, k.d / 2 + 0.012, 0, 0, 0, (k.eye / 0.125) * (b.open ? Math.min(1, b.openFor / 14) : 1)).premultiply(M2));
+      this.pupil.put(set(M3, ex + px * e, ey + py * e, ez + (e * 0.72 * Math.sqrt(Math.max(0.2, 1 - px * px - (py * py) / 1.17)) - e * 0.12) * flat, 0, 0, 0, e * small, e * small, e * small * flat).premultiply(M2));
+      // Lids hinge from above the eye as we see it, whichever way his lid is turned.
+      if (shut > 0.05) this.eyelid.put(lidAt(M3, ex, ey, ez + 0.004, e, flat, hinge(shut), slant).premultiply(M2), tint);
     }
   }
 
@@ -292,7 +331,7 @@ export class Crowd extends THREE.Group {
       if (kind === 'clock' && b.open && b.openFor < 300) { const v = Math.abs(run) * (this.calm ? 0.3 : 1); rz += Math.sin(now * 60) * 0.07 * v; up += Math.abs(Math.sin(now * 30)) * 0.04 * v; }
       if (kind === 'magnet' && b.open) rz += Math.sin(now * 30) * 0.02 * Math.abs(run);
       if (kind === 'duck' && b.phase === 'float') {
-        set(N, l.x + b.openDir * 0.12, l.y - 0.78 + (this.calm ? 0 : Math.sin(now * 2 + b.id) * 0.02), this.depth(b), 0, b.openDir > 0 ? 0 : Math.PI, Math.sin(now * 1.6 + b.id) * 0.025, 1.62, 1.2, 1.35);
+        set(N, l.x + b.openDir * 0.12, l.y - 0.78 + (this.calm ? 0 : Math.sin(now * 2 + b.id) * 0.02), this.zOf(b, l), 0, b.openDir > 0 ? 0 : Math.PI, Math.sin(now * 1.6 + b.id) * 0.025, 1.62, 1.2, 1.35);
         this.piece.duck.put(N); continue;
       }
       if (kind === 'ladder') { ladder = this.ladder(b, l, k, Math.min(1.06, o)); if (ladder) continue; if (t > 0.5) rz = -b.openDir * 0.7; ry = 0.12; }

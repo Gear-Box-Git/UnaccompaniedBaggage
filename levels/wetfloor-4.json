@@ -4,16 +4,16 @@
  "name": "Current Affairs",
  "area": "wetfloor",
  "map": [
-  "..........................",
-  "..........................",
-  "..........................",
-  "..........................",
-  "#####.....................",
-  "#####.....................",
-  "######k........k####k..###",
-  "#######........######..###",
-  "#######........######..###",
-  "##########################"
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "#####.................",
+  "#####.................",
+  "######k........#######",
+  "#######........#######",
+  "#######........#######",
+  "######################"
  ],
  "hatch": {
   "x": 1.2,
@@ -22,7 +22,7 @@
   "interval": 3.2
  },
  "gate": {
-  "x": 24.7,
+  "x": 20,
   "y": 4
  },
  "bags": [
@@ -55,8 +55,8 @@
    "colour": "purple"
   }
  ],
- "need": 4,
- "time": 100,
+ "need": 5,
+ "time": 70,
  "shelf": {
   "duck": 4
  },
@@ -67,12 +67,6 @@
    "surface": 3.5,
    "bottom": 1,
    "current": 1.2
-  },
-  {
-   "x": 21,
-   "w": 2,
-   "surface": 3.5,
-   "bottom": 1
   }
  ],
  "tips": [
@@ -85,50 +79,39 @@
   },
   {
    "text": "Facing left, a duck holds still and waits",
-   "bag": 1,
-   "when": "1 float x<=9",
-   "until": "2 ride"
+   "bag": "packed",
+   "when": "any packed float x<=9",
+   "until": "any ride"
   }
  ],
  "hints": [
   "Nobody comes back up this river, so no duck should leave half empty.",
-  "Seven bags, four ducks. A trunk needs a whole duck, so the others have to share. And whoever has a duck still has it at the next water.",
-  "One duck for the trunk, and one each for the first, fourth and sixth bag, each with a friend. At the little water, one duck is a stepping stone for everyone, but the trunk uses his own again."
+  "Seven bags, four ducks. A trunk needs a whole duck to himself, so all the others have to share.",
+  "One duck for the trunk, and one each for the first, fourth and sixth bag, each with a friend. If the friend is not there yet, flick the duck left to wait, then right. Close each duck at the far side."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 duck",
-   "wait 1 x>=5.6 y<=4",
+   "wait 2 y<=4",
+   "wait 1 x>=5.6 y<=4 right",
    "open 1 right",
-   "wait 2 out",
-   "pack 2 duck",
-   "wait 2 x>=5.6 y<=4",
-   "open 2 right",
-   "wait 1 x>=14",
+   "wait 2 x>=15.6",
    "close 1",
-   "wait 3 out",
-   "pack 3 duck",
-   "wait 2 x>=14",
-   "close 2",
    "wait 4 out",
    "pack 4 duck",
-   "wait 3 x>=5.5 y<=4",
-   "open 3 right",
-   "wait 3 x>=13.8",
-   "close 3",
+   "wait 5 y<=4",
    "wait 4 x>=5.6 y<=4 right",
    "open 4 right",
-   "wait 4 x>=14",
+   "wait 5 x>=15.6",
    "close 4",
-   "wait 1 x>=19.8 right",
-   "open 1 right",
-   "wait home>=2",
-   "close 1",
-   "wait 3 x>=19.6 right",
-   "open 3 right",
-   "after 1.5",
-   "close 3"
+   "wait 6 out",
+   "pack 6 duck",
+   "wait 7 y<=4",
+   "wait 6 x>=5.6 y<=4 right",
+   "open 6 right",
+   "wait 7 x>=15.6",
+   "close 6"
   ],
   "gold": [
    "wait 1 out",
@@ -138,10 +121,10 @@
    "open 1 right",
    "wait 3 out",
    "pack 3 duck",
-   "wait 4 out",
-   "pack 4 duck",
    "wait 2 x>=15.6",
    "close 1",
+   "wait 4 out",
+   "pack 4 duck",
    "wait 3 x>=5.5 y<=4 right",
    "open 3 right",
    "wait 3 x>=13.8",
@@ -149,23 +132,15 @@
    "wait 5 y<=4",
    "wait 4 x>=5.6 y<=4 right",
    "open 4 right",
-   "wait 6 out",
-   "pack 6 duck",
    "wait 5 x>=15.6",
    "close 4",
-   "wait 3 x>=19.6 right",
-   "open 3 right",
-   "after 1.5",
-   "close 3",
+   "wait 6 out",
+   "pack 6 duck",
    "wait 7 y<=4",
    "wait 6 x>=5.6 y<=4 right",
    "open 6 right",
    "wait 7 x>=15.6",
-   "close 6",
-   "wait 1 x>=19.8 right",
-   "open 1 right",
-   "wait home>=6",
-   "close 1"
+   "close 6"
   ]
  }
 }

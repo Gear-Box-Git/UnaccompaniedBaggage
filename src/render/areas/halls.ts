@@ -84,9 +84,11 @@ export function wetfloor(k: Kit): Backdrop {
     else k.put(k.gloss, k.plant(1.1), x, y, k.back + 0.8, 1.1);
   });
   const g = k.g, foot = () => (w0 ? surfaceAt(L, 0, 0) / SUB : k.floorY + 0.05);
-  // Hanging sign.
-  let sx = wrap(jx + k.between(5, 9), k.W - 2) + 1; for (let i = 0; i < 12 && [L.def.gate, L.def.hatch, { x: jx }].some((d) => Math.abs(d.x - sx) < 2.6); i++) sx = wrap(sx + 1.7, k.W - 2) + 1;
-  const plate = wetSign(); plate.position.set(sx, first + h * 0.42, k.back + 1.0); g.add(plate); k.gloss.push(paint(box(2.36, 1.56, 0.12, 0.06, 2), k.pale(0xf3d01c, 0.12), at(sx, first + h * 0.42, k.back + 0.92)), ...[-1, 1].map((s) => paint(cyl(0.025, 9, 0.025, 6), T.frame, at(sx + s * 0.8, first + h * 0.42 + 5.2, k.back + 0.92))));
+  // Hanging sign: off to one side, clear of the shelf in the middle, and low over whichever floor leaves the most room.
+  const over = (x: number) => { let t = Math.max(0, ...(L.def.water ?? []).filter((w) => x > w.x - 1.3 && x < w.x + w.w + 1.3).map((w) => Math.max(w.surface, ...(w.rise ?? []).map((q) => q.surface)))); for (let c = Math.max(0, Math.floor(x - 1.3)); c <= Math.min(L.w - 1, Math.floor(x + 1.3)); c++) for (let r = L.h - 1; r >= 0; r--) if (L.cells[r * L.w + c]) { t = Math.max(t, r + 1); break; } return t; };
+  const near = (x: number) => [L.def.gate.x, L.def.hatch.x, jx].reduce((n, d) => n + Math.max(0, 2.7 - Math.abs(d - x)) * 4, 0);
+  const sx = [0.28, 0.72, 0.24, 0.76, 0.32, 0.68, 0.2, 0.8].map((f) => f * k.W).reduce((a, b) => (over(b) + near(b) < over(a) + near(a) ? b : a)), sy = over(sx) + 2.65;
+  const plate = wetSign(); plate.position.set(sx, sy, k.back + 1.0); g.add(plate); k.gloss.push(paint(box(2.36, 1.56, 0.12, 0.06, 2), k.pale(0xf3d01c, 0.12), at(sx, sy, k.back + 0.92)), ...[-1, 1].map((s) => paint(cyl(0.025, 9, 0.025, 6), T.frame, at(sx + s * 0.8, sy + 5.2, k.back + 0.92))));
   const jet = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.34, 1, 20, 24, true).translate(0, -0.5, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u; varying float f; uniform float t; void main(){ u=uv; vec3 p=position; float w=sin(p.y*26.0+t*13.0)*0.018; p.x+=w; vec3 n=normalize(normalMatrix*normal); f=n.z; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);} ', fragmentShader: 'varying vec2 u; varying float f; uniform float t; void main(){ float s=0.5+0.5*sin(u.x*40.0+sin(u.y*9.0+t*9.0)*1.4); float d=0.5+0.5*sin(u.y*46.0+t*17.0+u.x*19.0); vec3 c=mix(vec3(0.60,0.83,0.97),vec3(0.95,0.99,1.0),s*0.55+d*0.25+pow(1.0-f,2.0)*0.5); gl_FragColor=vec4(c,0.86); }' }));
   jet.position.set(jx, pipe - 0.1, z + 0.12); jet.renderOrder = 1; g.add(jet);
   const drops = movers(paint(ball(1, 8), 0xe8f7ff), 26, flat); g.add(drops);

@@ -192,7 +192,7 @@ export class Shell {
   showArea(a: AreaId) { this.leaveLevel(); this.area = a; this.enter('area', S.areaScreen(this.progress, this.saves, a, (l) => void this.once(() => this.start(l)), () => this.toBoard())); }
   showStickers() { this.saves.data.admired = this.progress.gold; this.saves.write(); this.open('stickers', S.stickersScreen(this.saves, this.progress.gold, () => this.back(), () => this.wear()), () => { this.closeOver(); if (this.base === 'title') this.showTitle(); }); }
   showCredits() { this.open('credits', S.creditsScreen(this.saves.data.seen, (s) => void this.once(async () => { await this.scene(s); this.showTitle(); this.showCredits(); }), () => this.back())); }
-  showSettings() { this.open('settings', settingsScreen({ saves: this.saves, input: this.input, changed: (k) => this.changed(k), confirmErase: () => this.confirm('Erase all progress?', 'Every pass, gold tag and sticker goes. There is no rewind for this one.', 'Erase it', 'Keep it', () => { this.saves.erase(); this.area = undefined; this.showTitle(); }), back: () => this.back() }), undefined, () => { this.input.capture = null; }); }
+  showSettings() { this.open('settings', settingsScreen({ saves: this.saves, input: this.input, changed: (k) => this.changed(k), confirmErase: () => this.confirm('Erase all progress?', 'Every pass, gold tag and sticker goes. Your own levels stay. There is no rewind for this one.', 'Erase it', 'Keep it', () => { this.saves.erase(); this.area = undefined; this.showTitle(); }), back: () => this.back() }), undefined, () => { this.input.capture = null; }); }
   confirm(title: string, text: string, yes: string, no: string, f: () => void) { this.open('confirm', S.confirmScreen(title, text, yes, no, f, () => this.closeOver())); }
 
   /* ---- settings ---- */
@@ -216,7 +216,7 @@ export class Shell {
 
   /* ---- playing ---- */
   private makeHud(play: Play) {
-    return new Hud(play, this.playLayer, { input: this.input, toggleRewind: () => this.saves.data.settings.rewind === 'toggle', novice: () => Object.values(this.saves.data.levels).filter((b) => b.passed).length < 4, menu: () => this.showPause(), hint: () => this.showHints(), stopDemo: () => play.restart(), tell: (t, now) => this.tell(t, now) });
+    return new Hud(play, this.playLayer, { input: this.input, toggleRewind: () => this.saves.data.settings.rewind === 'toggle', novice: () => Object.values(this.saves.data.levels).filter((b) => b.passed).length < 4, menu: () => this.showPause(), hint: () => this.showHints(), stopDemo: () => play.restart(), tell: (t, now) => this.tell(t, now), second: () => this.second() });
   }
   async start(def: LevelDef, mode: Mode = 'normal') { await this.change(() => this.load(def, mode)); }
   /** Puts a level on the stage. */
@@ -234,9 +234,10 @@ export class Shell {
 
   showPause() {
     const { play, def } = this; if (!play || !def || play.state.over) return;
+    const ran = play.flow === 'play';
     if (play.flow !== 'ready') play.setPaused(true);
     emit('ui', 'pause');
-    this.open('pause', S.pauseScreen(def.name, this.mode === 'test' ? 'Trying it out' : AREA_INFO[def.area].name, { resume: () => { this.closeOver(); if (play.flow === 'pause') play.setPaused(false); }, again: () => { this.closeOver(); play.restart(); }, hints: () => { this.closeOver(); this.showHints(); }, settings: () => this.showSettings(), leave: () => this.leave(), leaveName: this.leaveName }, this.howTo()));
+    this.open('pause', S.pauseScreen(def.name, this.mode === 'test' ? 'Trying it out' : AREA_INFO[def.area].name, { resume: () => { this.closeOver(); if (play.flow === 'pause') play.setPaused(false); }, again: () => { this.closeOver(); play.restart(); }, hints: () => { this.closeOver(); this.showHints(ran); }, settings: () => this.showSettings(), leave: () => this.leave(), leaveName: this.leaveName }, this.howTo()));
   }
   /** What does what, in the words of the device in use. */
   private howTo(): [string, string][] {
@@ -245,8 +246,13 @@ export class Shell {
     const how: [string, string][] = this.input.device === 'touch' ? [['Drag', 'an item from the shelf to a bag'], ['Swipe', 'a packed bag left or right to open him'], ['Tap', 'an open bag to close him'], ['Hold ◀◀', 'to rewind, as far as you like'], ['Pinch', 'to look closer']]
       : [...(pad ? [['Left stick', 'choose a bag'], [`${g('itemPrev')} ${g('itemNext')}`, 'pick up an item'], [g('give'), 'give it to him']] : [[mouse ? 'Drag, or 1 to 9' : '1 to 9', 'give a bag an item'], [`${g('left')} ${g('right')} ${g('up')} ${g('down')}`, 'choose a bag']]) as [string, string][],
         [pad ? 'Right stick' : or('Flick', `${g('openLeft')} ${g('openRight')}`), 'open him that way. Hold to see where it reaches'], [pad ? g('close') : or('Click', g('close')), 'close him'], [g('rewind'), 'rewind, as far as you like'], [g('pause'), 'play or pause'], [g('undo'), 'undo the last order'], [g('fast'), 'fast-forward']];
-    if (this.two) how.unshift(this.input.pads.length ? ['Player 2', 'uses the controller'] : ['Player 2', `${['p2left', 'p2right', 'p2up', 'p2down'].map((a) => this.input.glyph(a as Doing, 'keys')).join(' ')} choose, ${this.input.glyph('p2itemNext', 'keys')} item, ${this.input.glyph('p2give', 'keys')} give, ${this.input.glyph('p2openLeft', 'keys')} ${this.input.glyph('p2openRight', 'keys')} open`]);
+    if (this.two) how.unshift(['Player 2', this.second()?.map(([keys, does]) => `${keys.join(' ')} ${does}`).join(', ') ?? 'uses the controller']);
     return how;
+  }
+  /** Player 2's keys and what they do, or null when a controller does it. */
+  private second(): [string[], string][] | null {
+    const k = (...a: Doing[]) => a.map((d) => this.input.glyph(d, 'keys') ?? '');
+    return this.input.pads.length ? null : [[k('p2left', 'p2right', 'p2up', 'p2down'), 'choose'], [k('p2itemNext'), 'item'], [k('p2give'), 'give or close'], [k('p2openLeft', 'p2openRight'), 'open']];
   }
   private get leaveName() { return this.mode === 'test' ? 'Back to the editor' : 'Departures'; }
   private leave() {
@@ -262,12 +268,13 @@ export class Shell {
     const { play, def } = this, which = this.answer(); if (!play || !def?.solutions || !which) return;
     this.clearOver(); this.endAt = 0; play.playBack(play.answer(which));
   }
-  showHints() {
+  /** `ran`: time was running before this opened, so closing it lets time run again. */
+  showHints(ran = this.play?.flow === 'play') {
     const { play, def } = this; if (!play || !def || play.state.over || play.replaying) return;
     if (play.flow !== 'ready') play.setPaused(true);
-    const test = this.mode === 'test', n = test ? this.tried : this.saves.best(def.id).hints, close = () => this.closeOver();
+    const test = this.mode === 'test', n = test ? this.tried : this.saves.best(def.id).hints, close = () => this.closeOver(), done = () => { close(); if (ran) play.setPaused(false); };
     emit('ui', 'hint');
-    this.open('hints', S.hintScreen(def, Math.min(n, def.hints?.length ?? 0), this.answer() ? 'now' : test || !def.solutions ? 'never' : 'later', { more: () => { if (test) this.tried++; else this.saves.hint(def.id, n + 1); close(); this.showHints(); }, watch: () => this.watch(), close }));
+    this.open('hints', S.hintScreen(def, Math.min(n, def.hints?.length ?? 0), this.answer() ? 'now' : test || !def.solutions ? 'never' : 'later', ran, { more: () => { if (test) this.tried++; else this.saves.hint(def.id, n + 1); close(); this.showHints(ran); }, watch: () => this.watch(), close: done }), done);
   }
 
   /** The moment to go back to when bags were left behind: just before the first one was lost, or left. */
@@ -287,9 +294,9 @@ export class Shell {
       hold: () => { this.closeOver(); if (this.saves.data.settings.rewind === 'toggle') { play.holdRewind(true); return; } play.holdRewind(true); const up = () => { play.holdRewind(false); off.abort(); }, off = new AbortController(); for (const t of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(t, up, { signal: off.signal }); },
     };
     if (!passed) { emit('music', 'missed'); this.open('missed', S.missedScreen(s, def.need, def.area === 'hold', on), () => on.leave(), () => stop.abort()); this.tell(`${s.home} of ${s.state.bags.length} made it. Hold rewind to try again.`); this.shield(stop); return; }
-    const lines: string[] = []; let faster = false;
+    const lines: string[] = []; let faster = false, areaDone = false;
     if (this.mode === 'normal') {
-      const p = this.progress, open = Object.keys(AREA_INFO).filter((a) => p.open(a as AreaId)), g = p.gold, resc = p.needed(def.area) === 0;
+      const p = this.progress, open = Object.keys(AREA_INFO).filter((a) => p.open(a as AreaId)), g = p.gold, resc = p.needed(def.area) === 0; areaDone = resc;
       const secs = s.state.bags.reduce((t, b) => (b.phase === 'home' ? Math.max(t, b.doneAt) : t), 0) / TPS, news = this.saves.result(def.id, { passed, gold: s.gold, home: s.home, seconds: secs });
       faster = news.faster;
       for (const a of Object.keys(AREA_INFO) as AreaId[]) if (p.open(a) && !open.includes(a)) lines.push(`${AREA_INFO[a].name} is open`);
@@ -299,7 +306,7 @@ export class Shell {
       on.watch = this.answer() ? () => this.watch() : null;
     }
     emit('ui', 'star'); emit('music', s.gold ? 'gold' : 'passed');
-    this.open('results', S.resultsScreen(s, { faster, lines }, on), () => on.leave(), () => stop.abort()); this.shield(stop);
+    this.open('results', S.resultsScreen(s, { faster, lines, areaDone }, on), () => on.leave(), () => stop.abort()); this.shield(stop);
     this.tell(s.gold ? 'Everyone is home. Gold tag.' : `${s.home} of ${s.state.bags.length} home. Passed.`);
   }
   /** Ignores presses for a moment, so an order meant for a bag does not land on a results button. */
@@ -315,7 +322,7 @@ export class Shell {
     layer.remove(); this.saves.saw(id);
   }
   showEditor() {
-    this.leaveLevel(); this.enter('editor', null); this.view.canvas.classList.remove('soft'); emit('music', 'editor');
+    this.leaveLevel(); if (this.base !== 'title' && this.title) this.title.update(0, 0); this.enter('editor', null); emit('music', 'editor');
     const layer = h('div.layer.editor'); this.overLayer.append(layer); this.input.keyboard = false; this.view.crowd.stickers = [];
     openEditor({
       view: this.view, ui: layer, load: () => this.saves.custom(), save: (l) => { if (!this.saves.keepCustom(l)) throw new Error('This device would not keep the level'); },

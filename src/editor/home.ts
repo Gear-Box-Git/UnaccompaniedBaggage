@@ -20,12 +20,12 @@ export function dialog(title: string, ...kids: Kids): HTMLDialogElement {
 /** The list of levels the player has made, and everything that can be done with a whole level. */
 export class Home {
   private root = h('div.ed-home'); private list = h('div.ed-cards'); private msg = h('div.ed-toast', { role: 'status' }); private timer = 0; private drop = h('div.ed-drop', { hidden: true }, 'Let go to import');
-  constructor(private readonly ui: HTMLElement, private readonly lib: Library, private readonly go: { edit(def: LevelDef): void; exit(): void }) {
+  constructor(private readonly ui: HTMLElement, /** The picture behind, blurred while the list is up. */ private readonly canvas: HTMLElement, private readonly lib: Library, private readonly go: { edit(def: LevelDef): void; exit(): void }) {
     this.root.append(h('header', null, this.big('back', 'Back', () => go.exit()), h('h1', null, 'My levels'), h('span.ed-gap'), this.big('into', 'Import', () => this.importDialog()), this.big('plus', 'New level', () => this.newDialog(), 'gold')), this.list, this.drop, this.msg);
   }
   private big(name: IconName, text: string, onclick: () => void, cls = '') { return h('button.big', { type: 'button', class: cls, onclick }, icon(name), text); }
   show(focusId = '') {
-    this.ui.append(this.root); this.draw();
+    this.ui.append(this.root); this.draw(); this.canvas.classList.add('soft');
     window.addEventListener('paste', this.onPaste); window.addEventListener('keydown', this.onKey);
     for (const t of ['dragenter', 'dragover', 'dragleave', 'drop'] as const) window.addEventListener(t, this.onDrag);
     (this.root.querySelector<HTMLElement>(focusId ? `[data-id="${CSS.escape(focusId)}"] .ed-open` : '.ed-open') ?? this.root.querySelector<HTMLElement>('.ed-none .big'))?.focus({ preventScroll: !focusId });
@@ -33,7 +33,7 @@ export class Home {
   hide() {
     window.removeEventListener('paste', this.onPaste); window.removeEventListener('keydown', this.onKey);
     for (const t of ['dragenter', 'dragover', 'dragleave', 'drop'] as const) window.removeEventListener(t, this.onDrag);
-    this.root.remove();
+    this.root.remove(); this.canvas.classList.remove('soft');
   }
   private say(text: string) { this.msg.textContent = text; this.msg.classList.add('show'); clearTimeout(this.timer); this.timer = window.setTimeout(() => this.msg.classList.remove('show'), 3500); }
   private kept(ok: boolean, text = '') { if (!ok) this.say('This could not be saved. Export your levels to keep them safe.'); else if (text) this.say(text); this.draw(); }

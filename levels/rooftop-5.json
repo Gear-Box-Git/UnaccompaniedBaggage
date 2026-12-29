@@ -65,7 +65,7 @@
  "need": 6,
  "time": 105,
  "shelf": {
-  "umbrella": 2,
+  "umbrella": 1,
   "spring": 1,
   "fan": 1
  },
@@ -83,8 +83,8 @@
  ],
  "hints": [
   "The Trunk can bounce everyone over from that little ledge, until a gust sweeps him off it.",
-  "A fan pushes just as hard as this wind. Somebody on the far side could blow the other way.",
-  "Float the Trunk down with umbrella and spring, and bag 2 with the other umbrella. Bag 3 bounces over and opens the fan left at once. At the end, close it and the gust carries those two over."
+  "A fan pushes just as hard as this wind. Bag 2 can stop with it up here, let the Trunk go first, and use it again on the far side.",
+  "Bag 2 stops near the edge with the fan. The Trunk floats down with umbrella and spring. Close bag 2: he bounces over, then opens the fan left at once. When six are home, close the fan, then the Trunk."
  ],
  "solutions": {
   "ordinary": [
@@ -107,18 +107,16 @@
    "pack 1 umbrella",
    "pack 1 spring",
    "wait 2 out",
-   "pack 2 umbrella",
-   "wait 2 air x>=9",
-   "open 2 right",
+   "pack 2 fan",
+   "wait 2 x>=7.9",
+   "open 2 left",
    "wait 1 air x>=9",
    "open 1 right",
-   "wait 3 out",
-   "pack 3 fan",
-   "wait 3 x>=13.5 ground y<=5",
-   "open 3 left",
-   "wait home>=5",
-   "close 3",
-   "wait 2 ground x>=13 y<=2",
+   "wait 1 ground y<=5",
+   "close 2",
+   "wait 2 x>=13.5 ground y<=5",
+   "open 2 left",
+   "wait home>=6",
    "close 2",
    "wait 1 ground x>=13 y<=2",
    "close 1"

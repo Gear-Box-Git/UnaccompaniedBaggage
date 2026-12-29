@@ -4,17 +4,20 @@
  "name": "Room for One More",
  "area": "rooftop",
  "map": [
-  "......................",
-  "......................",
-  "......................",
-  "......................",
-  "......................",
-  "......................",
-  "########k....#########",
-  "......................",
-  "......................",
-  "......................",
-  "......................"
+  ".....................",
+  ".....................",
+  ".....................",
+  ".....................",
+  ".....................",
+  ".....................",
+  ".................####",
+  ".................####",
+  ".................####",
+  "########k....########",
+  ".....................",
+  ".....................",
+  ".....................",
+  "....................."
  ],
  "hatch": {
   "x": 1.5,
@@ -23,7 +26,7 @@
   "interval": 1.8
  },
  "gate": {
-  "x": 20,
+  "x": 15.2,
   "y": 5
  },
  "bags": [
@@ -57,18 +60,18 @@
   }
  ],
  "need": 6,
- "time": 95,
+ "time": 105,
  "shelf": {
   "ladder": 1,
   "balloons": 1
  },
  "winds": [
   {
-   "x": 6,
-   "y": 5,
-   "w": 16,
-   "h": 6,
-   "v": 1.5,
+   "x": 0,
+   "y": 7.5,
+   "w": 21,
+   "h": 6.5,
+   "v": 2,
    "on": 900,
    "off": 0,
    "offset": 0
@@ -76,23 +79,17 @@
  ],
  "tips": [
   {
-   "text": "The breeze carries balloons",
-   "x": 14.5,
-   "y": 9,
+   "text": "The breeze up here carries balloons",
+   "x": 12,
+   "y": 9.5,
    "when": "1 x>=3",
    "until": "home>=1"
-  },
-  {
-   "text": "A Trunk holds two items",
-   "bag": 3,
-   "when": "3 x>=3",
-   "until": "3 open"
   }
  ],
  "hints": [
   "The ladder's owner gets everyone across, then stands there alone. Who could manage a second item?",
-  "A Trunk has room for two. Let him hold the ladder first and keep the balloons for later.",
-  "Pack the Trunk with the ladder and open it right at the edge. When the other six are home, drop the balloons on him. The breeze carries him over the gap: tap him once he is above the far roof."
+  "A Trunk has room for two: the ladder first, the balloons later. But the breeze lifts him high, and a fall of more than three is too far.",
+  "Trunk opens the ladder right at the edge. When the other six are home, drop the balloons on him. Let him sail past the gate, tap him above the tall roof, and he walks back."
  ],
  "solutions": {
   "ordinary": [
@@ -108,7 +105,7 @@
    "open 3 right",
    "wait home>=6",
    "pack 3 balloons",
-   "wait 3 x>=13.6",
+   "wait 3 x>=18.2",
    "close 3"
   ]
  }

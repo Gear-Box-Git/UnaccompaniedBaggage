@@ -209,6 +209,12 @@ function waterAt(L: Level, S: SimState, x: number, y = Infinity): { surface: num
   return null;
 }
 
+/** Is this floor under water, or going to be before anybody could walk away? Ducks keep a friend aboard there. */
+function flooding(L: Level, S: SimState, at: { x: number; y: number }) {
+  const w = waterAt(L, S, at.x, at.y);
+  return w !== null && Math.max(w.surface, surfaceAt(L, w.i, S.tick + T.duckLook)) > at.y;
+}
+
 /** Is there a clear line along the row at height y between two x positions? */
 function clearRow(L: Level, S: SimState, xa: number, xb: number, y: number, little = false) {
   const a = col(Math.min(xa, xb)), z = col(Math.max(xa, xb)), r = col(y);
@@ -598,14 +604,15 @@ class World {
       const v = b.openDir * T.duckPaddle + w.current + windAt(L, S, b.x, b.y, b.id, rider ? rider.id : -1), s = sgn(v);
       if (v !== 0 && !this.duckBlocked(b, s, v, w.surface)) {
         b.x += v;
-        if (rider && s === b.openDir) rider.dir = b.openDir;
+        // A friend turns round once the duck has left the bank, not while it is still settling against it.
+        if (rider && s === b.openDir && !dock(L, S, b, s)) rider.dir = s;
       }
     }
     if (!rider) return;
     rider.x = this.seat(b); rider.y = y; rider.peak = y;
     if (rider.dir !== b.openDir || rider.open) return;
     const at = dock(L, S, b, b.openDir);
-    if (at) this.ashore(rider, b.openDir, at);
+    if (at && !flooding(L, S, at)) this.ashore(rider, b.openDir, at);
   }
   duckBlocked(b: Bag, s: Dir, v: number, surface: number) {
     const { L, S } = this, lead = b.x + v + s * T.duckHalf, w = waterAt(L, S, lead);

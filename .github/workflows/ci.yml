@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix: { only: ['mouse,keys', 'pad,touch,two', 'missed,settings,first', 'time,journey', 'unplug,spoken,editor,file', room, shots] }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -40,7 +40,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
@@ -48,7 +48,7 @@ jobs:
       - name: Unzip it somewhere new, start it, play a level to gold
         run: node tools/smoke.mjs release/*.zip out/smoke
         shell: bash
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with: 
           name: smoke-${{ matrix.os }}

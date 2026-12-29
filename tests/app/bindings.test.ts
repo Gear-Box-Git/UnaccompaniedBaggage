@@ -30,7 +30,7 @@ describe('bindings', () => {
   });
   it('always lets the d-pad open and choose', () => { const b = defaultBindings(); expect(actionFor(b, 'pad', 'b14')).toBe('openLeft'); expect(actionFor(b, 'pad', 'a0+')).toBe('right'); });
   it('names keys and buttons', () => {
-    expect(keyName('KeyR')).toBe('R'); expect(keyName('ArrowLeft')).toBe('←'); expect(keyName('KeyA', new Map([['KeyA', 'q']]))).toBe('Q');
+    expect(keyName('Comma')).toBe('Comma'); expect(keyName('Slash', new Map([['Slash', '-']]))).toBe('Minus'); expect(keyName('Semicolon', new Map([['Semicolon', 'ö']]))).toBe('Ö'); expect(keyName('KeyR')).toBe('R'); expect(keyName('ArrowLeft')).toBe('←'); expect(keyName('KeyA', new Map([['KeyA', 'q']]))).toBe('Q');
     expect(padName('b0')).toBe('A'); expect(padName('b0', padStyle('DualSense Wireless Controller'))).toBe('✕'); expect(padName('a2-')).toBe('Right stick ←'); expect(padName('b40')).toBe('Button 40');
   });
 });

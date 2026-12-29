@@ -21,17 +21,13 @@
   "x": 20.5,
   "y": 9,
   "dir": -1,
-  "interval": 1.6
+  "interval": 2
  },
  "gate": {
   "x": 1.8,
   "y": 1
  },
  "bags": [
-  {
-   "kind": "briefcase",
-   "colour": "cream"
-  },
   {
    "kind": "regular",
    "colour": "red"
@@ -46,7 +42,7 @@
   },
   {
    "kind": "briefcase",
-   "colour": "purple"
+   "colour": "cream"
   },
   {
    "kind": "regular",
@@ -57,16 +53,16 @@
    "colour": "orange"
   },
   {
-   "kind": "regular",
-   "colour": "pink"
+   "kind": "briefcase",
+   "colour": "purple"
   },
   {
-   "kind": "briefcase",
-   "colour": "teal"
+   "kind": "regular",
+   "colour": "pink"
   }
  ],
- "need": 7,
- "time": 140,
+ "need": 6,
+ "time": 130,
  "shelf": {
   "magnet": 1,
   "cactus": 1
@@ -80,38 +76,38 @@
  ],
  "banks": [
   {
-   "t": 13,
+   "t": 12,
    "v": 1
   },
   {
-   "t": 26,
+   "t": 26.5,
    "v": -1
   },
   {
-   "t": 48,
+   "t": 41,
    "v": 1
   },
   {
-   "t": 56,
+   "t": 47,
    "v": 0
   },
   {
-   "t": 86,
+   "t": 74,
    "v": -1
   },
   {
-   "t": 108,
+   "t": 96,
    "v": 1
   },
   {
-   "t": 116,
+   "t": 102,
    "v": 0
   }
  ],
  "hints": [
   "The trolley makes a fine step, but it never stays. Hold the crowd back until it comes, at both edges.",
   "A magnet keeps a trolley still, however the plane leans. Let go, and the trolley takes the stairs too.",
-  "Bag 1's cactus guards the top edge, then the next. The next bag down opens the magnet right, close to the trolley, until the Trunk is down. Then wait for the trolley under the second edge."
+  "Bag 1's cactus guards the top edge, then the next. A bag that is down opens the magnet right, close to the trolley, until the Trunk is down. Then wait for the trolley under the second edge."
  ],
  "solutions": {
   "ordinary": [
@@ -119,11 +115,12 @@
    "pack 1 cactus",
    "wait 1 x<=15",
    "open 1 left",
-   "after 13.4",
+   "wait 2 out",
+   "after 12",
    "close 1",
-   "wait 1 y<=5 ground x<=7",
+   "wait 1 y<=5 ground x<=7.2",
    "open 1 left",
-   "after 32",
+   "after 26",
    "close 1"
   ],
   "gold": [
@@ -131,18 +128,28 @@
    "pack 1 cactus",
    "wait 1 x<=15",
    "open 1 left",
-   "after 13.4",
+   "wait 2 out",
+   "after 12.2",
    "close 1",
    "pack 8 magnet",
    "wait 8 y<=5 ground x<=12.8",
    "open 8 right",
-   "wait 1 y<=5 ground x<=7",
+   "wait 1 y<=5 ground x<=7.2",
    "open 1 left",
-   "wait 7 y<=5 ground",
+   "wait 6 y<=5 ground",
    "after 0.7",
    "close 8",
-   "after 24.5",
+   "after 14",
    "close 1"
   ]
- }
+ },
+ "tips": [
+  {
+   "text": "Too far to fall. Not on to this, though",
+   "x": 10.5,
+   "y": 6.6,
+   "when": "1 ground",
+   "until": "1 y<=6"
+  }
+ ]
 }
