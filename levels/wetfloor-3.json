@@ -1,0 +1,103 @@
+{
+ "format": 1,
+ "id": "wetfloor-3",
+ "name": "Heavy Traffic",
+ "area": "wetfloor",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "....#######....#######",
+  "....#######....#######",
+  "###########....#######",
+  "######################"
+ ],
+ "hatch": {
+  "x": 19.5,
+  "y": 4,
+  "dir": -1,
+  "interval": 3.6
+ },
+ "gate": {
+  "x": 1.6,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "trunk",
+   "colour": "red"
+  },
+  {
+   "kind": "trunk",
+   "colour": "blue"
+  },
+  {
+   "kind": "trunk",
+   "colour": "yellow"
+  },
+  {
+   "kind": "trunk",
+   "colour": "teal"
+  },
+  {
+   "kind": "trunk",
+   "colour": "purple"
+  }
+ ],
+ "need": 4,
+ "time": 100,
+ "shelf": {
+  "ladder": 1,
+  "duck": 1
+ },
+ "water": [
+  {
+   "x": 11,
+   "w": 4,
+   "surface": 3.5,
+   "bottom": 1
+  }
+ ],
+ "tips": [
+  {
+   "text": "Trunks are slow, heavy, and carry two things",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "A trunk fills a duck all by himself",
+   "bag": 1,
+   "when": "1 float",
+   "until": "1 closed x<=11"
+  }
+ ],
+ "hints": [
+  "Whoever holds the ladder on this side stays on this side. What about the other side?",
+  "A trunk has room for two things, and you can hand him the second one later.",
+  "The first trunk takes only the duck, crosses, and is closed so he steps ashore. Now give him the ladder too, and flick him right before he walks away from the water."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x<=16",
+   "open 1 left"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 1 x<=16",
+   "open 1 left",
+   "wait 1 docked x<=12.2",
+   "close 1",
+   "pack 1 ladder",
+   "after 0.5",
+   "open 1 right",
+   "wait home>=4",
+   "close 1"
+  ]
+ }
+}

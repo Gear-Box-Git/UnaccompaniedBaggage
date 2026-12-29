@@ -1,0 +1,135 @@
+{
+ "format": 1,
+ "id": "dutyfree-2",
+ "name": "Hold the Door",
+ "area": "dutyfree",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "...........#####..########",
+  "..........................",
+  "..........................",
+  "######.###################",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 24.5,
+  "y": 5,
+  "dir": -1,
+  "interval": 2.6
+ },
+ "gate": {
+  "x": 2,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  }
+ ],
+ "need": 7,
+ "time": 110,
+ "shelf": {
+  "magnet": 1
+ },
+ "doors": [
+  {
+   "x": 13,
+   "y": 2,
+   "h": 2
+  }
+ ],
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 4.4,
+   "y": 2
+  }
+ ],
+ "tips": [
+  {
+   "text": "Metal door. A magnet holds it open",
+   "x": 13.5,
+   "y": 4,
+   "when": "1 ground",
+   "until": "any open"
+  },
+  {
+   "text": "It never shuts on anybody",
+   "x": 13.5,
+   "y": 4,
+   "when": "1 open",
+   "until": "1 x<=13"
+  }
+ ],
+ "hints": [
+  "Holding the gate for everyone is no use while there is a hole behind it. Somebody has to pull that trolley first.",
+  "The gate never shuts on a bag who is standing in it, so the magnet bag can slip through behind a friend. And a gate can be held from either side.",
+  "Hold the gate for the first friend only and slip in right behind him. Flick left at once, so the trolley fills the hole before he gets there. Then flick right and hold the gate for all the others."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=15.1 ground",
+   "open 1 left",
+   "wait 3 x<=14.2",
+   "close 1",
+   "wait 1 x<=10.3",
+   "open 1 left",
+   "after 2.5",
+   "open 1 right",
+   "wait home>=6",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=15.1 ground",
+   "open 1 left",
+   "wait 2 x<=14.3",
+   "close 1",
+   "wait 1 x<=10.3",
+   "open 1 left",
+   "after 2.5",
+   "open 1 right",
+   "wait home>=8",
+   "close 1"
+  ]
+ }
+}

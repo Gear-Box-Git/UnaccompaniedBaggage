@@ -1,0 +1,183 @@
+{
+ "format": 1,
+ "id": "rooftop-rescue",
+ "name": "Three Storeys Down",
+ "area": "rooftop",
+ "rescue": true,
+ "map": [
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "#####<<.................",
+  "#######.................",
+  "#######.................",
+  "#######.................",
+  "###############.........",
+  "###############.........",
+  "###############....#####",
+  "###############....#####",
+  "########################"
+ ],
+ "hatch": {
+  "x": 1,
+  "y": 9,
+  "dir": 1,
+  "interval": 1.4
+ },
+ "gate": {
+  "x": 22.6,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 5,
+ "time": 125,
+ "shelf": {
+  "umbrella": 1,
+  "cactus": 1,
+  "ladder": 1,
+  "spring": 1
+ },
+ "winds": [
+  {
+   "x": 7,
+   "y": 1,
+   "w": 17,
+   "h": 12,
+   "v": 2.4,
+   "on": 3,
+   "off": 5,
+   "offset": 2
+  },
+  {
+   "x": 4,
+   "y": 9.4,
+   "w": 4,
+   "h": 2,
+   "v": 0.7,
+   "on": 900,
+   "off": 0,
+   "offset": 0
+  }
+ ],
+ "hints": [
+  "Four items, two big drops and a way back up. The spring and the ladder are each needed twice.",
+  "Pop bag 1's umbrella on the way down and hand him the spring. Later, the same spring waits at the very bottom, and throws the others up to the gate's roof.",
+  "Bag 1's spring catches all, then bag 4's ladder lets them down past bag 2's cactus. Bag 1 opens the spring at the foot. Bag 4 bounces last, then lowers the ladder left for bag 1."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "wait 2 out",
+   "pack 2 cactus",
+   "wait 1 x>=5.8",
+   "open 1 right",
+   "wait 1 y<=7.95",
+   "wait 2 x>=6.3",
+   "open 2 right",
+   "wait 1 ground",
+   "pack 1 spring",
+   "open 1 right",
+   "after 1",
+   "close 2",
+   "wait 2 y<=5 x>=14.4",
+   "open 2 right",
+   "wait 4 x>=13.45 y<=5 right",
+   "pack 4 ladder",
+   "open 4 right",
+   "after 1",
+   "close 2",
+   "wait 3 y<=5 ground",
+   "close 1",
+   "wait 1 ground y<=1",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "wait 2 out",
+   "pack 2 cactus",
+   "wait 1 x>=5.8",
+   "open 1 right",
+   "wait 1 y<=7.95",
+   "wait 2 x>=6.3",
+   "open 2 right",
+   "wait 1 ground",
+   "pack 1 spring",
+   "open 1 right",
+   "after 1",
+   "close 2",
+   "wait 2 y<=5 x>=14.4",
+   "open 2 right",
+   "wait 4 x>=13.45 y<=5 right",
+   "pack 4 ladder",
+   "open 4 right",
+   "after 1",
+   "close 2",
+   "wait 3 y<=5 ground",
+   "close 1",
+   "wait 1 ground y<=1",
+   "open 1 right",
+   "wait home>=5",
+   "close 4",
+   "wait 4 ground y<=3 x>=19.2",
+   "open 4 left",
+   "after 1",
+   "close 1",
+   "wait 1 y>=3 x>=19",
+   "close 4"
+  ]
+ },
+ "tips": [
+  {
+   "text": "A light breeze here nudges open umbrellas over the edge",
+   "x": 6,
+   "y": 10.6,
+   "when": "1 x>=2",
+   "until": "any open"
+  },
+  {
+   "text": "If it pops too high, he falls more than 3. Wait until he is well below the edge",
+   "bag": "packed",
+   "when": "any open air x>=6.95",
+   "until": "1 y<=5"
+  },
+  {
+   "text": "A throw from up there ends in a fall of 5. Too far for anybody",
+   "x": 18.8,
+   "y": 4.4,
+   "when": "any y<=5 x>=11",
+   "until": "home>=1"
+  }
+ ]
+}

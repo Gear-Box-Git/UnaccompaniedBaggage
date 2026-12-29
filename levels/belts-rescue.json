@@ -1,0 +1,132 @@
+{
+ "format": 1,
+ "id": "belts-rescue",
+ "name": "One Spring for Everyone",
+ "area": "belts",
+ "rescue": true,
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "#v#######.................",
+  "..........................",
+  "..........................",
+  "######.......vvvv.........",
+  "######.......vvvv.........",
+  "#################.........",
+  "#################.........",
+  "####################>>>###",
+  "##########################",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 10,
+  "dir": 1,
+  "interval": 1.7
+ },
+ "gate": {
+  "x": 24.5,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "little",
+   "colour": "pink"
+  }
+ ],
+ "need": 6,
+ "time": 130,
+ "shelf": {
+  "cactus": 1,
+  "ladder": 1,
+  "spring": 1
+ },
+ "hints": [
+  "Only one bag can get under that first drop, and he comes out last. Everyone else will have to wait up there.",
+  "One spring can catch them, throw them on over the block, and then catch once more on the far side. Who can walk to both places?",
+  "Ladder waits open at the edge, cactus behind him. The Little one catches the ladder bag first, who then opens at the far drop. Next the crowd. Last, through the vent to catch the ladder bag again."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 ground",
+   "pack 1 ladder",
+   "wait 2 ground",
+   "pack 2 cactus",
+   "wait 1 x>=7.9",
+   "open 1 right",
+   "wait 2 x>=6",
+   "open 2 right",
+   "wait 8 ground",
+   "pack 8 spring",
+   "wait 8 x>=9.3 y<=5 ground",
+   "open 8 right",
+   "wait 8 y<=5 open",
+   "close 1",
+   "wait 1 x>=15.5 y>=7 ground",
+   "open 1 right",
+   "wait 1 x>=15.5 open",
+   "close 2",
+   "wait home>=6",
+   "close 8"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 ladder",
+   "wait 2 ground",
+   "pack 2 cactus",
+   "wait 1 x>=7.9",
+   "open 1 right",
+   "wait 2 x>=6",
+   "open 2 right",
+   "wait 8 ground",
+   "pack 8 spring",
+   "wait 8 x>=9.3 y<=5 ground",
+   "open 8 right",
+   "wait 8 y<=5 open",
+   "close 1",
+   "wait 1 x>=15.5 y>=7 ground",
+   "open 1 right",
+   "wait 1 x>=15.5 open",
+   "close 2",
+   "wait home>=6",
+   "close 8",
+   "wait 8 x>=17.3 y<=3 ground",
+   "open 8 right",
+   "wait 8 x>=17 y<=3 open",
+   "close 1",
+   "wait 1 home",
+   "close 8"
+  ]
+ }
+}

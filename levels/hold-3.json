@@ -1,0 +1,142 @@
+{
+ "format": 1,
+ "id": "hold-3",
+ "name": "Lost and Hound",
+ "area": "hold",
+ "map": [
+  "######################",
+  "......................",
+  "......................",
+  "###...................",
+  "###...................",
+  "###.##################",
+  "###...................",
+  "###...................",
+  "######################",
+  "######################"
+ ],
+ "hatch": {
+  "x": 3.5,
+  "y": 5,
+  "dir": 1,
+  "interval": 2.6
+ },
+ "gate": {
+  "x": 20,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "little",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "trunk",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 7,
+ "time": 130,
+ "shelf": {
+  "clock": 1
+ },
+ "blocks": [
+  {
+   "kind": "crate",
+   "x": 8.5,
+   "y": 5
+  },
+  {
+   "kind": "crate",
+   "x": 9.5,
+   "y": 5
+  },
+  {
+   "kind": "crate",
+   "x": 10.5,
+   "y": 5
+  }
+ ],
+ "dogs": [
+  {
+   "x": 20,
+   "y": 2
+  }
+ ],
+ "banks": [
+  {
+   "t": 3.2,
+   "v": -1
+  },
+  {
+   "t": 14,
+   "v": 0
+  }
+ ],
+ "tips": [
+  {
+   "text": "A ring wakes the dog. He takes one bag back to the hatch",
+   "x": 18,
+   "y": 3.4,
+   "when": "1 y<=2",
+   "until": "home>=5"
+  }
+ ],
+ "hints": [
+  "The first bags tumble down the shaft, and then the crates close it for good. Somebody down there knows another way up.",
+  "Every ring sends the dog for the nearest bag on his own floor. The one with the clock should not be the nearest, unless it is his turn.",
+  "Give bag 3 the clock and open it halfway along the lower floor. Flick it again when a friend is between him and the dog. After three trips, ring once more for bag 3 himself."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 3 out",
+   "pack 3 clock",
+   "wait 3 x>=12.4 y<=2",
+   "open 3 right",
+   "after 6.5",
+   "wait any x>=13.4 y<=2 closed",
+   "open 3 right",
+   "after 6.5",
+   "wait any x>=13.4 y<=2 closed",
+   "open 3 right"
+  ],
+  "gold": [
+   "wait 3 out",
+   "pack 3 clock",
+   "wait 3 x>=12.4 y<=2",
+   "open 3 right",
+   "after 6.5",
+   "wait any x>=13.4 y<=2 closed",
+   "open 3 right",
+   "after 6.5",
+   "wait any x>=13.4 y<=2 closed",
+   "open 3 right",
+   "after 6.5",
+   "open 3 right"
+  ]
+ }
+}

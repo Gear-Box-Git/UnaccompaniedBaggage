@@ -159,11 +159,13 @@ export function parseLevel(input: unknown): { level: LevelDef; errors: [] } | { 
   const hints = input.hints === undefined ? [] : strings(input.hints, 'Hints', 3);
   const tips = list('tips', 12).map((o) => {
     const t: NonNullable<LevelDef['tips']>[number] = { text: typeof o.text === 'string' && o.text.length <= LIMITS.maxText ? o.text : (bad('A tip needs some short text.'), '') };
-    if (o.bag !== undefined) t.bag = num(o, 'bag', 'tip', 1, LIMITS.maxBags); else { t.x = num(o, 'x', 'tip', 0, W); t.y = num(o, 'y', 'tip', 0, H); }
+    if (o.bag === 'packed') {
+      t.bag = 'packed';
+      if (o.when !== undefined && !/^\s*any\s/.test(String(o.when))) bad('A tip for the packed bag needs a "when" that starts with "any".');
+    } else if (o.bag !== undefined) t.bag = num(o, 'bag', 'tip', 1, Math.max(1, bags.length)); else { t.x = num(o, 'x', 'tip', 0, W); t.y = num(o, 'y', 'tip', 0, H); }
     for (const k of ['when', 'until'] as const) if (o[k] !== undefined) {
       if (typeof o[k] !== 'string' || (o[k] as string).length > LIMITS.maxText) { bad(`A tip's "${k}" must be text.`); continue; }
-      const n = /^(\d+) /.exec(o[k] as string);
-      try { parseCondition(o[k] as string); if (n && Number(n[1]) > bags.length) throw new Error(`There is no bag ${n[1]}`); t[k] = o[k] as string; } catch (e) { bad(`Tip: ${(e as Error).message}.`); }
+      try { parseCondition(o[k] as string); for (const [, n] of (o[k] as string).matchAll(/(?:^|\sand)\s*(\d+)\s/g)) if (Number(n) > bags.length) throw new Error(`There is no bag ${n}`); t[k] = o[k] as string; } catch (e) { bad(`Tip: ${(e as Error).message}.`); }
     }
     return t;
   });
@@ -172,7 +174,9 @@ export function parseLevel(input: unknown): { level: LevelDef; errors: [] } | { 
     if (!isObj(input.solutions)) bad('"solutions" must hold an ordinary and a gold answer.');
     else {
       solutions = { ordinary: strings(input.solutions.ordinary, 'The ordinary answer', 400), gold: strings(input.solutions.gold, 'The gold answer', 400) };
-      try { parseScript(solutions.ordinary); parseScript(solutions.gold); } catch (e) { bad(`Answer: ${(e as Error).message}.`); }
+      try { parseScript(solutions.ordinary); parseScript(solutions.gold);
+        for (const l of [...solutions.ordinary, ...solutions.gold]) { const n = /^\s*(?:pack|open|close|wait)\s+(\d+)(?:\s|$)/.exec(l); if (n && Number(n[1]) > bags.length) throw new Error(`There is no bag ${n[1]}`); }
+      } catch (e) { bad(`Answer: ${(e as Error).message}.`); }
     }
   }
   const id = text('id', 40), name = text('name', 60);
@@ -180,7 +184,7 @@ export function parseLevel(input: unknown): { level: LevelDef; errors: [] } | { 
   const author = text('author', 60, '');
 
   if (!errors.length) {
-    const cellAt = (x: number, y: number) => CELL_CHARS[map[H - 1 - y]?.[x] ?? '.'];
+    const cellAt = (x: number, y: number) => (x < 0 || x >= W ? Cell.Solid : CELL_CHARS[map[H - 1 - y]?.[x] ?? '.']);
     if (cellAt(Math.floor(gate.x), Math.floor(gate.y)) !== Cell.Empty) bad('The gate is inside a wall.');
     else if (gate.y < 1 || cellAt(Math.floor(gate.x), Math.floor(gate.y) - 1) === Cell.Empty) bad('The gate needs a floor under it.');
     if (cellAt(Math.floor(hatch.x), Math.floor(hatch.y)) !== Cell.Empty) bad('The hatch is inside a wall.');
@@ -199,7 +203,7 @@ export function parseLevel(input: unknown): { level: LevelDef; errors: [] } | { 
 
 /** Parses level text from a file or the clipboard. Never throws. */
 export function importLevel(json: string): ReturnType<typeof parseLevel> {
-  if (json.length > LIMITS.maxBytes) return { level: null, errors: ['This file is too big to be a level.'] };
+  if (typeof json !== 'string' || json.length > LIMITS.maxBytes) return { level: null, errors: ['This file is too big to be a level.'] };
   let raw: unknown;
   try { raw = JSON.parse(json); } catch { return { level: null, errors: ['This file is damaged or is not a level.'] }; }
   return parseLevel(raw);

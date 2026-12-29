@@ -1,0 +1,151 @@
+{
+ "format": 1,
+ "id": "wetfloor-1",
+ "name": "Puddle Jumpers",
+ "area": "wetfloor",
+ "map": [
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "####k..###..............",
+  "#####..###..............",
+  "#############k....######",
+  "##############....######",
+  "########################"
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 5,
+  "dir": 1,
+  "interval": 2.2
+ },
+ "gate": {
+  "x": 21.6,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 4,
+ "time": 90,
+ "shelf": {
+  "duck": 2
+ },
+ "water": [
+  {
+   "x": 5,
+   "w": 2,
+   "surface": 4.5,
+   "bottom": 3
+  },
+  {
+   "x": 14,
+   "w": 4,
+   "surface": 2.5,
+   "bottom": 1
+  }
+ ],
+ "tips": [
+  {
+   "text": "Give him a duck",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Flick him right at the water",
+   "bag": "packed",
+   "when": "any packed closed x>=1.6",
+   "until": "any open"
+  },
+  {
+   "text": "Everybody steps over him. Then close him: he keeps his duck",
+   "bag": "packed",
+   "when": "any packed float x<=7",
+   "until": "any packed closed x>=7.1"
+  },
+  {
+   "text": "A duck takes one friend at a time",
+   "x": 16,
+   "y": 3.6,
+   "when": "any float x>=14",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "The little water is just as wide as a duck. In there, he is a stepping stone for everybody.",
+  "The big water is a ferry crossing. A duck takes one friend over, and he can come back for another.",
+  "First bag floats in the little water until all are over, then closes. Second bag takes a friend over the big water, goes back left for another, then right again. First bag does the same."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 1 x>=3.9",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 duck",
+   "wait 2 x>=12.6 y<=3 right",
+   "open 2 right",
+   "wait 6 x>=8",
+   "close 1",
+   "wait 2 docked x>=16",
+   "wait home>=1",
+   "close 2",
+   "wait 1 x>=12.6 y<=3 right",
+   "open 1 right",
+   "wait home>=3",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 1 x>=3.9",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 duck",
+   "wait 2 x>=12.6 y<=3 right",
+   "open 2 right",
+   "wait 6 x>=8",
+   "close 1",
+   "wait home>=1",
+   "open 2 left",
+   "wait 1 x>=12.6 y<=3 right",
+   "open 1 right",
+   "wait home>=2",
+   "wait any ride",
+   "open 2 right",
+   "wait home>=3",
+   "open 1 left",
+   "wait any ride",
+   "open 1 right",
+   "wait home>=4",
+   "close 1",
+   "close 2"
+  ]
+ }
+}

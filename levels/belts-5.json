@@ -1,0 +1,133 @@
+{
+ "format": 1,
+ "id": "belts-5",
+ "name": "Up You Go",
+ "area": "belts",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "#####.................",
+  "#####.................",
+  "#############>><...###",
+  "#####.................",
+  "#####.................",
+  "#####................."
+ ],
+ "hatch": {
+  "x": 11,
+  "y": 6,
+  "dir": 1,
+  "interval": 2
+ },
+ "gate": {
+  "x": 1.5,
+  "y": 6
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  }
+ ],
+ "need": 7,
+ "time": 110,
+ "shelf": {
+  "cactus": 1,
+  "spring": 1,
+  "ladder": 1
+ },
+ "tips": [
+  {
+   "text": "The gate is up here",
+   "x": 1.5,
+   "y": 7,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Too close to the step, they only bump into it. Close him, and flick him left again on his way back",
+   "bag": "packed",
+   "when": "any open left x>=5 x<=6.5 y<=4 ground",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "First somebody has to turn them round. Then somebody has to throw them up.",
+  "A spring always throws five along, so do not stand too close to the step. And the ladder can be used twice: it is still his after he closes.",
+  "Last bag gets the ladder. Once the cactus turns him, he flicks right over the gap, so the cactus can cross, turn and come back. Up on the step he flicks right again, and the spring bag climbs."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 ground",
+   "pack 1 cactus",
+   "wait 1 x>=15.55",
+   "open 1 right",
+   "wait 2 left",
+   "pack 2 spring",
+   "wait 2 x<=8.7",
+   "open 2 left",
+   "wait 8 left ground",
+   "pack 8 ladder",
+   "open 8 right",
+   "wait 8 open",
+   "close 1",
+   "wait 1 x<=14 left",
+   "close 8"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 cactus",
+   "wait 1 x>=15.55",
+   "open 1 right",
+   "wait 2 left",
+   "pack 2 spring",
+   "wait 2 x<=8.7",
+   "open 2 left",
+   "wait 8 left ground",
+   "pack 8 ladder",
+   "open 8 right",
+   "wait 8 open",
+   "close 1",
+   "wait 1 x<=14 left",
+   "close 8",
+   "wait 8 y>=6 ground",
+   "open 8 right",
+   "wait 8 open y>=6",
+   "close 2",
+   "wait 2 y>=6 ground",
+   "close 8"
+  ]
+ }
+}

@@ -1,0 +1,117 @@
+{
+ "format": 1,
+ "id": "belts-6",
+ "name": "Against the Flow",
+ "area": "belts",
+ "map": [
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  ".........((((((###......",
+  "........................",
+  "........................",
+  ".................#######",
+  "........................",
+  "........................",
+  "#####........####.......",
+  "#####........####.......",
+  "########################"
+ ],
+ "hatch": {
+  "x": 11,
+  "y": 11,
+  "dir": 1,
+  "interval": 2.4
+ },
+ "gate": {
+  "x": 1.2,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  }
+ ],
+ "need": 6,
+ "time": 110,
+ "shelf": {
+  "spring": 2,
+  "ladder": 1
+ },
+ "tips": [
+  {
+   "text": "Too fast to walk against",
+   "x": 12,
+   "y": 8.6,
+   "when": "1 ground",
+   "until": "any open"
+  }
+ ],
+ "hints": [
+  "This belt is faster than they can walk, but not faster than they can fly. A throw is always five along, so throw early.",
+  "The bag at the top cannot follow the others. What happens if you just close him and let the belt have him?",
+  "The second spring goes below the left end of the top belt. He throws the crowd up to the gate and catches the first bag too. A ladder flicked right from the step brings up the last one."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 ground",
+   "pack 1 spring",
+   "wait 1 x<=10.8",
+   "open 1 right",
+   "wait 2 left x<=8.7 y<=1 ground",
+   "pack 2 spring",
+   "open 2 left"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 spring",
+   "wait 1 x<=10.8",
+   "open 1 right",
+   "wait 2 left x<=8.7 y<=1 ground",
+   "pack 2 spring",
+   "open 2 left",
+   "wait 8 x>=15 ground",
+   "wait 2 open",
+   "close 1",
+   "wait 7 y>=3 x<=5 ground",
+   "pack 7 ladder",
+   "open 7 right",
+   "wait 1 home",
+   "wait 7 open",
+   "close 2",
+   "wait 2 home",
+   "close 7"
+  ]
+ }
+}

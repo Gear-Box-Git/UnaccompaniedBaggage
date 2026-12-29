@@ -1,0 +1,120 @@
+{
+ "format": 1,
+ "id": "hold-1",
+ "name": "Contents May Settle",
+ "area": "hold",
+ "map": [
+  "####################",
+  "....................",
+  "....................",
+  "....................",
+  "....................",
+  "#########...........",
+  "#########...........",
+  "#########...........",
+  "#########...........",
+  "#############k.#####",
+  "####################"
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 6,
+  "dir": 1,
+  "interval": 1.8
+ },
+ "gate": {
+  "x": 18,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "little",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 6,
+ "time": 100,
+ "shelf": {
+  "ladder": 1
+ },
+ "blocks": [
+  {
+   "kind": "crate",
+   "x": 12.5,
+   "y": 2
+  }
+ ],
+ "banks": [
+  {
+   "t": 9,
+   "v": -1
+  },
+  {
+   "t": 31,
+   "v": 1
+  },
+  {
+   "t": 48,
+   "v": -1
+  },
+  {
+   "t": 64,
+   "v": 1
+  }
+ ],
+ "tips": [
+  {
+   "text": "When the plane leans, loose things slide",
+   "x": 13,
+   "y": 4.4,
+   "when": "1 open",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "Everyone takes the ladder except its owner, and the slot below is still open. One crate, two jobs.",
+  "The floor is too far to fall. The top of the crate is not. Later it can fill the slot, but then it won't come back.",
+  "Open the ladder right at the edge. When the plane leans left, the crate slides under it. Wait until the others are down, then close him so he steps off before the plane leans right."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=8",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=8",
+   "open 1 right",
+   "wait 7 y<=3",
+   "after 3",
+   "close 1"
+  ]
+ }
+}

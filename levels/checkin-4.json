@@ -1,0 +1,103 @@
+{
+ "format": 1,
+ "id": "checkin-4",
+ "name": "Stepping Stone",
+ "area": "checkin",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "######...##....#######",
+  "......................",
+  "......................",
+  "......................",
+  "......................"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 7,
+  "dir": 1,
+  "interval": 2.2
+ },
+ "gate": {
+  "x": 20.5,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  }
+ ],
+ "need": 5,
+ "time": 95,
+ "shelf": {
+  "ladder": 2
+ },
+ "hints": [
+  "Two gaps, two ladders. The bag in the middle has a gap on both sides of him.",
+  "An open bag can be flicked again, the other way. The one on the stone can serve both gaps in turn.",
+  "When the crowd is over, flick the middle bag left. Close the first. As he steps on to the stone, flick the middle one right again. Over there, the first bag flicks his ladder back."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=4.8",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 2 x>=9.7",
+   "open 2 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=4.8",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 2 x>=9.7",
+   "open 2 right",
+   "wait home>=5",
+   "open 2 left",
+   "after 0.3",
+   "close 1",
+   "wait 1 x>=9.1",
+   "open 2 right",
+   "wait 1 x>=15.1 ground",
+   "open 1 left",
+   "after 0.3",
+   "close 2",
+   "wait 2 x>=15.2 ground",
+   "close 1"
+  ]
+ }
+}

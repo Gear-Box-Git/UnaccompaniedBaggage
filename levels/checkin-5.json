@@ -1,0 +1,116 @@
+{
+ "format": 1,
+ "id": "checkin-5",
+ "name": "After You",
+ "area": "checkin",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "######..##................",
+  "..........................",
+  "..........................",
+  "..........########........",
+  "..........########........",
+  "..........########........",
+  "..........########........",
+  "##########################",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 10,
+  "dir": 1,
+  "interval": 2
+ },
+ "gate": {
+  "x": 23.5,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  }
+ ],
+ "need": 8,
+ "time": 100,
+ "shelf": {
+  "ladder": 2
+ },
+ "hints": [
+  "A ladder at the first gap, a ladder at the last drop. Two bags stay behind, and eight is enough.",
+  "A ladder holds just as well from the far side. Then the bag on the near side can close, hurry on and be first at the last drop.",
+  "Bag two crosses and flicks left at once. Close bag one: he runs ahead and opens at the drop. Bag two comes last, climbs down, flicks left and holds his ladder from below for his friend."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=4.8",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 2 x>=16.8 y<=6 ground",
+   "open 2 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 1 x>=5.3",
+   "open 1 right",
+   "wait 2 x>=8.1 ground",
+   "open 2 left",
+   "close 1",
+   "wait 1 x>=16.6",
+   "open 1 right",
+   "wait 10 x>=8.5",
+   "close 2",
+   "wait 2 x>=18.2 y<=2.1 ground",
+   "open 2 left",
+   "after 0.2",
+   "close 1",
+   "wait 1 y<=2 ground",
+   "close 2"
+  ]
+ }
+}

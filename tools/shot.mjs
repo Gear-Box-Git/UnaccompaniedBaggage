@@ -1,6 +1,5 @@
 // Takes screenshots of the running game: node tools/shot.mjs URL out-prefix "js to run" [seconds...]
-import { createRequire } from 'node:module';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './playwright.mjs';
 const [url, out, code = '', ...times] = process.argv.slice(2);
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 1600, height: 900 } });

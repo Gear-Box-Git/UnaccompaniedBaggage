@@ -1,0 +1,56 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Rules, every level's answers, pairs, imports, saves
+        run: npm test
+      - run: npm run build
+  interface:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: { only: ['mouse,keys', 'pad,touch,two', 'missed,settings', first, 'tips,panic', time, journey, 'unplug,spoken', 'editor,file', 'room,wide', 'room,phone', shots] }
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tests/e2e/ui.mjs --only ${{ matrix.only }}
+        env: { SLOW: 3 }
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, windows-latest, macos-15] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build && node tools/package.mjs desktop
+      - name: Unzip it somewhere new, start it, play a level to gold
+        run: node tools/smoke.mjs release/*.zip out/smoke
+        shell: bash
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: 
+          name: smoke-${{ matrix.os }}
+          path: out/smoke

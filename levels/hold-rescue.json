@@ -1,0 +1,176 @@
+{
+ "format": 1,
+ "id": "hold-rescue",
+ "name": "Two Tools, One Dog",
+ "area": "hold",
+ "rescue": true,
+ "map": [
+  "##########################",
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  ".........#########k....###",
+  ".........#################",
+  ".........#################",
+  "##########################",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 12.5,
+  "y": 5,
+  "dir": 1,
+  "interval": 2.6
+ },
+ "gate": {
+  "x": 24.6,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "briefcase",
+   "colour": "teal"
+  },
+  {
+   "kind": "trunk",
+   "colour": "orange"
+  },
+  {
+   "kind": "little",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "trunk",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  }
+ ],
+ "need": 5,
+ "time": 190,
+ "shelf": {
+  "clock": 1,
+  "spring": 1
+ },
+ "blocks": [
+  {
+   "kind": "crate",
+   "x": 15.8,
+   "y": 5
+  }
+ ],
+ "dogs": [
+  {
+   "x": 1.5,
+   "y": 2
+  }
+ ],
+ "banks": [
+  {
+   "t": 8,
+   "v": 0.6
+  },
+  {
+   "t": 28,
+   "v": -0.6
+  },
+  {
+   "t": 46,
+   "v": 0.6
+  },
+  {
+   "t": 58,
+   "v": -0.6
+  },
+  {
+   "t": 76,
+   "v": 0.6
+  },
+  {
+   "t": 90,
+   "v": -0.6
+  },
+  {
+   "t": 108,
+   "v": 0.6
+  },
+  {
+   "t": 122,
+   "v": -0.6
+  },
+  {
+   "t": 140,
+   "v": 0.6
+  },
+  {
+   "t": 154,
+   "v": -0.6
+  },
+  {
+   "t": 172,
+   "v": 0.6
+  }
+ ],
+ "hints": [
+  "The spring can't throw Trunks, so each Trunk needs something of his own to hold on with. There are two Trunks and two items.",
+  "The first Trunk rings for the dog, and rings for himself last. The second throws the others over. Then they cross on the crate that was in the way.",
+  "Bag 5 springs the rest over. Bag 2 rings four times below, the last for himself, then once more to stop behind bag 5. When the crate is left, both step on: bag 5 opens in front, bag 2 behind."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 2 out",
+   "pack 2 clock",
+   "wait 5 out",
+   "pack 5 spring",
+   "wait 5 x>=18.1 right",
+   "open 5 right",
+   "wait 2 y<=2 ground x<=7.7",
+   "open 2 left",
+   "after 6.5",
+   "open 2 left",
+   "after 6.5",
+   "open 2 left"
+  ],
+  "gold": [
+   "wait 2 out",
+   "pack 2 clock",
+   "wait 5 out",
+   "pack 5 spring",
+   "wait 5 x>=18.1 right",
+   "open 5 right",
+   "wait 2 y<=2 ground x<=7.7",
+   "open 2 left",
+   "after 6.5",
+   "open 2 left",
+   "after 6.5",
+   "open 2 left",
+   "after 6.5",
+   "open 2 left",
+   "wait 2 y>=5 x>=16.9",
+   "open 2 right",
+   "after 13.5",
+   "close 5",
+   "close 2",
+   "wait 5 x>=19.7",
+   "open 5 right",
+   "wait 2 x>=19.1",
+   "open 2 right",
+   "wait 5 x>=22",
+   "after 1.8",
+   "close 5",
+   "wait 2 x>=22",
+   "after 0.8",
+   "close 2"
+  ]
+ }
+}

@@ -1,0 +1,146 @@
+{
+ "format": 1,
+ "id": "dutyfree-5",
+ "name": "Bridging Loan",
+ "area": "dutyfree",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "#####....########...######",
+  "..........................",
+  "..........................",
+  ".........................."
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 5,
+  "dir": 1,
+  "interval": 0.8
+ },
+ "gate": {
+  "x": 24.5,
+  "y": 4
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 9,
+ "time": 90,
+ "shelf": {
+  "ladder": 2,
+  "clock": 1
+ },
+ "dogs": [
+  {
+   "x": 13.6,
+   "y": 4
+  }
+ ],
+ "tips": [
+  {
+   "text": "Shh. He hears a clock from eight away, and he would carry off a ladder",
+   "x": 13.6,
+   "y": 5.1,
+   "when": "1 ground",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "A ladder holds just as well from the far side, and then the first bag is free to bridge the second gap.",
+  "But the crowd gets there before him. Somebody has to stop them for a moment: a clock, well away from the dog.",
+  "Bag two crosses and flicks left. Bag seven rings the clock at the first gap. Close bag one: he runs ahead to the second gap. When all are over, bag two holds that ladder from the far side."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 1 x>=3.8",
+   "open 1 right",
+   "wait 7 out",
+   "pack 7 clock",
+   "wait 2 x>=9.2",
+   "open 2 left",
+   "open 7 right",
+   "after 0.2",
+   "close 1",
+   "wait 1 x>=15.7",
+   "open 1 right",
+   "close 7",
+   "wait 7 x>=9.4",
+   "wait 10 x>=9.4",
+   "close 2"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 1 x>=3.8",
+   "open 1 right",
+   "wait 7 out",
+   "pack 7 clock",
+   "wait 2 x>=9.2",
+   "open 2 left",
+   "open 7 right",
+   "after 0.2",
+   "close 1",
+   "wait 1 x>=15.7",
+   "open 1 right",
+   "close 7",
+   "wait 7 x>=9.4",
+   "wait 10 x>=9.4",
+   "close 2",
+   "wait 2 x>=20.2",
+   "open 2 left",
+   "after 0.2",
+   "close 1",
+   "wait 1 x>=20.2",
+   "close 2"
+  ]
+ }
+}

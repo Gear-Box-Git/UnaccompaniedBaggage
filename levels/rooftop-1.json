@@ -1,0 +1,145 @@
+{
+ "format": 1,
+ "id": "rooftop-1",
+ "name": "Room for One More",
+ "area": "rooftop",
+ "map": [
+  "...........................",
+  "...........................",
+  "...........................",
+  "...........................",
+  "...........................",
+  "...........................",
+  ".......................####",
+  ".......................####",
+  ".......................####",
+  "#####k....####k....########",
+  "...........................",
+  "...........................",
+  "...........................",
+  "..........................."
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 5,
+  "dir": 1,
+  "interval": 1.7
+ },
+ "gate": {
+  "x": 21.2,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "trunk",
+   "colour": "teal"
+  },
+  {
+   "kind": "trunk",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  }
+ ],
+ "need": 6,
+ "time": 150,
+ "shelf": {
+  "ladder": 2,
+  "balloons": 2
+ },
+ "winds": [
+  {
+   "x": 0,
+   "y": 5,
+   "w": 11,
+   "h": 9,
+   "v": 1.5,
+   "on": 900,
+   "off": 0,
+   "offset": 0
+  },
+  {
+   "x": 11,
+   "y": 7.5,
+   "w": 16,
+   "h": 6.5,
+   "v": 2,
+   "on": 900,
+   "off": 0,
+   "offset": 0
+  }
+ ],
+ "tips": [
+  {
+   "text": "The breeze carries balloons",
+   "x": 8,
+   "y": 8.5,
+   "when": "1 x>=3",
+   "until": "any float"
+  },
+  {
+   "text": "Here it only blows high up",
+   "x": 17,
+   "y": 9.8,
+   "when": "any x>=10",
+   "until": "home>=5"
+  }
+ ],
+ "hints": [
+  "Two gaps, two ladders. But whoever holds a ladder gets left behind. Who could manage a second item?",
+  "A Trunk has room for two: a ladder first, balloons later. Over the second gap the breeze lifts him high, and a fall of more than 3 is too far.",
+  "One Trunk holds each ladder, right at the edge. When the rest are over, give the first Trunk balloons and tap him over the middle roof. The other sails past the gate: tap him above the tall roof."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=5 right",
+   "open 1 right",
+   "wait 4 out",
+   "pack 4 ladder",
+   "wait 4 x>=13.8 right",
+   "open 4 right",
+   "wait home>=5",
+   "pack 1 balloons",
+   "wait 1 x>=11",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=5 right",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 2 x>=13.8 right",
+   "open 2 right",
+   "wait home>=5",
+   "pack 1 balloons",
+   "wait 1 x>=11",
+   "close 1",
+   "wait home>=6",
+   "pack 2 balloons",
+   "wait 2 x>=24.2",
+   "close 2"
+  ]
+ }
+}

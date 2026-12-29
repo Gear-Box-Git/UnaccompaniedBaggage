@@ -1,3 +1,4 @@
+import type { Level } from '../sim/level';
 import type { SimEvent, SimState } from '../sim/types';
 /** Things audio (and anything else that only listens) can hear about. */
 export interface Signals {
@@ -6,7 +7,7 @@ export interface Signals {
   /** Interface sounds. */
   ui: 'move' | 'press' | 'back' | 'grab' | 'drop' | 'deny' | 'hint' | 'pause' | 'resume' | 'star';
   /** Every frame in a level: how time is running, for footsteps, rewind and tension. */
-  flow: { state: SimState; mode: Flow; secondsLeft: number; done: boolean };
+  flow: { state: SimState; mode: Flow; secondsLeft: number; done: boolean; level?: Level };
   screen: string;
   music: string;
 }

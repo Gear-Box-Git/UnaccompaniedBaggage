@@ -109,8 +109,8 @@ export function groundAt(L: Level, S: SimState, x: number, hi: number, lo: numbe
     const b = S.blocks[i], top = b.y + SUB;
     if (i !== skipBlock && Math.abs(x - b.x) <= 500 && top <= hi && top >= lo && (!best || top > best.y)) best = { y: top, block: i, cell: Cell.Solid, belt: 0 };
   }
-  for (const b of S.bags) {
-    const l = b.ladder;
+  for (let i = 0; i < S.bags.length; i++) {
+    const b = S.bags[i], l = b.ladder;
     if (l && l.mode === 'bridge' && b.open && x >= l.x0 && x <= l.x1 && l.y <= hi && l.y >= lo && (!best || l.y > best.y)) best = { y: l.y, block: -1, cell: Cell.Solid, belt: 0 };
   }
   return best;
@@ -199,13 +199,20 @@ export const riderOf = (S: SimState, o: Bag) => S.bags.find((b) => b.phase === '
 function duckRoom(S: SimState, o: Bag, b: Bag) {
   return o.phase === 'float' && active(o, 'duck') && !BAG[o.kind].heavy && !BAG[b.kind].heavy && !riderOf(S, o);
 }
-function waterAt(L: Level, S: SimState, x: number): { surface: number; current: number; i: number } | null {
+/** The water at x that somebody at height y could touch: raised tanks can be walked under. */
+function waterAt(L: Level, S: SimState, x: number, y = Infinity): { surface: number; current: number; i: number } | null {
   const ws = L.def.water;
   if (ws) for (let i = 0; i < ws.length; i++) {
     const w = ws[i];
-    if (x >= w.x * SUB && x <= (w.x + w.w) * SUB) return { surface: surfaceAt(L, i, S.tick), current: Math.round(((w.current ?? 0) * SUB) / TPS), i };
+    if (x >= w.x * SUB && x <= (w.x + w.w) * SUB && (w.bottom === undefined || y >= w.bottom * SUB)) return { surface: surfaceAt(L, i, S.tick), current: Math.round(((w.current ?? 0) * SUB) / TPS), i };
   }
   return null;
+}
+
+/** Is this floor too deep in water to walk on, or going to be before anybody could walk away? Ducks keep a friend aboard there. */
+function flooding(L: Level, S: SimState, at: { x: number; y: number }) {
+  const w = waterAt(L, S, at.x, at.y);
+  return w !== null && Math.max(w.surface, surfaceAt(L, w.i, S.tick + T.duckLook)) >= at.y + T.drownDepth;
 }
 
 /** Is there a clear line along the row at height y between two x positions? */
@@ -244,7 +251,11 @@ function magnetPull(S: SimState, x: number, y: number, strength: number, hold: n
 /* ------------------------------------------------------------------ changes */
 
 class World {
-  constructor(readonly L: Level, readonly S: SimState, readonly events: SimEvent[]) {}
+  /** Bags that are open now. A tick never opens a bag, so this is safe to keep for its length (some may close). */
+  private readonly out: Bag[] = [];
+  constructor(readonly L: Level, readonly S: SimState, readonly events: SimEvent[]) {
+    for (const b of S.bags) if (b.open) this.out.push(b);
+  }
 
   emit(type: SimEventType, b: Bag | null, extra?: Partial<SimEvent>) {
     this.events.push({ type, tick: this.S.tick, bag: b ? b.id : -1, x: b ? b.x : 0, y: b ? b.y : 0, ...extra });
@@ -289,12 +300,16 @@ class World {
   open(b: Bag, dir: Dir): boolean {
     if (!inPlay(b) || b.items.length === 0) return false;
     const { S, L } = this;
+    const was = b.ladder;
     b.open = true; b.openDir = dir; b.openFor = 0; b.ladder = null;
     this.emit('open', b, { value: dir });
     if (b.phase === 'climb') this.fall(b);
     if (has(b, 'balloons') && b.phase !== 'air') this.fall(b);
-    if (floats(b) && b.phase === 'air') { b.thrown = null; b.vy = 0; b.peak = b.y; b.slide = b.x; }
+    // Stepping off a ledge, he still drifts clear of it.
+    if (floats(b) && b.phase === 'air') { if (b.thrown) b.slide = b.x; b.thrown = null; b.vy = 0; b.peak = b.y; }
     if (has(b, 'ladder') && b.phase === 'walk') b.ladder = ladderFrom(L, S, b.x, b.y, dir);
+    // Swinging a ladder round drops whoever is on it, just like putting it away.
+    if (was?.mode === 'climb' && JSON.stringify(was) !== JSON.stringify(b.ladder)) for (const o of S.bags) if (o.phase === 'climb' && o.host === b.id) this.fall(o);
     if (has(b, 'duck')) {
       if (b.phase === 'walk') this.launch(b, dir);
       else if (b.phase === 'float') b.timer = !riderOf(S, b) && (dock(L, S, b, 1) || dock(L, S, b, -1)) ? DWELL : 0;
@@ -308,7 +323,7 @@ class World {
     for (let d = SUB / 2; d <= T.duckHop; d += 100) {
       const x = b.x + dir * d;
       if (groundAt(L, S, x, b.y + NEAR, b.y - NEAR) || columnBlocked(L, S, col(x), b.y + 50, b.y + 500, false)) continue;
-      const w = waterAt(L, S, x);
+      const w = waterAt(L, S, x, b.y);
       if (!w || w.surface > b.y + T.stepUp || w.surface < b.y - 3 * SUB || groundAt(L, S, x, b.y, w.surface)) return;
       const edge = dir > 0 ? col(x) * SUB : (col(x) + 1) * SUB;
       const dx = edge + dir * (T.duckHalf + NEAR) - b.x;
@@ -334,13 +349,13 @@ class World {
   }
   close(b: Bag): boolean {
     if (!b.open || !inPlay(b)) return false;
-    const duck = b.phase === 'float';
+    const duck = b.phase === 'float', floated = floats(b);
     this.shut(b);
     this.emit('close', b);
     if (duck) {
       const { L, S } = this, first = b.openDir, side = dock(L, S, b, first) ? first : (-first as Dir), at = dock(L, S, b, side), rider = riderOf(S, b);
       if (at) { this.ashore(b, side, at); if (rider) this.ashore(rider, side, at); } else { this.fall(b); if (rider) this.fall(rider); }
-    } else if (b.phase === 'air' && !b.thrown) { b.vy = 0; b.peak = b.y; b.slide = b.x; }
+    } else if (b.phase === 'air' && floated) { b.vy = 0; b.peak = b.y; b.slide = b.x; }
     return true;
   }
 
@@ -404,18 +419,21 @@ class World {
     this.emit('spawn', b);
   }
 
+  /** A ladder comes down when its owner is moved off his spot. */
+  dragged(b: Bag, x0: number) { if (b.ladder && b.ladder.mode !== 'flop' && b.x !== x0) b.ladder = { mode: 'flop', dir: b.openDir }; }
+
   /** An open bag on the ground braces and stays put, unless wind catches his umbrella. */
   stand(b: Bag) {
     const { L, S } = this;
     const little = b.kind === 'little';
-    if (active(b, 'umbrella')) moveX(L, S, b, windAt(L, S, b.x, b.y, b.id));
+    if (active(b, 'umbrella')) { const x0 = b.x; moveX(L, S, b, windAt(L, S, b.x, b.y, b.id)); this.dragged(b, x0); }
     const g = groundAt(L, S, b.x, b.y + NEAR, b.y - NEAR, little);
     if (!g) { this.fall(b); return; }
     b.on = g.block;
-    const w = waterAt(L, S, b.x);
+    const w = waterAt(L, S, b.x, b.y);
     if (!w) return;
     if (active(b, 'duck') && w.surface + T.duckDeck > b.y + NEAR) { b.phase = 'float'; b.y = w.surface + T.duckDeck; b.timer = 0; this.emit('float', b); }
-    else if (w.surface >= b.y + 400) this.lose(b, 'water');
+    else if (w.surface >= b.y + T.drownDepth) this.lose(b, 'water');
   }
 
   turn(b: Bag) {
@@ -444,13 +462,13 @@ class World {
     const here = groundAt(L, S, b.x, b.y + NEAR, b.y - NEAR, little);
     if (!here) { this.fall(b); return; }
     b.on = here.block;
-    const w = waterAt(L, S, b.x);
-    if (w && w.surface >= b.y + 400) { this.lose(b, 'water'); return; }
+    const w = waterAt(L, S, b.x, b.y);
+    if (w && w.surface >= b.y + T.drownDepth) { this.lose(b, 'water'); return; }
 
     let pace = k.speed;
     if (little && !frozen) pace = this.follow(b);
     if (!frozen) {
-      for (const c of S.bags) {
+      for (const c of this.out) {
         if (c === b || !inPlay(c) || !active(c, 'cactus') || Math.abs(c.y - b.y) >= SUB) continue;
         const d = (c.x - b.x) * b.dir;
         if (d > 0 && d <= T.cactusReach) { this.turn(b); break; }
@@ -465,7 +483,7 @@ class World {
     if (v === 0) return;
     const x0 = b.x, s = sgn(v);
     const hit = moveX(L, S, b, v);
-    for (const o of S.bags) {
+    for (const o of this.out) {
       if (o === b || !inPlay(o) || !active(o, 'spring') || Math.abs(o.y - b.y) >= 900) continue;
       const before = x0 - o.x, after = b.x - o.x;
       if (Math.abs(after) <= 100 || (before < 0) !== (after < 0)) { this.throwBag(b, o.x, Math.max(b.y, o.y), o.openDir); return; }
@@ -478,7 +496,7 @@ class World {
     const { L, S } = this, little = b.kind === 'little', half = BAG[b.kind].half;
     const g = groundAt(L, S, b.x, b.y + NEAR, b.y - NEAR, little);
     if (g) { b.on = g.block; return; }
-    for (const o of S.bags) {
+    for (const o of this.out) {
       if (o === b || Math.abs(o.x - b.x) > T.duckHalf + T.duckDock || Math.abs(o.y - b.y) > T.stepUp || !duckRoom(S, o, b)) continue;
       this.boardDuck(b, o); return;
     }
@@ -486,15 +504,20 @@ class World {
     const c = col(b.x), edge = s > 0 ? c * SUB : (c + 1) * SUB;
     this.fall(b, here.block >= 0 ? b.x + s * half : edge + s * (half + NEAR));
   }
+  /** Where a friend sits: on the duck's head, unless that is up against a wall. */
+  seat(o: Bag) {
+    const x = o.x + o.openDir * 600;
+    return solidCell(this.L, this.S, col(x), col(o.y + 100), false) ? o.x : x;
+  }
   boardDuck(b: Bag, o: Bag) {
-    b.phase = 'ride'; b.host = o.id; b.y = o.y; b.vy = 0; b.peak = o.y; b.thrown = null; b.on = -1; b.x = o.x + o.openDir * 600;
+    b.phase = 'ride'; b.host = o.id; b.y = o.y; b.vy = 0; b.peak = o.y; b.thrown = null; b.on = -1; b.x = this.seat(o);
     o.timer = 0;
     this.emit('board', b);
   }
   /** Steps on to a ladder he has walked up to. */
   mount(b: Bag, pace: number): boolean {
-    const { S } = this, fat = Math.max(0, BAG[b.kind].half - 450) + pace;
-    for (const o of S.bags) {
+    const fat = Math.max(0, BAG[b.kind].half - 450) + pace;
+    for (const o of this.out) {
       const l = o.ladder;
       if (!o.open || !l || l.mode !== 'climb' || o === b) continue;
       const up = b.dir === l.d, d = up ? (l.xf - b.x) * b.dir : (l.xf + l.d * 700 - b.x) * b.dir;
@@ -519,7 +542,11 @@ class World {
       b.y = ty;
       if (n >= t.ticks) { b.thrown = null; b.vy = -Math.trunc((4 * t.up) / t.ticks); b.slide = b.x; }
     } else if (floats(b)) {
+      const off = b.slide - b.x;
+      if (off !== 0 && moveX(L, S, b, sgn(off) * Math.min(Math.abs(off), k.speed))) b.slide = b.x;
+      const x0 = b.x;
       moveX(L, S, b, windAt(L, S, b.x, b.y, b.id) + Math.trunc((bank * T.bankFloat) / SUB));
+      b.slide += b.x - x0;
       if (active(b, 'balloons')) {
         const rise = k.heavy ? T.balloonRiseHeavy : T.balloonRise;
         let top = L.h * SUB;
@@ -537,12 +564,18 @@ class World {
     b.peak = Math.max(b.peak, b.y);
     if (rising) return;
 
-    for (const o of S.bags) {
+    // A floor he reaches first keeps him from a spring or a duck below it.
+    const clear = (y: number) => { const f = groundAt(L, S, b.x, y0, b.y, little); return !f || f.y <= y + NEAR; };
+    for (const o of this.out) {
       if (o === b) continue;
-      if (inPlay(o) && active(o, 'spring') && o.phase !== 'air' && Math.abs(o.x - b.x) <= 600 && y0 > o.y && b.y <= o.y + 900 && b.y > o.y - 300) { this.throwBag(b, o.x, o.y, o.openDir); return; }
-      if (!has(b, 'duck') || !b.open) if (Math.abs(o.x - b.x) <= T.duckHalf && y0 >= o.y && b.y <= o.y && duckRoom(S, o, b) && b.peak - o.y <= T.safeFall + NEAR) { this.boardDuck(b, o); return; }
+      if (inPlay(o) && active(o, 'spring') && o.phase !== 'air' && Math.abs(o.x - b.x) <= 600 && y0 > o.y && b.y <= o.y + 900 && b.y > o.y - 300
+        // Only from above: someone who has just bumped his head or a wall drops to the floor first.
+        && b.peak - o.y >= 900 && clear(o.y) && !solidCell(L, S, col(o.x), col(o.y + 100), little)) { this.throwBag(b, o.x, o.y, o.openDir); return; }
+      if (!has(b, 'duck') || !b.open) if (Math.abs(o.x - b.x) <= T.duckHalf && y0 >= o.y && b.y <= o.y && duckRoom(S, o, b) && b.peak - o.y <= T.safeFall + NEAR && clear(o.y)) { this.boardDuck(b, o); return; }
     }
-    const g = groundAt(L, S, b.x, y0, b.y, little), w = waterAt(L, S, b.x);
+    // Crossing on to a ledge with his feet a hair below its top still counts as landing on it.
+    const r = col(y0), lip = (r + 1) * SUB, clip = lip - y0 <= 50 && solidCell(L, S, col(b.x), r, little) && !solidCell(L, S, col(b.x), r + 1, little);
+    const g = groundAt(L, S, b.x, clip ? lip : y0, b.y, little), w = waterAt(L, S, b.x, b.y);
     if (w && active(b, 'duck') && b.y <= w.surface + T.duckDeck && (!g || g.y < w.surface + T.duckDeck)) {
       b.phase = 'float'; b.y = w.surface + T.duckDeck; b.vy = 0; b.peak = b.y; b.thrown = null; b.timer = DWELL;
       this.emit('float', b); return;
@@ -557,23 +590,29 @@ class World {
   }
 
   float(b: Bag) {
-    const { L, S } = this, w = waterAt(L, S, b.x);
+    const { L, S } = this, w = waterAt(L, S, b.x, b.y);
     if (!active(b, 'duck') || !w) { this.fall(b); return; }
-    const rider = riderOf(S, b), y = w.surface + T.duckDeck;
+    const rider = riderOf(S, b), tall = BAG[b.kind].height;
+    let y = w.surface + T.duckDeck;
+    // Held under a ceiling, however high the water gets.
+    for (let r = col(b.y + tall); r <= col(y + tall); r++) if (y > b.y && solidCell(L, S, col(b.x), r, false)) y = Math.max(b.y, r * SUB - tall - 1);
+    const bed = y < b.y ? groundAt(L, S, b.x, b.y, y, b.kind === 'little') : null;
+    if (bed && bed.y > y) { b.phase = 'walk'; b.y = bed.y; b.peak = bed.y; b.on = bed.block; return; } // The water has gone from under him.
     b.y = y; b.peak = y;
     if (b.timer > 0 && !BAG[b.kind].heavy && !rider) b.timer--;
     else {
       const v = b.openDir * T.duckPaddle + w.current + windAt(L, S, b.x, b.y, b.id, rider ? rider.id : -1), s = sgn(v);
       if (v !== 0 && !this.duckBlocked(b, s, v, w.surface)) {
         b.x += v;
-        if (rider && s === b.openDir) rider.dir = b.openDir;
+        // A friend turns round once the duck has left the bank, not while it is still settling against it.
+        if (rider && s === b.openDir && !dock(L, S, b, s)) rider.dir = s;
       }
     }
     if (!rider) return;
-    rider.x = b.x + b.openDir * 600; rider.y = y; rider.peak = y;
+    rider.x = this.seat(b); rider.y = y; rider.peak = y;
     if (rider.dir !== b.openDir || rider.open) return;
     const at = dock(L, S, b, b.openDir);
-    if (at) this.ashore(rider, b.openDir, at);
+    if (at && !flooding(L, S, at)) this.ashore(rider, b.openDir, at);
   }
   duckBlocked(b: Bag, s: Dir, v: number, surface: number) {
     const { L, S } = this, lead = b.x + v + s * T.duckHalf, w = waterAt(L, S, lead);
@@ -597,7 +636,7 @@ class World {
         const to = groundAt(L, S, b.x, b.y, b.y + b.vy, false, i);
         if (to) { b.y = to.y; b.vy = 0; this.emit('blockland', null, { x: b.x, y: b.y }); } else b.y = Math.max(-4 * SUB, b.y + b.vy);
       }
-      if (b.x !== x0 || b.y !== y0) for (const p of S.bags) if (p.on === i && p.phase === 'walk') { moveX(L, S, p, b.x - x0); p.y += b.y - y0; }
+      if (b.x !== x0 || b.y !== y0) for (const p of S.bags) if (p.on === i && p.phase === 'walk') { const px = p.x; moveX(L, S, p, b.x - x0); p.y += b.y - y0; this.dragged(p, px); }
     });
   }
   roll(b: Block, i: number, v: number) {
@@ -671,7 +710,7 @@ class World {
 
   cactusPops() {
     const { S } = this;
-    for (const c of S.bags) {
+    for (const c of this.out) {
       if (!inPlay(c) || !active(c, 'cactus')) continue;
       for (const b of S.bags) {
         if (!inPlay(b) || !floats(b) || Math.abs(b.x - c.x) > T.cactusPopX || c.y - b.y < -T.cactusPopBelow || c.y - b.y > T.cactusPopAbove) continue;

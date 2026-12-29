@@ -1,0 +1,131 @@
+{
+ "format": 1,
+ "id": "checkin-1",
+ "name": "Two Steps Up",
+ "area": "checkin",
+ "map": [
+  "....................",
+  "....................",
+  "....................",
+  "....................",
+  ".............#######",
+  ".............#######",
+  ".............#######",
+  "........############",
+  "........############",
+  "........############",
+  "####################",
+  "####################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 4,
+  "dir": 1,
+  "interval": 2.6
+ },
+ "gate": {
+  "x": 18.5,
+  "y": 8
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 4,
+ "time": 140,
+ "shelf": {
+  "ladder": 2
+ },
+ "tips": [
+  {
+   "text": "Give a ladder to a bag",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Near the wall, flick him towards it",
+   "bag": "packed",
+   "when": "any packed closed x>=5 y<=2 ground",
+   "until": "any open"
+  },
+  {
+   "text": "One more wall. Somebody needs the second ladder",
+   "x": 13,
+   "y": 6.5,
+   "when": "any y>=5 ground",
+   "until": "any packed y>=5"
+  },
+  {
+   "text": "Close him. He turns round and goes back for his friend",
+   "bag": "packed",
+   "when": "any open y>=5 ground and home>=4",
+   "until": "any packed closed and home>=4"
+  }
+ ],
+ "hints": [
+  "Open one ladder at each wall, then leave them there. Two bags stay behind, and four is enough.",
+  "For all six: a bag who closes takes his ladder along, and a ladder works from the top of a wall too. The bag on the middle step can come back for his friend.",
+  "Close the bag on the step. He turns round, hops down and climbs up again. Now flick him left, so his ladder hangs down for his friend. Then the two of them do the same at the second wall."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 ground",
+   "pack 1 ladder",
+   "wait 1 x>=6.6",
+   "open 1 right",
+   "wait 2 y>=5 ground",
+   "pack 2 ladder",
+   "wait 2 x>=11.6",
+   "open 2 right"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 ladder",
+   "wait 1 x>=6.6",
+   "open 1 right",
+   "wait 2 y>=5 ground",
+   "pack 2 ladder",
+   "wait 2 x>=11.6",
+   "open 2 right",
+   "wait 6 y>=8 ground",
+   "close 2",
+   "wait 2 right y>=5 x>=8.1 x<=9 ground",
+   "open 2 left",
+   "wait 2 right x>=8 x<=10 open",
+   "close 1",
+   "wait 1 y>=5 ground",
+   "close 2",
+   "wait 1 y>=5 ground x>=11.6",
+   "open 1 right",
+   "wait 2 y>=8 ground",
+   "open 2 left",
+   "wait 2 y>=8 open",
+   "close 1",
+   "wait 1 y>=8 ground",
+   "close 2"
+  ]
+ }
+}

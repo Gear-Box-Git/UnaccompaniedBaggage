@@ -1,0 +1,102 @@
+{
+ "format": 1,
+ "id": "wetfloor-2",
+ "name": "Ferry Godmother",
+ "area": "wetfloor",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "########..............",
+  "########..............",
+  "#########k....########",
+  "##########....########",
+  "######################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 5,
+  "dir": 1,
+  "interval": 2.4
+ },
+ "gate": {
+  "x": 20,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  }
+ ],
+ "need": 7,
+ "time": 85,
+ "shelf": {
+  "ladder": 1,
+  "duck": 1
+ },
+ "water": [
+  {
+   "x": 10,
+   "w": 4,
+   "surface": 2.5,
+   "bottom": 1
+  }
+ ],
+ "hints": [
+  "One ladder, one bag left behind. Only he needs a boat.",
+  "A duck can go back for somebody. He waits at the bank for a moment, and leaves when a friend steps on.",
+  "Give the last bag the duck and flick him right while he is still on the ladder. Once the others are home, close the ladder. He drops into the water, and the ladder bag can step on."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=9 y<=3",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=9 y<=3",
+   "open 1 right",
+   "wait 8 out",
+   "pack 8 duck",
+   "wait 8 x>=10.5",
+   "open 8 right",
+   "wait home>=6",
+   "close 1",
+   "wait 1 home",
+   "close 8"
+  ]
+ }
+}

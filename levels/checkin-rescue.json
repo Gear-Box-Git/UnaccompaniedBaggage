@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "id": "checkin-rescue",
+ "name": "Safety Net",
+ "area": "checkin",
+ "rescue": true,
+ "map": [
+  ".................",
+  ".................",
+  ".................",
+  ".................",
+  ".................",
+  "######...........",
+  ".................",
+  ".................",
+  "...##....########",
+  "...####..########",
+  ".........########",
+  ".........########",
+  "#################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 10,
+  "dir": 1,
+  "interval": 2.4
+ },
+ "gate": {
+  "x": 1.5,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  }
+ ],
+ "need": 6,
+ "time": 115,
+ "shelf": {
+  "ladder": 3
+ },
+ "hints": [
+  "One ladder gets six bags home. The seventh is stuck on top, and his ledge has no wall under it for a ladder to lean on.",
+  "He can fall three, not four. So he does not need a ladder to climb. He needs a floor that is a little higher.",
+  "One bag stands a ladder at the foot of the big wall. Another climbs it and flicks left, so his ladder lies across the pit like a net. Close the bag on top. They all come down by the wall."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=4.8",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=4.8",
+   "open 1 right",
+   "wait 6 out",
+   "pack 6 ladder",
+   "wait 7 out",
+   "pack 7 ladder",
+   "wait 6 y<=1 ground",
+   "after 0.2",
+   "open 6 right",
+   "wait 7 y>=5 x>=9 x<=11 ground",
+   "open 7 left",
+   "after 0.3",
+   "close 1",
+   "wait 1 x>=9.1 y<=5 ground",
+   "close 7",
+   "wait 7 y<=1 ground x<=8",
+   "close 6"
+  ]
+ }
+}

@@ -40,8 +40,12 @@ export interface WindDef { x: number; y: number; w: number; h: number; v: number
 /** From second t the plane banks to v: 1 = right side low, -1 = left side low, 0 = level. */
 export interface BankDef { t: number; v: number }
 
-/** A callout with a line to a bag (numbered from 1) or a place. Shown while `when` holds and until `until` has happened. Both use script conditions, e.g. "1 x>=7 closed". */
-export interface TipDef { text: string; bag?: number; x?: number; y?: number; when?: string; until?: string }
+/**
+ * A callout with a line to a bag (numbered from 1) or a place. Shown while `when` holds and until `until` has happened.
+ * Both use script conditions, e.g. "1 x>=7 closed". Bag "packed" is whichever bag the player packed last: `when` then
+ * starts with "any", and the line goes to the bag that meets it.
+ */
+export interface TipDef { text: string; bag?: number | 'packed'; x?: number; y?: number; when?: string; until?: string }
 
 export interface LevelDef {
   format: 1;

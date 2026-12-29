@@ -1,0 +1,110 @@
+{
+ "format": 1,
+ "id": "belts-3",
+ "name": "Prickly Subject",
+ "area": "belts",
+ "map": [
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "#######>>><...####",
+  "..................",
+  "..................",
+  ".................."
+ ],
+ "hatch": {
+  "x": 5.5,
+  "y": 6,
+  "dir": 1,
+  "interval": 2.4
+ },
+ "gate": {
+  "x": 1.5,
+  "y": 4
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  }
+ ],
+ "need": 7,
+ "time": 90,
+ "shelf": {
+  "cactus": 1,
+  "ladder": 1
+ },
+ "tips": [
+  {
+   "text": "Nobody walks past a cactus. Try it here",
+   "x": 10.5,
+   "y": 4,
+   "when": "1 ground x>=6.5",
+   "until": "any packed"
+  },
+  {
+   "text": "Flick him open before the edge",
+   "bag": 1,
+   "when": "1 packed closed x>=8",
+   "until": "any open"
+  }
+ ],
+ "hints": [
+  "Nobody walks past an open cactus. Everyone who meets him turns round, and home is behind them.",
+  "The cactus bag needs a turn too. There is a wall on the far side of the gap that could do it, if only he could get there and back.",
+  "The last bag to meet the cactus takes the ladder. As soon as he has turned round, flick him right, over the gap behind him. Then the cactus can go across, turn, and come back."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 cactus",
+   "wait 1 x>=10.55",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 cactus",
+   "wait 1 x>=10.55",
+   "open 1 right",
+   "wait 8 left ground",
+   "pack 8 ladder",
+   "open 8 right",
+   "wait 8 open",
+   "close 1",
+   "wait 1 x<=9 left ground",
+   "close 8"
+  ]
+ }
+}

@@ -1,0 +1,107 @@
+{
+ "format": 1,
+ "id": "rooftop-3",
+ "name": "Fanfare",
+ "area": "rooftop",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "...####....####.......",
+  "...####....####.......",
+  "...####....####.......",
+  ".#################....",
+  "......................",
+  "......................",
+  "######################"
+ ],
+ "hatch": {
+  "x": 9,
+  "y": 7,
+  "dir": 1,
+  "interval": 2.2
+ },
+ "gate": {
+  "x": 20,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "trunk",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 7,
+ "time": 145,
+ "shelf": {
+  "ladder": 1,
+  "balloons": 1,
+  "fan": 1
+ },
+ "tips": [
+  {
+   "text": "No breeze today. Bring your own",
+   "x": 9,
+   "y": 9.3,
+   "when": "1 x>=9",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "Trunks have two pockets, so this one can get himself out. There is just no breeze to push him.",
+  "Someone has to climb out first, stop on the rim and blow back across the dip.",
+  "Open the Trunk's ladder left while he walks right. Bag 4 climbs out and opens the fan to the right from the left rim. With the rest home, add the balloons, then tap the Trunk over the right rim."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 left x<=8.4",
+   "open 1 left"
+  ],
+  "gold": [
+   "wait 3 out",
+   "pack 3 ladder",
+   "wait 3 x<=8.4 right",
+   "open 3 left",
+   "wait 4 out",
+   "pack 4 fan",
+   "wait 4 left y>=7 x<=6.4",
+   "open 4 right",
+   "wait home>=6",
+   "pack 3 balloons",
+   "wait 3 x>=11.3",
+   "close 3",
+   "close 4"
+  ]
+ }
+}

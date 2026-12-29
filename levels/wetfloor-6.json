@@ -1,0 +1,130 @@
+{
+ "format": 1,
+ "id": "wetfloor-6",
+ "name": "Rising to the Occasion",
+ "area": "wetfloor",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "#.............########",
+  "#.............########",
+  "#.............########",
+  "#.............########",
+  "#..k##################",
+  "#..###################",
+  "######################"
+ ],
+ "hatch": {
+  "x": 6,
+  "y": 3,
+  "dir": 1,
+  "interval": 2.2
+ },
+ "gate": {
+  "x": 20,
+  "y": 7
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  }
+ ],
+ "need": 7,
+ "time": 130,
+ "shelf": {
+  "ladder": 1,
+  "duck": 1
+ },
+ "water": [
+  {
+   "x": 1,
+   "w": 13,
+   "surface": 2.5,
+   "bottom": 1,
+   "rise": [
+    {
+     "t": 45,
+     "surface": 2.5
+    },
+    {
+     "t": 65,
+     "surface": 6.5
+    }
+   ]
+  }
+ ],
+ "tips": [
+  {
+   "text": "The water starts to rise at 45 seconds",
+   "x": 2,
+   "y": 3.2,
+   "when": "1 ground",
+   "until": "1 y>=4"
+  }
+ ],
+ "hints": [
+  "The ladder bag stays at the bottom, and the water is coming. Is that really bad news?",
+  "Whatever floats goes up with the water. A duck in the little pool has room for one friend.",
+  "The first bag turns at the wall and flicks his duck left into the pool. When all are up, close the ladder bag and he steps aboard. Once the floor is under water, flick the duck right."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=12.8",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 2 x>=12.6",
+   "open 2 right",
+   "wait 1 x<=4.3",
+   "open 1 left",
+   "wait home>=7",
+   "close 2",
+   "wait 2 ride",
+   "wait 1 y>=3.8",
+   "open 1 right",
+   "wait 2 y>=6.8 ground",
+   "close 1"
+  ]
+ }
+}

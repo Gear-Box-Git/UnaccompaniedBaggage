@@ -1,0 +1,143 @@
+{
+ "format": 1,
+ "id": "dutyfree-3",
+ "name": "On a Short Leash",
+ "area": "dutyfree",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "....####.##########.######",
+  "..##...###.####...###.....",
+  "..........................",
+  "..........................",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 24.5,
+  "y": 5,
+  "dir": -1,
+  "interval": 3
+ },
+ "gate": {
+  "x": 18,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "blue"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  }
+ ],
+ "need": 6,
+ "time": 120,
+ "shelf": {
+  "magnet": 1
+ },
+ "doors": [
+  {
+   "x": 12,
+   "y": 1,
+   "h": 2
+  }
+ ],
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 15.5,
+   "y": 5
+  },
+  {
+   "kind": "trolley",
+   "x": 6.6,
+   "y": 5
+  }
+ ],
+ "tips": [
+  {
+   "text": "Briefcases are quick, and made of metal",
+   "bag": 2,
+   "when": "2 ground",
+   "until": "2 x<=15"
+  }
+ ],
+ "hints": [
+  "Briefcases run ahead of everybody. Fine at the first hole, but who will be first at the second one?",
+  "A magnet works like a leash: briefcases come to him and stay beside him. At the gate that is handy too. A gate never shuts on a bag who is standing in it.",
+  "Halfway to the second hole, flick left so the briefcases slide back. Walk on and fill it. Hold the gate from right beside it. Close him while the last bag is in the doorway, and all three slip in."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=21",
+   "open 1 left",
+   "after 3.2",
+   "close 1",
+   "wait 1 x<=15",
+   "open 1 left",
+   "after 3",
+   "close 1",
+   "wait 1 x<=12.5",
+   "open 1 left",
+   "after 2",
+   "close 1",
+   "wait 1 x>=7 y<=1 right",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=21",
+   "open 1 left",
+   "after 3.2",
+   "close 1",
+   "wait 1 x<=15",
+   "open 1 left",
+   "after 3",
+   "close 1",
+   "wait 1 x<=12.5",
+   "open 1 left",
+   "after 2",
+   "close 1",
+   "wait 1 x>=10.95 y<=1 right",
+   "open 1 right",
+   "wait 9 x>=11.9 y<=1",
+   "close 1"
+  ]
+ }
+}

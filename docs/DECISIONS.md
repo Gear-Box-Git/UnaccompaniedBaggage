@@ -12,3 +12,16 @@
 | 8 | The dog returns bags through his basket's flap to the hatch | Works on any level shape and nobody is hurt |
 | 9 | Banking rolls the whole picture instead of authoring slopes | Matches the artifact's tilted hold; every slope really does reverse |
 | 10 | A spring catches falling bags | Falls out of the general rule; makes good combinations |
+| 11 | A rescue level opens after four passes in its area, the same as the next area | One rule to remember; all levels in an open area can be played in any order |
+| 12 | Letting go of rewind leaves time stopped, and what was taken back stays on the time bar until a new order or play | Overshooting costs nothing: drag the bar forward again |
+| 13 | With keys and pads a bag opens on letting go | Holding shows where the item would reach, so no device misses the preview |
+| 14 | A key that is already taken swaps with the old one; Escape, Tab and Start cannot be changed | Nothing can end up without a control or without a way to the menu |
+| 15 | Watching an answer needs a gold tag, or all three hints; no orders can be given meanwhile | It never replaces the player's own result |
+| 16 | Turning the flight clock off gives the level ten hours | Same rules, same records, no penalty |
+| 17 | Stickers are worn by bag colour | Works on every level without choosing again |
+| 18 | Menus sit on a still, blurred picture | The title scene only costs anything while it is on show |
+| 19 | Messages and late choices live in one strip above the time bar, and the picture is framed above it | No floor that bags walk on is ever covered; the end-to-end test checks every level |
+| 20 | Most flights leave after one to two minutes, not two to three | Making them longer only added waiting. With stops and rewinds a level still takes minutes |
+| 21 | Leans and tides are marked under the time bar | Playtesters had to waste a first try to learn when they come |
+| 22 | The picture is framed around the bars' real shapes, and phones start close to the crowd | Playtesters found the bags too small |
+| 23 | A duck never sets a friend down on a floor that is flooded or about to be | He would drown for doing as he was told |

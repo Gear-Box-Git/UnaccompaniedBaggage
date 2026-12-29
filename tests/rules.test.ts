@@ -61,11 +61,22 @@ describe('ladder', () => {
 });
 
 describe('umbrella', () => {
+  it('is the only way to brake: opening and closing anything else in the air does not soften a fall', () => {
+    const w = [...E(14, 8), '######........', ...E(14, 6), '#'.repeat(14)];
+    for (const item of ['spring', 'ladder', 'cactus']) {
+      const r = run(world(w, { hatch: { x: 1.5, y: 8, dir: 1, interval: 2 } }), ['wait 1 out', `pack 1 ${item}`, 'wait 1 air y<=6', 'open 1 right', 'wait 1 y<=3', 'close 1']);
+      expect(r.problem).toBe(null); expect(r.state.bags[0].lost).toBe('fall');
+    }
+  });
   const map = [...E(12, 5), ...Array(8).fill('####........'), '############'];
   const L = (o = {}) => world(map, { hatch: { x: 1.5, y: 9, dir: 1, interval: 1 }, ...o });
   it('makes a long drop soft, then stands until closed', () => {
     expect(run(L(), ['wait 1 out', 'pack 1 umbrella', 'wait 1 air x>=4', 'open 1 right', 'wait 1 ground', 'close 1']).gold).toBe(true);
     expect(run(L(), ['wait 1 out', 'pack 1 umbrella', 'wait 1 air x>=4', 'open 1 right']).state.bags[0].lost).toBe('flight');
+  });
+  it('drifts clear of the ledge he stepped off, however early he opens', () => {
+    const r = run(L({ time: 12 }), ['wait 1 out', 'pack 1 umbrella', 'wait 1 air x>=4', 'open 1 right', 'wait 1 ground']);
+    expect(r.state.bags[0].x).toBeGreaterThanOrEqual(4450);
   });
   it('is moved by wind, in the air and on the ground', () => {
     const w = { winds: [{ x: 0, y: 0, w: 12, h: 14, v: 1, on: 99, off: 0 }] };
@@ -135,6 +146,28 @@ describe('duck', () => {
     expect(r.state.bags[0].x).toBeLessThan(7100);
     const up = run(L({ water: [{ x: 6, w: 6, surface: 1.5, rise: [{ t: 10, surface: 2.5 }] }], time: 40 }), ['wait 1 out', 'pack 1 duck', 'wait 1 x>=5', 'open 1 right', 'wait 1 docked x>=9 y>=2.9', 'close 1', 'wait 1 home']);
     expect(up.problem).toBeNull();
+  });
+  it('lets a friend off where the bank is only damp', () => {
+    for (const surface of [2.5, 3, 3.1]) {
+      const r = run(L({ kinds: ['regular', 'regular'], water: [{ x: 6, w: 12, surface }], time: 40 }), ['wait 1 out', 'pack 1 duck', 'wait 1 x>=5', 'open 1 right', 'wait 2 home']);
+      expect(r.problem, `${surface}`).toBeNull();
+    }
+  });
+  describe('and rising water', () => {
+    const tide = (t: number) => world([...E(18, 4), '............######', '............######', '######......######', '######......######', '##################'], {
+      kinds: ['regular', 'regular'], hatch: { x: 1.5, y: 3, dir: 1, interval: 2 }, gate: { x: 16, y: 5 }, time: 60, water: [{ x: 0, w: 12, surface: 2.5, rise: [{ t, surface: 2.5 }, { t: t + 12, surface: 4.5 }] }] });
+    const start = ['wait 1 out', 'pack 1 duck', 'wait 1 x>=5', 'open 1 right', 'after 0.6'];
+    it('keeps a friend who stepped on at the bank it faces', () => {
+      const r = run(tide(10), [...start, 'open 1 left', 'wait 2 ride', 'after 25', 'wait 2 ride', 'open 1 right', 'wait 2 home', 'close 1']);
+      expect(r.problem).toBeNull(); expect(r.gold).toBe(true); expect(count(r, 'board', 2)).toBe(1); expect(count(r, 'ashore', 2)).toBe(1);
+    });
+    it('never puts a friend ashore on a floor that is flooding, only on a dry one', () => {
+      // Out to the middle and back again: at 12 seconds the floor is safe or about to go under.
+      const back = [...start, 'wait 2 ride', 'wait 1 x>=8.5', 'open 1 left', 'after 6'];
+      const dry = run(tide(40), back), wet = run(tide(7), [...back, 'wait 2 ride', 'after 15', 'wait 2 ride', 'open 1 right', 'wait 2 home', 'close 1']);
+      expect(count(dry, 'ashore', 2)).toBe(1);
+      expect(wet.problem).toBeNull(); expect(wet.gold).toBe(true); expect(count(wet, 'ashore', 2)).toBe(1);
+    });
   });
 });
 
@@ -206,5 +239,23 @@ describe('belts, slopes and little ones', () => {
   it('trunks carry two items and both come out', () => {
     const r = run(world(flat(16, 9), { kinds: ['trunk', 'regular'], time: 20 }), ['wait 1 out', 'pack 1 cactus', 'pack 1 balloons', 'after 1', 'open 1 right']);
     expect(r.state.bags[0].items).toEqual(['cactus']); expect(count(r, 'pop', 1)).toBe(1);
+  });
+});
+
+describe('review findings', () => {
+  it('a ladder comes down when its owner is blown off his spot', () => {
+    const map = [...E(20, 6), '############....####', '....................'];
+    const L = world(map, { kinds: ['trunk', 'regular'], hatch: { x: 1.5, y: 2, dir: 1, interval: 15 }, gate: { x: 18, y: 2 }, time: 50, winds: [{ x: 0, y: 2, w: 20, h: 5, v: -1, on: 99, off: 0, offset: 18 }] });
+    const r = run(L, ['wait 1 out', 'pack 1 ladder', 'pack 1 umbrella', 'wait 1 x>=11', 'open 1 right']);
+    expect(r.state.bags[0].x).toBeLessThan(9000);
+    const still = run(world(map, { ...L.def, winds: [] }), ['wait 1 out', 'pack 1 ladder', 'pack 1 umbrella', 'wait 1 x>=11', 'open 1 right']);
+    expect(still.state.bags[1].phase).toBe('home');
+  });
+  it('bags can walk under a raised tank of water', () => {
+    const L = world([...E(14, 4), '.....####.....', ...E(14, 3), '#'.repeat(14)], { water: [{ x: 5, w: 4, surface: 6, bottom: 5 }] });
+    expect(run(L, []).gold).toBe(true);
+  });
+  it('a tip cannot name a bag that is not there, however it is spaced', () => {
+    expect(() => world(flat(12), { tips: [{ text: 'x', bag: 1, when: ' 99 x>=1' }] })).toThrow(/no bag 99/);
   });
 });
