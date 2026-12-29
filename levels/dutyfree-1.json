@@ -1,0 +1,122 @@
+{
+ "format": 1,
+ "id": "dutyfree-1",
+ "name": "Off Your Trolley",
+ "area": "dutyfree",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "########..########....",
+  "......####........##..",
+  "......................",
+  "......................",
+  "######################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 5,
+  "dir": 1,
+  "interval": 2.4
+ },
+ "gate": {
+  "x": 2.5,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 7,
+ "time": 100,
+ "shelf": {
+  "magnet": 1
+ },
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 10.8,
+   "y": 5
+  },
+  {
+   "kind": "trolley",
+   "x": 12.3,
+   "y": 5
+  }
+ ],
+ "tips": [
+  {
+   "text": "A magnet pulls trolleys. Drag it on to him",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Go right up to the edge, then flick him right",
+   "bag": 1,
+   "when": "1 packed closed x>=4",
+   "until": "any open"
+  },
+  {
+   "text": "Once both have dropped in, tap him",
+   "bag": 1,
+   "when": "1 open",
+   "until": "1 closed x>=8"
+  }
+ ],
+ "hints": [
+  "Two trolleys, one hole two wide. Whoever gets there first will need them already in it.",
+  "The magnet reaches six along. From too far back, it only catches the first trolley.",
+  "Give the magnet to the first bag. Flick him right just before the edge and leave him open until both trolleys have dropped in. Then tap him."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 2 out",
+   "pack 2 magnet",
+   "wait 2 x>=6.6",
+   "open 2 right",
+   "after 4",
+   "close 2"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x>=6.6",
+   "open 1 right",
+   "after 4",
+   "close 1"
+  ]
+ }
+}

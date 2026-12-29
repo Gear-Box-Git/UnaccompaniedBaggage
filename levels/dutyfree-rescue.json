@@ -1,0 +1,153 @@
+{
+ "format": 1,
+ "id": "dutyfree-rescue",
+ "name": "Doggy Bag",
+ "area": "dutyfree",
+ "rescue": true,
+ "map": [
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  ".........................",
+  "############.....###.....",
+  ".........................",
+  ".........................",
+  ".........................",
+  "#########################",
+  "#########################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 6,
+  "dir": 1,
+  "interval": 2.4
+ },
+ "gate": {
+  "x": 23.3,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 7,
+ "time": 150,
+ "shelf": {
+  "ladder": 1,
+  "magnet": 1,
+  "cactus": 1,
+  "clock": 1
+ },
+ "doors": [
+  {
+   "x": 17,
+   "y": 2,
+   "h": 3
+  }
+ ],
+ "dogs": [
+  {
+   "x": 9.8,
+   "y": 2
+  }
+ ],
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 19.5,
+   "y": 2
+  }
+ ],
+ "hints": [
+  "The gate and the trolley both listen to one magnet. Pulled from the wrong place, the trolley only gets in the way.",
+  "From the passage under the ledge, one magnet does both jobs: the trolley becomes a step and the gate stays open. And the dog will fetch whoever is stuck.",
+  "Cactus holds the crowd. Pull the trolley close, flick the ladder left, pull again from the passage. Close ladder and cactus. The last bag stops in the open gate and rings, and holds it for the magnet."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 magnet",
+   "wait 3 out",
+   "pack 3 cactus",
+   "wait 1 x>=10.9",
+   "open 1 right",
+   "wait 3 x>=9",
+   "open 3 right",
+   "wait 2 x>=13.7 y<=2",
+   "open 2 right",
+   "after 3.5",
+   "open 1 left",
+   "close 2",
+   "wait 2 x<=11.7",
+   "open 2 right",
+   "after 1.5",
+   "close 1",
+   "close 3"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 magnet",
+   "wait 3 out",
+   "pack 3 cactus",
+   "wait 1 x>=10.9",
+   "open 1 right",
+   "wait 3 x>=9",
+   "open 3 right",
+   "wait 2 x>=13.7 y<=2",
+   "open 2 right",
+   "after 3.5",
+   "open 1 left",
+   "close 2",
+   "wait 2 x<=11.7",
+   "open 2 right",
+   "after 1.5",
+   "close 1",
+   "close 3",
+   "wait 9 out",
+   "pack 9 clock",
+   "wait 9 x>=16.8",
+   "open 9 right",
+   "wait 2 x>=18.4",
+   "close 9"
+  ]
+ }
+}

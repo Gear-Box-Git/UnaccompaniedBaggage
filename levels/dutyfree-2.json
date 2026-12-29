@@ -1,0 +1,114 @@
+{
+ "format": 1,
+ "id": "dutyfree-2",
+ "name": "Hold the Door",
+ "area": "dutyfree",
+ "map": [
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "....####.....###########",
+  "........................",
+  "........................",
+  "########################",
+  "########################"
+ ],
+ "hatch": {
+  "x": 22.5,
+  "y": 5,
+  "dir": -1,
+  "interval": 2.6
+ },
+ "gate": {
+  "x": 2,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  }
+ ],
+ "need": 7,
+ "time": 90,
+ "shelf": {
+  "magnet": 1
+ },
+ "doors": [
+  {
+   "x": 6,
+   "y": 2,
+   "h": 2
+  }
+ ],
+ "tips": [
+  {
+   "text": "Metal gate. A magnet holds it open",
+   "x": 6.5,
+   "y": 4,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "It never shuts on anybody",
+   "x": 6.5,
+   "y": 4,
+   "when": "home>=3",
+   "until": "home>=8"
+  }
+ ],
+ "hints": [
+  "The magnet bag can hold the gate for everyone but himself. Unless somebody else holds it.",
+  "A gate never shuts on a bag who is standing in it.",
+  "Let him hold the gate from right beside it. When the last friend is in the doorway, tap the magnet bag. He slips through right behind him."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=9.5 ground",
+   "open 1 left"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=8.15 ground",
+   "open 1 left",
+   "wait 9 x<=7.2",
+   "close 1"
+  ]
+ }
+}

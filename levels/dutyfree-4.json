@@ -1,0 +1,139 @@
+{
+ "format": 1,
+ "id": "dutyfree-4",
+ "name": "Snooze Button",
+ "area": "dutyfree",
+ "map": [
+  "...................",
+  "...................",
+  "...................",
+  "...................",
+  "...##########......",
+  "...................",
+  "...................",
+  "########.##########",
+  "###################",
+  "###################"
+ ],
+ "hatch": {
+  "x": 11.5,
+  "y": 6,
+  "dir": -1,
+  "interval": 1.2
+ },
+ "gate": {
+  "x": 17.3,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  }
+ ],
+ "need": 8,
+ "time": 100,
+ "shelf": {
+  "magnet": 1,
+  "clock": 1
+ },
+ "doors": [
+  {
+   "x": 10,
+   "y": 3,
+   "h": 2
+  }
+ ],
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 13.1,
+   "y": 3
+  }
+ ],
+ "tips": [
+  {
+   "text": "A clock freezes bags near him for five seconds",
+   "bag": 2,
+   "when": "2 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Flick him again to ring again",
+   "bag": 2,
+   "when": "2 open",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "The trolley needs a few seconds to roll in. The crowd will not wait that long, unless you make them.",
+  "Bag one takes the magnet, the bag behind him the clock. The clock bag rings while the trolley rolls.",
+  "Ring as soon as the magnet comes out. When the hole is full, the magnet bag walks to the gate and holds it. Close the clock bag last, and let the magnet slip through right behind him."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 2 out",
+   "pack 2 clock",
+   "wait 1 x>=7.15 y<=3 right",
+   "open 1 right",
+   "open 2 right",
+   "after 4",
+   "close 2"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 2 out",
+   "pack 2 clock",
+   "wait 1 x>=7.15 y<=3 right",
+   "open 1 right",
+   "open 2 right",
+   "after 4",
+   "close 1",
+   "wait 1 x>=8.7",
+   "open 1 right",
+   "wait home>=8",
+   "close 2",
+   "wait 2 x>=9.8",
+   "close 1"
+  ]
+ }
+}

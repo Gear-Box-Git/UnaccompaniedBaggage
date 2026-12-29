@@ -1,0 +1,135 @@
+{
+ "format": 1,
+ "id": "hold-4",
+ "name": "Drop Anchor",
+ "area": "hold",
+ "map": [
+  "######################",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "............##########",
+  "............##########",
+  "............##########",
+  "............##########",
+  "######################"
+ ],
+ "hatch": {
+  "x": 20.5,
+  "y": 5,
+  "dir": -1,
+  "interval": 1.6
+ },
+ "gate": {
+  "x": 1.8,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "trunk",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "teal"
+  }
+ ],
+ "need": 7,
+ "time": 95,
+ "shelf": {
+  "magnet": 1,
+  "cactus": 1
+ },
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 4.5,
+   "y": 1
+  }
+ ],
+ "banks": [
+  {
+   "t": 1,
+   "v": -1
+  },
+  {
+   "t": 13,
+   "v": 1
+  },
+  {
+   "t": 32,
+   "v": -1
+  },
+  {
+   "t": 46,
+   "v": 1
+  },
+  {
+   "t": 65,
+   "v": -1
+  },
+  {
+   "t": 79,
+   "v": 1
+  }
+ ],
+ "hints": [
+  "The trolley makes a fine step, but it never stays. Hold the crowd back until it comes.",
+  "A magnet keeps a trolley where it is, however the plane leans. Get it down there early.",
+  "Bag 1's cactus stops everyone. Close him when the trolley touches the wall. Bag 2 steps down, passes the trolley and opens the magnet to the right. Close it when everyone else is down."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 cactus",
+   "wait 1 x<=12.5",
+   "open 1 left",
+   "after 19",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 cactus",
+   "wait 1 x<=12.5",
+   "open 1 left",
+   "after 20",
+   "close 1",
+   "pack 2 magnet",
+   "wait 2 y<=1 ground x<=10.45",
+   "open 2 right",
+   "wait 5 x<=13",
+   "wait 8 y<=1 x<=9",
+   "wait 7 y<=1 x<=9",
+   "close 2"
+  ]
+ }
+}

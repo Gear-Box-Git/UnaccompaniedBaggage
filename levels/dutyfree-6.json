@@ -1,0 +1,133 @@
+{
+ "format": 1,
+ "id": "dutyfree-6",
+ "name": "Fetch",
+ "area": "dutyfree",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "############..........",
+  "......................",
+  "......................",
+  "......................",
+  "######################",
+  "######################"
+ ],
+ "hatch": {
+  "x": 3.5,
+  "y": 6,
+  "dir": 1,
+  "interval": 2
+ },
+ "gate": {
+  "x": 17,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  }
+ ],
+ "need": 7,
+ "time": 135,
+ "shelf": {
+  "ladder": 1,
+  "magnet": 1,
+  "clock": 1
+ },
+ "dogs": [
+  {
+   "x": 1.5,
+   "y": 2
+  }
+ ],
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 18.6,
+   "y": 2
+  }
+ ],
+ "tips": [
+  {
+   "text": "Four down is too far. Three is fine",
+   "x": 13,
+   "y": 3.5,
+   "when": "1 ground",
+   "until": "any open"
+  }
+ ],
+ "hints": [
+  "The ladder bag stands at the top of a drop of four. If only the floor down there were one higher.",
+  "A trolley against the ledge is a step. Pull it from the passage underneath. That shuts the magnet bag in with the dog, but the dog knows the way back to the hatch.",
+  "Magnet, clock and ladder wait on top. Magnet goes down and flicks right. Flick the ladder left, let him walk into the passage and pull again. The ladder bag jumps. Now ring the clock."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=11",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 magnet",
+   "wait 3 out",
+   "pack 3 clock",
+   "wait 1 x>=10.9",
+   "open 1 right",
+   "wait 2 x>=9.5",
+   "open 2 right",
+   "wait 3 x>=7.5",
+   "open 3 right",
+   "wait home>=5",
+   "close 2",
+   "wait 2 x>=12.8 ground",
+   "open 2 right",
+   "after 3.5",
+   "open 1 left",
+   "close 2",
+   "wait 2 x<=11.7",
+   "open 2 right",
+   "after 1.5",
+   "close 1",
+   "wait 1 home",
+   "open 3 right",
+   "after 1",
+   "close 3"
+  ]
+ }
+}

@@ -61,11 +61,22 @@ describe('ladder', () => {
 });
 
 describe('umbrella', () => {
+  it('is the only way to brake: opening and closing anything else in the air does not soften a fall', () => {
+    const w = [...E(14, 8), '######........', ...E(14, 6), '#'.repeat(14)];
+    for (const item of ['spring', 'ladder', 'cactus']) {
+      const r = run(world(w, { hatch: { x: 1.5, y: 8, dir: 1, interval: 2 } }), ['wait 1 out', `pack 1 ${item}`, 'wait 1 air y<=6', 'open 1 right', 'wait 1 y<=3', 'close 1']);
+      expect(r.problem).toBe(null); expect(r.state.bags[0].lost).toBe('fall');
+    }
+  });
   const map = [...E(12, 5), ...Array(8).fill('####........'), '############'];
   const L = (o = {}) => world(map, { hatch: { x: 1.5, y: 9, dir: 1, interval: 1 }, ...o });
   it('makes a long drop soft, then stands until closed', () => {
     expect(run(L(), ['wait 1 out', 'pack 1 umbrella', 'wait 1 air x>=4', 'open 1 right', 'wait 1 ground', 'close 1']).gold).toBe(true);
     expect(run(L(), ['wait 1 out', 'pack 1 umbrella', 'wait 1 air x>=4', 'open 1 right']).state.bags[0].lost).toBe('flight');
+  });
+  it('drifts clear of the ledge he stepped off, however early he opens', () => {
+    const r = run(L({ time: 12 }), ['wait 1 out', 'pack 1 umbrella', 'wait 1 air x>=4', 'open 1 right', 'wait 1 ground']);
+    expect(r.state.bags[0].x).toBeGreaterThanOrEqual(4450);
   });
   it('is moved by wind, in the air and on the ground', () => {
     const w = { winds: [{ x: 0, y: 0, w: 12, h: 14, v: 1, on: 99, off: 0 }] };

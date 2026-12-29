@@ -5,6 +5,8 @@ type Kind = 'puff' | 'drop' | 'tag' | 'spark';
 interface P { kind: Kind; x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; colour: number; spin: number }
 const MAX = 420, TAGS = [0xffd21f, 0xe5342b, 0x1b86d8, 0x17ab8e, 0xf0629f, 0xf7f3ea];
 
+const KINDS: Kind[] = ['puff', 'drop', 'tag', 'spark'], m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
+
 /** Small throwaway effects: dust, splashes, confetti tags, stars. */
 export class Effects extends THREE.Group {
   private ps: P[] = [];
@@ -37,15 +39,17 @@ export class Effects extends THREE.Group {
   }
   clearAll() { this.ps = []; }
   update(dt: number) {
-    const n: Record<Kind, number> = { puff: 0, drop: 0, tag: 0, spark: 0 }, m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
-    this.ps = this.ps.filter((p) => (p.life -= dt) > 0);
+    let kept = 0; for (const k of KINDS) this.meshes[k].count = 0;
     for (const p of this.ps) {
+      if ((p.life -= dt) <= 0) continue;
+      this.ps[kept++] = p;
       const heavy = p.kind === 'drop' ? 10 : p.kind === 'tag' ? 4.5 : 0, drag = p.kind === 'tag' ? 1.6 : p.kind === 'puff' ? 3 : 0;
       p.vy -= heavy * dt; p.vx *= Math.exp(-drag * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
       const k = p.life / p.max, size = p.size * (p.kind === 'puff' ? 1.6 - k * 0.6 : 1) * Math.min(1, k * 3), a = p.spin * (p.max - p.life);
-      const mesh = this.meshes[p.kind], i = n[p.kind]++;
+      const mesh = this.meshes[p.kind], i = mesh.count++;
       mesh.setMatrixAt(i, m.compose(v.set(p.x, p.y, p.z), q.setFromEuler(e.set(a, a * 0.7, a * 0.4)), s.setScalar(size))); mesh.setColorAt(i, c.setHex(p.colour));
     }
-    for (const k of Object.keys(n) as Kind[]) { const i = this.meshes[k]; i.count = n[k]; i.visible = n[k] > 0; if (n[k]) { i.instanceMatrix.needsUpdate = true; i.instanceColor!.needsUpdate = true; } }
+    this.ps.length = kept;
+    for (const k of KINDS) { const i = this.meshes[k]; i.visible = i.count > 0; if (i.count) { i.instanceMatrix.needsUpdate = true; i.instanceColor!.needsUpdate = true; } }
   }
 }

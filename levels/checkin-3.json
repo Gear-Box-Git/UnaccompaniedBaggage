@@ -1,0 +1,101 @@
+{
+ "format": 1,
+ "id": "checkin-3",
+ "name": "The Gate Behind You",
+ "area": "checkin",
+ "map": [
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "##########........",
+  "##########........",
+  "##########........",
+  "##########........",
+  "##################",
+  "##################"
+ ],
+ "hatch": {
+  "x": 4.5,
+  "y": 8,
+  "dir": 1,
+  "interval": 2
+ },
+ "gate": {
+  "x": 1.5,
+  "y": 6
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 6,
+ "time": 130,
+ "shelf": {
+  "ladder": 2
+ },
+ "tips": [
+  {
+   "text": "Wrong way! The gate is back here",
+   "x": 1.5,
+   "y": 7.6,
+   "when": "1 ground x>=5",
+   "until": "any packed"
+  }
+ ],
+ "hints": [
+  "The gate is behind them, and only a wall can turn a bag round.",
+  "Down the ladder, round at the wall, and back up the same ladder. Now the bag who held it has to make that trip too.",
+  "The last bag brings the second ladder all the way round and up. At the top, flick him right, back over the edge. Then close the first bag and wait for him to come round."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=8.8",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=8.8",
+   "open 1 right",
+   "wait 7 out",
+   "pack 7 ladder",
+   "wait 7 left y>=6 x<=9.8 ground",
+   "open 7 right",
+   "after 0.3",
+   "close 1",
+   "wait 1 left y>=6 x<=9 ground",
+   "close 7"
+  ]
+ }
+}

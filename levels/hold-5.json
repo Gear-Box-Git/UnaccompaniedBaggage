@@ -1,0 +1,193 @@
+{
+ "format": 1,
+ "id": "hold-5",
+ "name": "Standing Room Only",
+ "area": "hold",
+ "map": [
+  "##############################",
+  "....##########................",
+  "....##########................",
+  "..............................",
+  "..............................",
+  "..............................",
+  "######k....####...............",
+  "#######....####.....##########",
+  "#######....####.....##########",
+  "##############################",
+  "##############################"
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 5,
+  "dir": 1,
+  "interval": 1.6
+ },
+ "gate": {
+  "x": 28.2,
+  "y": 4
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "blue"
+  },
+  {
+   "kind": "little",
+   "colour": "pink"
+  },
+  {
+   "kind": "trunk",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "little",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "red"
+  },
+  {
+   "kind": "little",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  }
+ ],
+ "need": 11,
+ "time": 150,
+ "shelf": {
+  "ladder": 1,
+  "duck": 1,
+  "fan": 1,
+  "spring": 1,
+  "balloons": 1
+ },
+ "water": [
+  {
+   "x": 7,
+   "w": 4,
+   "surface": 4.5,
+   "bottom": 2,
+   "current": -1.5
+  }
+ ],
+ "banks": [
+  {
+   "t": 20,
+   "v": 0.7
+  },
+  {
+   "t": 34,
+   "v": -0.7
+  },
+  {
+   "t": 48,
+   "v": 0.7
+  },
+  {
+   "t": 62,
+   "v": -0.7
+  },
+  {
+   "t": 76,
+   "v": 0.7
+  },
+  {
+   "t": 90,
+   "v": -0.7
+  },
+  {
+   "t": 104,
+   "v": 0.7
+  },
+  {
+   "t": 118,
+   "v": -0.7
+  },
+  {
+   "t": 132,
+   "v": 0.7
+  }
+ ],
+ "tips": [
+  {
+   "text": "The leak pushes ducks back",
+   "x": 9,
+   "y": 3.2,
+   "when": "1 x>=2.5",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "Start with the water: whoever lands on the far side first can help all the others.",
+  "The duck can carry the ladder over if a fan blows from behind. The Trunk can throw everyone out of the dip and still has a pocket free.",
+  "Bag 3's fan blows the duck and bag 2 across. Bag 2 opens the ladder left. The Trunk opens the spring in the dip, then the balloons once all are out and the plane leans right."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=5.8",
+   "open 1 right",
+   "wait 6 out",
+   "pack 6 spring",
+   "wait 6 y<=2 ground x>=16.3",
+   "open 6 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 1 x>=5.6",
+   "open 1 right",
+   "wait 3 out",
+   "pack 3 fan",
+   "wait 2 ride",
+   "wait 3 x>=4 right",
+   "open 3 right",
+   "wait 2 ground x>=11.2",
+   "open 2 left",
+   "close 1",
+   "close 3",
+   "wait 6 out",
+   "pack 6 spring",
+   "wait 6 y<=2 ground x>=16.3 right",
+   "open 6 right",
+   "wait 13 x>=12",
+   "close 2",
+   "wait home>=12",
+   "after 9.5",
+   "pack 6 balloons",
+   "wait 6 x>=20.4",
+   "close 6"
+  ]
+ }
+}

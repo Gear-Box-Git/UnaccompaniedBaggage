@@ -63,6 +63,20 @@
   "ladder": 1,
   "spring": 1
  },
+ "tips": [
+  {
+   "text": "A ladder lies across the gap. A spring throws them over it",
+   "x": 9,
+   "y": 5,
+   "when": "1 ground",
+   "until": "any packed"
+  }
+ ],
+ "hints": [
+  "One tool alone gets six over. Which two bags could help each other?",
+  "The spring bag can throw a ladder over to the other side. A ladder works from there too.",
+  "Give the first bag the spring and the second the ladder. Once he has been thrown across, flick him left, back over the gap. When the rest are home, close the spring bag so he can walk over."
+ ],
  "solutions": {
   "ordinary": [
    "wait 1 out",

@@ -1,0 +1,125 @@
+{
+ "format": 1,
+ "id": "dutyfree-3",
+ "name": "On a Short Leash",
+ "area": "dutyfree",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "....####.##########.######",
+  "....#..###........###.....",
+  "#####.....................",
+  "##........................"
+ ],
+ "hatch": {
+  "x": 24.5,
+  "y": 4,
+  "dir": -1,
+  "interval": 2.2
+ },
+ "gate": {
+  "x": 1.5,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "blue"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "red"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  }
+ ],
+ "need": 6,
+ "time": 90,
+ "shelf": {
+  "magnet": 1
+ },
+ "blocks": [
+  {
+   "kind": "trolley",
+   "x": 15.5,
+   "y": 4
+  },
+  {
+   "kind": "trolley",
+   "x": 6.6,
+   "y": 4
+  }
+ ],
+ "tips": [
+  {
+   "text": "Briefcases are quick, and made of metal",
+   "bag": 2,
+   "when": "2 ground",
+   "until": "2 x<=15"
+  }
+ ],
+ "hints": [
+  "Briefcases run ahead of everybody. The first hole is fine, but who will be first at the second one?",
+  "A magnet pulls briefcases too. It works like a leash: open him and they come back.",
+  "After the first hole, let him walk about five along, then flick him left again so the briefcases slide back to him. Close him, walk on, and pull the second trolley in before they get there."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=21",
+   "open 1 left",
+   "after 5",
+   "close 1",
+   "wait 1 x<=12.5",
+   "open 1 left",
+   "after 4",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 magnet",
+   "wait 1 x<=21",
+   "open 1 left",
+   "after 5",
+   "close 1",
+   "wait 1 x<=15",
+   "open 1 left",
+   "after 4",
+   "close 1",
+   "wait 1 x<=12.5",
+   "open 1 left",
+   "after 4",
+   "close 1"
+  ]
+ }
+}

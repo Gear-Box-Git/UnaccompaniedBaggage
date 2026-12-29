@@ -1,0 +1,131 @@
+{
+ "format": 1,
+ "id": "checkin-2",
+ "name": "Soft Landing",
+ "area": "checkin",
+ "map": [
+  "...................",
+  "...................",
+  "...................",
+  "...................",
+  "#######............",
+  "#######............",
+  "#######............",
+  "#######............",
+  "##########.........",
+  "##########.........",
+  "##########.........",
+  "###################",
+  "###################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 11,
+  "dir": 1,
+  "interval": 2.8
+ },
+ "gate": {
+  "x": 17.5,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  }
+ ],
+ "need": 4,
+ "time": 90,
+ "shelf": {
+  "umbrella": 2,
+  "ladder": 2
+ },
+ "tips": [
+  {
+   "text": "That is too far to fall. Give him the umbrella",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Flick him open once he has stepped off",
+   "bag": 1,
+   "when": "1 packed closed x>=5 y>=7",
+   "until": "1 y<=8.95 open"
+  },
+  {
+   "text": "Landed! Tap to close him and he walks on",
+   "bag": 1,
+   "when": "1 open ground y<=5",
+   "until": "1 closed y<=5"
+  }
+ ],
+ "hints": [
+  "Three high is fine. This first drop is four, so nobody should just step off it.",
+  "An umbrella saves only the bag who carries it. A ladder saves everyone except him. So who helps the ladder bag?",
+  "One ladder over the edge for the crowd. The last bag takes the other: down on the ledge, flick him left so it stands up the wall. Now the bag on top can close and climb down."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 ground",
+   "pack 1 umbrella",
+   "wait 2 ground",
+   "pack 2 umbrella",
+   "wait 1 air y<=8.9",
+   "open 1 right",
+   "wait 1 ground",
+   "close 1",
+   "wait 2 air y<=8.9",
+   "open 2 right",
+   "wait 3 x>=5.8",
+   "pack 3 ladder",
+   "open 3 right",
+   "wait 2 ground",
+   "close 2"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 umbrella",
+   "wait 2 ground",
+   "pack 2 umbrella",
+   "wait 1 air y<=8.9",
+   "open 1 right",
+   "wait 1 ground",
+   "close 1",
+   "wait 2 air y<=8.9",
+   "open 2 right",
+   "wait 3 x>=5.8",
+   "pack 3 ladder",
+   "open 3 right",
+   "wait 2 ground",
+   "close 2",
+   "wait 6 y<=5 ground",
+   "pack 6 ladder",
+   "open 6 left",
+   "wait 6 open",
+   "close 3",
+   "wait 3 y<=5 ground",
+   "close 6"
+  ]
+ }
+}

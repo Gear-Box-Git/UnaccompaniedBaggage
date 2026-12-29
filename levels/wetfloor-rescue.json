@@ -1,0 +1,141 @@
+{
+ "format": 1,
+ "id": "wetfloor-rescue",
+ "name": "Water Way to Go",
+ "area": "wetfloor",
+ "rescue": true,
+ "map": [
+  ".......................",
+  ".......................",
+  ".......................",
+  ".......................",
+  ".......................",
+  ".......................",
+  "..............#########",
+  "..............#########",
+  "########.....##########",
+  "########.....##########",
+  "#######################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 3,
+  "dir": 1,
+  "interval": 3
+ },
+ "gate": {
+  "x": 21,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "trunk",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 6,
+ "time": 140,
+ "shelf": {
+  "spring": 2,
+  "duck": 2
+ },
+ "water": [
+  {
+   "x": 0,
+   "w": 14,
+   "surface": 2.5,
+   "bottom": 1,
+   "rise": [
+    {
+     "t": 50,
+     "surface": 2.5
+    },
+    {
+     "t": 62,
+     "surface": 4.5
+    }
+   ]
+  }
+ ],
+ "tips": [
+  {
+   "text": "Even higher tide at 50 seconds",
+   "x": 3,
+   "y": 3.2,
+   "when": "1 ground",
+   "until": "any open"
+  }
+ ],
+ "hints": [
+  "One throw is not enough, and a trunk cannot share his duck. But he does have room for two things.",
+  "A trunk with a duck and a spring is a floating trampoline. Those who are left at the end can wait for the water.",
+  "The trunk floats across with duck and spring. Second bag waits in the water, his duck flicked left. Third throws everyone to the trunk, then closes and boards. The tide lifts them all to the gate."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 duck",
+   "pack 1 spring",
+   "wait 2 out",
+   "pack 2 spring",
+   "wait 2 x>=6.8",
+   "open 2 right",
+   "open 1 right",
+   "wait 1 y>=4.8",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "pack 1 spring",
+   "wait 2 out",
+   "pack 2 duck",
+   "wait 2 x>=6.8",
+   "open 2 right",
+   "after 1",
+   "open 2 left",
+   "wait 3 out",
+   "pack 3 spring",
+   "wait 1 x>=7",
+   "open 1 right",
+   "wait 3 x>=6.8",
+   "open 3 right",
+   "wait home>=5",
+   "close 3",
+   "wait 3 ride",
+   "open 2 right",
+   "wait 1 y>=4.8",
+   "close 1",
+   "wait 3 home",
+   "close 2"
+  ]
+ }
+}

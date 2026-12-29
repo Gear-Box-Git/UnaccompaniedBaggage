@@ -1,0 +1,163 @@
+{
+ "format": 1,
+ "id": "rooftop-2",
+ "name": "One Good Bounce",
+ "area": "rooftop",
+ "map": [
+  ".......................",
+  ".......................",
+  ".......................",
+  ".......................",
+  "#########..............",
+  "#########..............",
+  "#########..............",
+  "#########..............",
+  "#########..............",
+  "#########..............",
+  "#########..............",
+  "####################...",
+  "......................."
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 9,
+  "dir": 1,
+  "interval": 3.4
+ },
+ "gate": {
+  "x": 18,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "trunk",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  }
+ ],
+ "need": 4,
+ "time": 85,
+ "shelf": {
+  "umbrella": 4,
+  "spring": 1
+ },
+ "winds": [
+  {
+   "x": 9,
+   "y": 3.5,
+   "w": 14,
+   "h": 9.5,
+   "v": 3,
+   "on": 4,
+   "off": 6,
+   "offset": 1
+  }
+ ],
+ "tips": [
+  {
+   "text": "Wait for the gust to pass",
+   "x": 14,
+   "y": 8,
+   "when": "1 x>=3",
+   "until": "2 x>=9"
+  },
+  {
+   "text": "Open on the roof, he waits",
+   "x": 7,
+   "y": 10.5,
+   "when": "3 x>=4",
+   "until": "4 x>=7"
+  }
+ ],
+ "hints": [
+  "An umbrella each would be lovely, but there are only four. Something at the bottom could catch the rest.",
+  "A spring catches a falling bag from any height. A Trunk can float down with a spring already in hand.",
+  "Bag 1 floats down first. The Trunk takes umbrella and spring, and opens as he steps off between gusts. Bags 3 and 4 open umbrellas at the top to wait until he lands. Then they all bounce."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "wait 1 air x>=9",
+   "open 1 right",
+   "wait 1 ground y<=2",
+   "close 1",
+   "wait 3 out",
+   "pack 3 umbrella",
+   "wait 3 x>=8",
+   "open 3 right",
+   "after 1.4",
+   "close 3",
+   "wait 3 air",
+   "open 3 right",
+   "wait 4 out",
+   "pack 4 umbrella",
+   "wait 4 air x>=9",
+   "open 4 right",
+   "wait 5 out",
+   "pack 5 umbrella",
+   "wait 3 ground y<=2",
+   "close 3",
+   "wait 5 x>=8",
+   "open 5 right",
+   "wait 4 ground y<=2",
+   "close 4",
+   "after 2.5",
+   "close 5",
+   "wait 5 air",
+   "open 5 right",
+   "wait 5 ground y<=2",
+   "close 5"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "wait 1 air x>=9",
+   "open 1 right",
+   "wait 1 ground y<=2",
+   "close 1",
+   "wait 2 out",
+   "pack 2 umbrella",
+   "pack 2 spring",
+   "wait 3 out",
+   "pack 3 umbrella",
+   "wait 3 x>=8",
+   "open 3 right",
+   "wait 2 air x>=9",
+   "open 2 right",
+   "after 0.5",
+   "close 3",
+   "wait 3 air",
+   "open 3 right",
+   "wait 4 out",
+   "pack 4 umbrella",
+   "wait 4 x>=8",
+   "open 4 right",
+   "wait 3 ground y<=2",
+   "close 3",
+   "after 0.5",
+   "close 4",
+   "wait home>=5",
+   "close 2"
+  ]
+ }
+}

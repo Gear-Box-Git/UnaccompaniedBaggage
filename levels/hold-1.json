@@ -1,0 +1,119 @@
+{
+ "format": 1,
+ "id": "hold-1",
+ "name": "Contents May Settle",
+ "area": "hold",
+ "map": [
+  "#################",
+  ".................",
+  ".................",
+  ".................",
+  ".................",
+  "#########........",
+  "#########........",
+  "#########........",
+  "#########........",
+  "#################"
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 5,
+  "dir": 1,
+  "interval": 1.8
+ },
+ "gate": {
+  "x": 13.2,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 6,
+ "time": 90,
+ "shelf": {
+  "ladder": 1
+ },
+ "blocks": [
+  {
+   "kind": "crate",
+   "x": 16.5,
+   "y": 1
+  }
+ ],
+ "banks": [
+  {
+   "t": 24,
+   "v": -1
+  },
+  {
+   "t": 42,
+   "v": 1
+  },
+  {
+   "t": 56,
+   "v": -1
+  },
+  {
+   "t": 74,
+   "v": 1
+  }
+ ],
+ "tips": [
+  {
+   "text": "When the plane leans, loose things slide",
+   "x": 16.4,
+   "y": 2.2,
+   "when": "home>=1",
+   "until": "1 x>=9"
+  }
+ ],
+ "hints": [
+  "Everyone takes the ladder except its owner. Watch what the crate does when the plane leans.",
+  "The floor is too far to fall. The top of the crate is not.",
+  "Open the ladder right at the edge. When the plane leans left, the crate slides under it. Wait until it touches the wall, then close him and let him step off."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=8",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=8",
+   "open 1 right",
+   "wait home>=6",
+   "after 7.5",
+   "close 1"
+  ]
+ }
+}

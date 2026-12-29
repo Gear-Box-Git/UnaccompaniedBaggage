@@ -1,0 +1,115 @@
+{
+ "format": 1,
+ "id": "checkin-5",
+ "name": "After You",
+ "area": "checkin",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "######....######...###....",
+  "..........................",
+  "..........................",
+  "......................##..",
+  "..........................",
+  "..........................",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 9,
+  "dir": 1,
+  "interval": 1.8
+ },
+ "gate": {
+  "x": 20.5,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 6,
+ "time": 95,
+ "shelf": {
+  "ladder": 2,
+  "umbrella": 1
+ },
+ "hints": [
+  "If each ladder stays at its own gap, both owners stay behind. But a ladder can be held from the far side too.",
+  "Let the first two bags help each other over the first gap before the crowd gets there. Then one ladder can go on ahead.",
+  "First flicks right, second crosses and flicks left, first closes and goes on to the next gap. One bag gets there before him: he needs the umbrella. At the second gap, play the same trick again."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=4.8",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 2 x>=14.7",
+   "open 2 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=5",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 2 x>=10.1",
+   "open 2 left",
+   "wait 2 open",
+   "close 1",
+   "wait 3 x>=12",
+   "pack 3 umbrella",
+   "wait 3 air y<=6.9",
+   "open 3 right",
+   "wait 1 x>=14.5",
+   "open 1 right",
+   "wait 3 ground",
+   "close 3",
+   "wait 8 x>=10.3 ground",
+   "close 2",
+   "wait 2 x>=19.1 ground",
+   "open 2 left",
+   "after 0.3",
+   "close 1",
+   "wait 1 x>=19.1",
+   "close 2"
+  ]
+ }
+}

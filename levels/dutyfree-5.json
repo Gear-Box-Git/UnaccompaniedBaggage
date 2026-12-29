@@ -1,0 +1,134 @@
+{
+ "format": 1,
+ "id": "dutyfree-5",
+ "name": "Bridging Loan",
+ "area": "dutyfree",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "########...###............",
+  "...........##.............",
+  "...........########...####",
+  "..........................",
+  "..........................",
+  "..........................",
+  ".........................."
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 7,
+  "dir": 1,
+  "interval": 1.4
+ },
+ "gate": {
+  "x": 24.7,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 8,
+ "time": 90,
+ "shelf": {
+  "ladder": 2,
+  "clock": 1
+ },
+ "dogs": [
+  {
+   "x": 23,
+   "y": 5
+  }
+ ],
+ "tips": [
+  {
+   "text": "Shh. A clock wakes the dog",
+   "x": 23,
+   "y": 6.1,
+   "when": "1 ground",
+   "until": "any open"
+  }
+ ],
+ "hints": [
+  "Two ladders get everyone over but the two who hold them. They have to help each other across, one gap at a time.",
+  "The first ladder bag needs a head start to reach the second gap before the crowd. A clock only freezes closed bags, so ring while he is still open.",
+  "First flicks right. Second crosses and flicks left. Clock rings, first closes and runs to the second gap. When all are over, the second follows, flicks left there too, and the first comes across."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 1 x>=7",
+   "open 1 right",
+   "wait 2 x>=17.8",
+   "open 2 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 3 out",
+   "pack 3 clock",
+   "wait 1 x>=7",
+   "open 1 right",
+   "wait 2 x>=11.2",
+   "open 2 left",
+   "open 3 right",
+   "close 1",
+   "wait 1 x>=13",
+   "close 3",
+   "wait 1 x>=17.8",
+   "open 1 right",
+   "wait 10 x>=11.5",
+   "close 2",
+   "wait 2 x>=22.2",
+   "open 2 left",
+   "close 1",
+   "wait 1 x>=22.2",
+   "close 2"
+  ]
+ }
+}

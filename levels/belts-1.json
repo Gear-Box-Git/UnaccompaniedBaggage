@@ -1,0 +1,109 @@
+{
+ "format": 1,
+ "id": "belts-1",
+ "name": "Nice Catch",
+ "area": "belts",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "########...#####......",
+  "......................",
+  "......................",
+  "................###...",
+  "......................",
+  "......................",
+  "#########<<<<<<<<<<###"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 9,
+  "dir": 1,
+  "interval": 2
+ },
+ "gate": {
+  "x": 1.5,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  }
+ ],
+ "need": 5,
+ "time": 90,
+ "shelf": {
+  "spring": 2
+ },
+ "tips": [
+  {
+   "text": "Drag the spring on to him",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Flick him right before the edge. He throws everyone over",
+   "bag": 1,
+   "when": "1 packed closed x>=5",
+   "until": "any open"
+  },
+  {
+   "text": "The floor moves down here",
+   "x": 14,
+   "y": 1,
+   "when": "2 y<=5 ground",
+   "until": "2 x<=12 y<=3"
+  }
+ ],
+ "hints": [
+  "A spring throws everyone except the bag who owns it. The one left behind can still step off the edge himself.",
+  "That fall is far too long, unless something soft is waiting. A spring catches a bag from any height.",
+  "One of the bags you throw over walks all the way round and passes under the gap. Give him the second spring and flick him left right there. Then close the bag at the top."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 spring",
+   "wait 1 x>=6.6",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 spring",
+   "wait 1 x>=6.6",
+   "open 1 right",
+   "wait 6 left y<=1 x<=8.85 ground",
+   "pack 6 spring",
+   "open 6 left",
+   "wait 6 open",
+   "close 1",
+   "wait 1 ground y<=2",
+   "close 6"
+  ]
+ }
+}

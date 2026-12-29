@@ -18,7 +18,8 @@ export interface Actor {
   at: { x: number; y: number } | null;
 }
 export const ACTOR_COLOURS = [0xffd21f, 0x3ee0ff];
-const REWIND_SPEEDS = [2, 3, 5, 8];
+/** Rewinding starts gently and gathers speed: 1.5x at first, 16x after about four seconds. */
+const rewindSpeed = (held: number) => Math.min(16, 1.5 * Math.exp(held * 0.58));
 
 /** Runs one level: time, orders, and what every input device can ask for. Has no HTML in it. */
 export class Play {
@@ -29,16 +30,21 @@ export class Play {
   fast = false;
   /** Set while the rewind control is held. */
   rewinding = false; private rewindFor = 0;
-  private carry = 0; private ended = false; private events: SimEvent[] = [];
+  private carry = 0; private ended = false;
+  /** What rewinding has taken back, kept until something new happens, so that the time bar can go forward again. */
+  future: { log: LogEntry[]; tick: number } | null = null;
+  /** A rewind that runs by itself to a chosen moment. */
+  private fly: { from: number; to: number; t: number; dur: number; keep: Command[] } | null = null;
+  scrubbing = false;
+  private events: SimEvent[] = [];
   onEnd: () => void = () => {};
   /** Called when an order cannot be carried out, with a reason to show. */
   onDeny: (why: string, bag: number) => void = () => {};
   onOrder: (c: Command) => void = () => {};
-  /** Recorded orders being shown back, if this is a replay. */
+  /** Recorded orders being shown back, if this is a demonstration. No orders can be given during one. */
   private replay: LogEntry[] | null = null;
-  timeLimit = true;
 
-  constructor(readonly level: Level, readonly view: GameView, players = 1) {
+  constructor(readonly level: Level, readonly view: GameView, players = 1, /** The flight waits: no clock is shown. */ public noClock = false) {
     this.session = new Session(level);
     this.shelf = ITEM_KINDS.filter((k) => (level.def.shelf[k] ?? 0) > 0);
     for (let i = 0; i < players; i++) this.actors.push({ id: i, colour: ACTOR_COLOURS[i], bag: -1, held: null, aim: 0, at: null });
@@ -49,34 +55,77 @@ export class Play {
   /* ---- time ---- */
   start() { if (this.flow === 'ready') { this.flow = 'play'; emit('ui', 'resume'); } }
   togglePause() {
+    if (this.busy) return;
     if (this.flow === 'ready') return this.start();
     if (this.flow === 'play' || this.flow === 'fast') { this.flow = 'pause'; emit('ui', 'pause'); } else if (this.flow === 'pause') { this.flow = 'play'; emit('ui', 'resume'); }
   }
   setPaused(p: boolean) { if (p !== (this.flow === 'pause') && this.flow !== 'ready' && this.flow !== 'over') this.togglePause(); }
+  /** Time is being moved by hand or by itself. */
+  get busy() { return this.rewinding || this.scrubbing || this.fly !== null; }
+  get goingBack() { return this.rewinding || this.fly !== null; }
+  private remember() { this.future ??= { log: this.session.log.slice(), tick: this.state.tick }; }
   holdRewind(on: boolean) {
-    if (on === this.rewinding) return;
-    this.rewinding = on; this.rewindFor = 0;
-    if (on) this.replay = null;
+    if (on === this.rewinding || this.replay) return;
+    if (on && this.state.tick === 0) { emit('ui', 'deny'); return; }
+    this.rewinding = on; this.rewindFor = 0; this.fly = null;
+    if (on) this.remember();
     // Letting go leaves time stopped, so there is a moment to think.
-    else if (this.flow !== 'ready') this.flow = this.state.tick === 0 ? 'ready' : 'pause';
+    else this.settle();
   }
-  undo() { if (this.session.undo()) { this.ended = false; this.flow = 'pause'; this.view.fx.clearAll(); emit('ui', 'back'); } else emit('ui', 'deny'); }
-  restart() { this.session.restart(); this.ended = false; this.flow = 'ready'; this.view.crowd.reset(); this.view.fx.clearAll(); this.actors.forEach((a) => { a.bag = -1; a.held = null; a.aim = 0; }); }
+  private settle() { this.ended = false; this.flow = this.state.tick === 0 ? 'ready' : 'pause'; this.actors.forEach((a) => (a.aim = 0)); }
+  /** Rewinds by itself to a moment and stops there. */
+  rewindTo(tick: number, keep: Command[] = []) {
+    if (this.replay) return;
+    this.remember(); this.rewinding = false;
+    const to = Math.max(0, Math.min(tick, this.state.tick)), dist = (this.state.tick - to) / TPS;
+    this.fly = { from: this.state.tick, to, t: 0, dur: Math.max(0.3, Math.min(2.4, 0.3 + dist / 12)), keep };
+  }
+  undo() {
+    const last = this.session.log.at(-1);
+    if (!last || this.replay || this.busy) { emit('ui', 'deny'); return; }
+    // Orders given at the same moment, while paused, are undone one by one.
+    this.rewindTo(last.tick, this.session.log.filter((l) => l !== last && l.tick === last.tick).map((l) => l.cmd)); emit('ui', 'back');
+  }
+
+  /* ---- the time bar ---- */
+  scrubStart() { if (this.replay || this.state.tick === 0 && !this.future) return false; this.remember(); this.fly = null; this.rewinding = false; this.scrubbing = true; return true; }
+  /** Moves to any moment of this attempt, back or forward again. */
+  scrub(tick: number) {
+    const f = this.future; if (!f || !this.scrubbing) return;
+    const s = this.session, t = Math.max(0, Math.min(Math.round(tick), f.tick));
+    if (t < s.state.tick) { s.rewindTo(t); return; }
+    let i = s.log.length;
+    for (;;) {
+      while (i < f.log.length && (f.log[i].tick < t || t === f.tick) && f.log[i].tick === s.state.tick) s.order(f.log[i++].cmd);
+      if (s.state.tick >= t || s.state.over) break;
+      s.advance(Math.min(t, i < f.log.length ? Math.max(f.log[i].tick, s.state.tick + 1) : t) - s.state.tick);
+    }
+  }
+  scrubEnd() { if (!this.scrubbing) return; this.scrubbing = false; this.settle(); if (this.state.over) { this.ended = false; this.flow = 'over'; } }
+
+  restart() { this.session.restart(); this.ended = false; this.flow = 'ready'; this.fast = false; this.fly = null; this.future = null; this.rewinding = this.scrubbing = false; this.replay = null; this.view.crowd.reset(); this.view.fx.clearAll(); this.actors.forEach((a) => { a.bag = -1; a.held = null; a.aim = 0; }); }
   playBack(log: LogEntry[]) { this.restart(); this.replay = log.slice(); this.flow = 'play'; }
   get replaying() { return this.replay !== null; }
 
   frame(dt: number, now: number) {
     const s = this.session; this.events.length = 0;
     let rate = 0;
-    if (this.rewinding && s.state.tick > 0) {
+    if (this.fly) {
+      const f = this.fly; f.t = Math.min(1, f.t + dt / f.dur);
+      const k = f.t < 0.5 ? 2 * f.t * f.t : 1 - (2 - 2 * f.t) ** 2 / 2, to = f.t >= 1 ? f.to : Math.max(f.to, Math.round(f.from + (f.to - f.from) * k));
+      if (to < s.state.tick || f.t >= 1) s.rewindTo(to);
+      this.flow = 'pause'; rate = -6;
+      if (f.t >= 1) { f.keep.forEach((c) => s.order(c)); this.fly = null; this.settle(); }
+    } else if (this.scrubbing) this.flow = 'pause';
+    else if (this.rewinding) {
       this.rewindFor += dt;
-      const sp = REWIND_SPEEDS[Math.min(REWIND_SPEEDS.length - 1, Math.floor(this.rewindFor / 1.2))];
+      const sp = rewindSpeed(this.rewindFor);
       this.carry += Math.min(dt, 0.1) * TPS * sp; const n = Math.floor(this.carry); this.carry -= n;
-      if (n) s.rewind(n);
-      this.ended = false; rate = -sp; this.flow = 'pause';
+      if (n && s.state.tick > 0) s.rewind(n);
+      this.ended = false; rate = s.state.tick > 0 ? -sp : 0; this.flow = 'pause';
     } else if (this.flow === 'play' || this.flow === 'fast') {
       if (this.state.tick === 0 && this.carry > 1) this.carry = 0;
-      rate = this.fast ? 4 : 1;
+      rate = this.fast ? 4 : 1; this.future = null;
       this.carry += Math.min(dt, 0.1) * TPS * rate;
       let n = Math.floor(this.carry); this.carry -= n;
       while (n-- > 0 && !s.state.over) {
@@ -85,10 +134,10 @@ export class Play {
       }
       if (this.events.length) { this.view.react(this.events, (id) => this.state.bags[id]); emit('sim', { events: this.events, state: this.state }); }
     }
-    if (s.state.over && !this.ended && !this.rewinding) { this.ended = true; this.flow = 'over'; this.actors.forEach((a) => (a.aim = 0)); this.onEnd(); }
+    if (s.state.over && !this.ended && !this.busy) { this.ended = true; this.flow = 'over'; this.actors.forEach((a) => { a.aim = 0; a.held = null; }); this.onEnd(); }
     this.marks();
     this.view.render(this.state, dt, now, rate, bankAt(this.level, this.state.tick) / 1000);
-    emit('flow', { state: this.state, mode: this.rewinding ? 'rewind' : this.flow === 'play' && this.fast ? 'fast' : this.flow, secondsLeft: s.left, done: !!s.state.over });
+    emit('flow', { state: this.state, mode: this.goingBack ? 'rewind' : this.flow === 'play' && this.fast ? 'fast' : this.flow, secondsLeft: this.noClock ? 999 : s.left, done: !!s.state.over, level: this.level });
   }
   private marks() {
     const m = this.view.crowd.marks; m.clear();
@@ -105,15 +154,15 @@ export class Play {
 
   /* ---- orders ---- */
   private order(c: Command): boolean {
-    if (this.rewinding || this.flow === 'over') return false;
-    this.replay = null;
+    if (this.busy || this.flow === 'over') return false;
+    if (this.replay) { this.onDeny('Just watching for now.', -1); return false; }
     const ev: SimEvent[] = [], ok = this.session.order(c, ev);
-    if (ok) { this.view.react(ev, (id) => this.state.bags[id]); emit('sim', { events: ev, state: this.state }); this.onOrder(c); }
+    if (ok) { this.future = null; this.view.react(ev, (id) => this.state.bags[id]); emit('sim', { events: ev, state: this.state }); this.onOrder(c); }
     return ok;
   }
   pack(id: number, item: ItemKind): boolean {
     const b = this.state.bags[id];
-    if (!b) return false;
+    if (!b || this.busy || this.replay) return false;
     if (this.order({ type: 'pack', bag: id, item })) return true;
     this.onDeny(!inPlay(b) ? 'He is not here.' : this.state.shelf[item] < 1 ? 'None left on the shelf.' : b.kind === 'trunk' ? 'His two spaces are full.' : 'He already has something.', id);
     emit('ui', 'deny');
@@ -121,7 +170,7 @@ export class Play {
   }
   flick(id: number, dir: Dir): boolean {
     const b = this.state.bags[id];
-    if (!b) return false;
+    if (!b || this.busy || this.replay) return false;
     if (this.order({ type: 'open', bag: id, dir })) return true;
     if (!b.items.length) this.onDeny('He is empty. Give him something first.', id);
     emit('ui', 'deny');
@@ -129,13 +178,18 @@ export class Play {
   }
   tap(id: number): boolean {
     const b = this.state.bags[id];
-    if (!b) return false;
+    if (!b || this.busy || this.replay) return false;
     if (b.open) return this.order({ type: 'close', bag: id });
     this.onDeny(b.items.length ? 'Flick him left or right to open him.' : 'He is empty. Give him something first.', id);
     return false;
   }
   finish(): boolean { return this.order({ type: 'finish' }); }
-  get canFinish() { return this.session.passed && !this.state.over && this.flow !== 'ready'; }
+  get canFinish() { return this.session.passed && !this.state.over && this.flow !== 'ready' && !this.replay; }
+  /** How many of an item can still be picked up by someone who is not already holding one. */
+  spare(k: ItemKind, me?: Actor) { return this.state.shelf[k] - this.actors.filter((a) => a !== me && a.held === k).length; }
+  /** Bags standing open while the flight is about to go. */
+  get openBags() { return this.state.bags.filter((b) => b.open && inPlay(b)); }
+  closeAll() { for (const b of this.openBags) this.order({ type: 'close', bag: b.id }); }
   /** Not enough bags left to pass. */
   get hopeless() { return this.state.bags.length - lostCount(this.state) < this.level.def.need; }
 
@@ -158,6 +212,6 @@ export class Play {
       if (along <= 50) continue;
       const d = along + off * 2.2; if (d < bd) { bd = d; best = b.id; }
     }
-    if (best >= 0) { a.bag = best; emit('ui', 'move'); }
+    if (best >= 0) { a.bag = best; a.at = null; emit('ui', 'move'); } else this.cycle(a, dx + dy < 0 ? -1 : 1);
   }
 }

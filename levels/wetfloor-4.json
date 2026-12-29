@@ -1,0 +1,150 @@
+{
+ "format": 1,
+ "id": "wetfloor-4",
+ "name": "Current Affairs",
+ "area": "wetfloor",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "#####.....................",
+  "#####.....................",
+  "#########k.........#######",
+  "##########.........#######",
+  "##########.........#######",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 6,
+  "dir": 1,
+  "interval": 3.4
+ },
+ "gate": {
+  "x": 24.3,
+  "y": 4
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "trunk",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "trunk",
+   "colour": "purple"
+  }
+ ],
+ "need": 4,
+ "time": 80,
+ "shelf": {
+  "duck": 4
+ },
+ "water": [
+  {
+   "x": 10,
+   "w": 9,
+   "surface": 3.5,
+   "bottom": 1,
+   "current": 1.2
+  }
+ ],
+ "tips": [
+  {
+   "text": "This water only goes one way",
+   "x": 14.5,
+   "y": 4,
+   "when": "1 ground",
+   "until": "any open"
+  },
+  {
+   "text": "Flick him left and he holds still, waiting",
+   "bag": 1,
+   "when": "1 float x<=12",
+   "until": "2 ride"
+  }
+ ],
+ "hints": [
+  "Nobody comes back up this river, so no duck should leave half empty.",
+  "Six bags, four ducks. A trunk needs a whole duck, so the others have to share.",
+  "A duck for each trunk, one for the first bag and one for the fourth. Facing left, a duck stays put against the current. Wait for a friend to step on, then flick right."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 1 x>=8.8 y<=4",
+   "open 1 right",
+   "wait 2 out",
+   "pack 2 duck",
+   "wait 2 x>=8.8 y<=4",
+   "open 2 right",
+   "wait 1 x>=18",
+   "close 1",
+   "wait 3 out",
+   "pack 3 duck",
+   "wait 2 x>=18",
+   "close 2",
+   "wait 4 out",
+   "pack 4 duck",
+   "wait 4 x>=8.8 y<=4",
+   "open 4 right",
+   "wait 3 x>=8.8 y<=4",
+   "open 3 right",
+   "wait 4 x>=18",
+   "close 4",
+   "wait 3 x>=17.8",
+   "close 3"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 1 x>=8.8 y<=4",
+   "open 1 right",
+   "after 1",
+   "open 1 left",
+   "wait 2 ride",
+   "open 1 right",
+   "wait 3 out",
+   "pack 3 duck",
+   "wait 2 x>=19.1",
+   "close 1",
+   "wait 4 out",
+   "pack 4 duck",
+   "wait 4 x>=8.8 y<=4",
+   "open 4 right",
+   "after 1",
+   "open 4 left",
+   "wait 3 x>=8.8 y<=4",
+   "open 3 right",
+   "wait 5 ride",
+   "open 4 right",
+   "wait 3 x>=17.8",
+   "close 3",
+   "wait 5 x>=19.1",
+   "close 4",
+   "wait 6 out",
+   "pack 6 duck",
+   "wait 6 x>=8.8 y<=4",
+   "open 6 right",
+   "wait 6 x>=17.8",
+   "close 6"
+  ]
+ }
+}

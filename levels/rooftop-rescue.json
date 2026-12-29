@@ -1,0 +1,145 @@
+{
+ "format": 1,
+ "id": "rooftop-rescue",
+ "name": "Three Storeys Down",
+ "area": "rooftop",
+ "rescue": true,
+ "map": [
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "#####<<.................",
+  "#######.................",
+  "#######.................",
+  "#######.................",
+  "###############.........",
+  "###############.........",
+  "###############.........",
+  "###############.........",
+  "########################"
+ ],
+ "hatch": {
+  "x": 1,
+  "y": 9,
+  "dir": 1,
+  "interval": 1.4
+ },
+ "gate": {
+  "x": 22,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 5,
+ "time": 120,
+ "shelf": {
+  "umbrella": 1,
+  "cactus": 1,
+  "ladder": 1,
+  "spring": 1
+ },
+ "winds": [
+  {
+   "x": 7,
+   "y": 1,
+   "w": 17,
+   "h": 12,
+   "v": 2.4,
+   "on": 3,
+   "off": 5,
+   "offset": 2
+  }
+ ],
+ "hints": [
+  "Four items and two big drops. Every one of them is needed, and one is needed twice.",
+  "Pop bag 1's umbrella on the way down and hand him the spring. Later, that same spring can wait at the very bottom for the ladder's owner.",
+  "Bag 1's spring catches everyone. Bag 2's cactus guards the next edge while bag 4 opens the ladder down. Bag 1 climbs down last and opens the spring at the foot. Then the ladder's owner can drop."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "wait 2 out",
+   "pack 2 cactus",
+   "wait 1 air x>=7",
+   "open 1 right",
+   "wait 1 y<=7.95",
+   "wait 2 x>=6.5",
+   "open 2 right",
+   "wait 1 ground",
+   "pack 1 spring",
+   "open 1 right",
+   "after 1",
+   "close 2",
+   "wait 2 y<=5 x>=14.4",
+   "open 2 right",
+   "wait 4 x>=13.45 y<=5 right",
+   "pack 4 ladder",
+   "open 4 right",
+   "after 1",
+   "close 2",
+   "wait 3 y<=5 ground",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "wait 2 out",
+   "pack 2 cactus",
+   "wait 1 air x>=7",
+   "open 1 right",
+   "wait 1 y<=7.95",
+   "wait 2 x>=6.5",
+   "open 2 right",
+   "wait 1 ground",
+   "pack 1 spring",
+   "open 1 right",
+   "after 1",
+   "close 2",
+   "wait 2 y<=5 x>=14.4",
+   "open 2 right",
+   "wait 4 x>=13.45 y<=5 right",
+   "pack 4 ladder",
+   "open 4 right",
+   "after 1",
+   "close 2",
+   "wait 3 y<=5 ground",
+   "close 1",
+   "wait 1 ground y<=1",
+   "open 1 right",
+   "wait home>=5",
+   "close 4",
+   "wait 4 home",
+   "close 1"
+  ]
+ }
+}

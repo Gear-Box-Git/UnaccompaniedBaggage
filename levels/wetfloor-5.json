@@ -1,0 +1,126 @@
+{
+ "format": 1,
+ "id": "wetfloor-5",
+ "name": "Splash Landing",
+ "area": "wetfloor",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "########......########",
+  "########......########",
+  "########......########",
+  "######################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 4,
+  "dir": 1,
+  "interval": 2.4
+ },
+ "gate": {
+  "x": 20,
+  "y": 4
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  }
+ ],
+ "need": 7,
+ "time": 100,
+ "shelf": {
+  "spring": 1,
+  "duck": 1
+ },
+ "water": [
+  {
+   "x": 8,
+   "w": 6,
+   "surface": 3.5,
+   "bottom": 1
+  }
+ ],
+ "tips": [
+  {
+   "text": "Too wide for a spring",
+   "x": 11,
+   "y": 4.2,
+   "when": "1 ground",
+   "until": "any open"
+  }
+ ],
+ "hints": [
+  "A spring throws five along. The water is six. Something has to catch them.",
+  "A duck waiting at the far bank catches everyone who lands on him, and they step straight off.",
+  "First bag crosses with the duck and stays open at the far bank. The second flicks his spring right, close to the edge. When all are over, the duck goes back for the spring bag."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 2 out",
+   "pack 2 spring",
+   "wait 1 x>=7",
+   "open 1 right",
+   "wait 2 x>=7.3",
+   "open 2 right",
+   "wait home>=7",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 2 out",
+   "pack 2 spring",
+   "wait 1 x>=7",
+   "open 1 right",
+   "wait 2 x>=7.3",
+   "open 2 right",
+   "wait home>=7",
+   "open 1 left",
+   "wait 1 docked x<=9.2",
+   "close 2",
+   "wait 2 ride",
+   "open 1 right",
+   "wait 2 home",
+   "close 1"
+  ]
+ }
+}

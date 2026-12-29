@@ -1,0 +1,127 @@
+{
+ "format": 1,
+ "id": "rooftop-5",
+ "name": "Windbreaker",
+ "area": "rooftop",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "#########.............",
+  "#########.............",
+  "#########.............",
+  "#########.............",
+  "#########.............",
+  "###########...####....",
+  "#########.............",
+  "#########.............",
+  "#########....#########",
+  "#########....#########"
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 10,
+  "dir": 1,
+  "interval": 3.6
+ },
+ "gate": {
+  "x": 20,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "trunk",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "little",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 6,
+ "time": 105,
+ "shelf": {
+  "umbrella": 2,
+  "spring": 1,
+  "fan": 1
+ },
+ "winds": [
+  {
+   "x": 9,
+   "y": 2,
+   "w": 13,
+   "h": 11,
+   "v": 1.8,
+   "on": 4,
+   "off": 7,
+   "offset": 7
+  }
+ ],
+ "hints": [
+  "The Trunk can bounce everyone over from that little ledge, until a gust sweeps him off it.",
+  "A fan pushes just as hard as this wind. Somebody on the far side could blow the other way.",
+  "Float the Trunk down with umbrella and spring, and bag 2 with the other umbrella. Bag 3 bounces over and opens the fan left at once. At the end, close it and the gust carries those two over."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "pack 1 spring",
+   "wait 1 air x>=9",
+   "open 1 right",
+   "wait 3 out",
+   "pack 3 fan",
+   "wait 3 x>=13.5 ground y<=5",
+   "open 3 left",
+   "wait home>=5",
+   "close 3",
+   "wait 1 ground x>=13 y<=2",
+   "close 1"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "pack 1 spring",
+   "wait 2 out",
+   "pack 2 umbrella",
+   "wait 2 air x>=9",
+   "open 2 right",
+   "wait 1 air x>=9",
+   "open 1 right",
+   "wait 3 out",
+   "pack 3 fan",
+   "wait 3 x>=13.5 ground y<=5",
+   "open 3 left",
+   "wait home>=5",
+   "close 3",
+   "wait 2 ground x>=13 y<=2",
+   "close 2",
+   "wait 1 ground x>=13 y<=2",
+   "close 1"
+  ]
+ }
+}

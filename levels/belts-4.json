@@ -1,0 +1,107 @@
+{
+ "format": 1,
+ "id": "belts-4",
+ "name": "Staff Only",
+ "area": "belts",
+ "map": [
+  "..........................",
+  "..........................",
+  "..........................",
+  "####v####.................",
+  "###.....v.................",
+  "###.....v.................",
+  "#####>>>#.................",
+  "##########))v)))...###....",
+  "###########....v..........",
+  "###########....v..........",
+  "################......##..",
+  "################..........",
+  "################..........",
+  "##########################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 12.5,
+  "dir": 1,
+  "interval": 3
+ },
+ "gate": {
+  "x": 20.5,
+  "y": 1
+ },
+ "bags": [
+  {
+   "kind": "little",
+   "colour": "pink"
+  },
+  {
+   "kind": "little",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  }
+ ],
+ "need": 5,
+ "time": 90,
+ "shelf": {
+  "ladder": 1,
+  "spring": 1
+ },
+ "tips": [
+  {
+   "text": "Only Little ones fit through vents",
+   "x": 4.5,
+   "y": 11,
+   "when": "1 out",
+   "until": "1 y<=7"
+  }
+ ],
+ "hints": [
+  "Little ones fit through vents. They have their own way down, and all of it is safe.",
+  "A helper at the top of a drop stays at the top. A helper at the bottom just walks on. Who can get to the bottom first?",
+  "Both tools go to the Little ones. The ladder one stops below the first wall and flicks left. The spring one takes the second vent and opens right where the big ones will fall."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 3 out",
+   "pack 3 ladder",
+   "wait 3 x>=7.8",
+   "open 3 right",
+   "wait 4 x>=14.4 y<=7 ground",
+   "pack 4 spring",
+   "open 4 right"
+  ],
+  "gold": [
+   "wait 1 ground",
+   "pack 1 ladder",
+   "wait 2 ground",
+   "pack 2 spring",
+   "wait 1 x>=9.2 y<=7 ground",
+   "open 1 left",
+   "wait 2 x>=16.2 y<=1 ground",
+   "open 2 right",
+   "wait 7 y<=7 ground",
+   "close 1",
+   "wait 7 x>=19 y<=1 ground",
+   "close 2"
+  ]
+ }
+}

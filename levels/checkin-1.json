@@ -1,0 +1,106 @@
+{
+ "format": 1,
+ "id": "checkin-1",
+ "name": "One Step Up",
+ "area": "checkin",
+ "map": [
+  "....................",
+  "....................",
+  "....................",
+  "....................",
+  "....................",
+  "...........#########",
+  "...........#########",
+  "...........#########",
+  "####################",
+  "####################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 4,
+  "dir": 1,
+  "interval": 2.8
+ },
+ "gate": {
+  "x": 18.5,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 5,
+ "time": 80,
+ "shelf": {
+  "ladder": 2
+ },
+ "tips": [
+  {
+   "text": "Drag the ladder on to a bag",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Near the wall, flick him towards it",
+   "bag": 1,
+   "when": "1 packed x>=7",
+   "until": "any open"
+  },
+  {
+   "text": "Everyone climbs but him. Tap him to close him up",
+   "bag": 1,
+   "when": "1 open",
+   "until": "home>=5"
+  }
+ ],
+ "hints": [
+  "Everyone can use a ladder, except the bag who is holding it up.",
+  "There is a second ladder on the shelf. A ladder works from the top of a wall too.",
+  "Let the last bag carry the second ladder up. At the top, flick him left so it hangs back down. Then close the first bag and let him climb."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=9.6",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=9.6",
+   "open 1 right",
+   "wait 6 out",
+   "pack 6 ladder",
+   "wait 6 x>=11.1 ground",
+   "open 6 left",
+   "after 0.3",
+   "close 1",
+   "wait 1 x>=11.5 y>=5 ground",
+   "close 6"
+  ]
+ }
+}

@@ -1,0 +1,123 @@
+{
+ "format": 1,
+ "id": "rooftop-4",
+ "name": "Just Popping Down",
+ "area": "rooftop",
+ "map": [
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "#######<<.............",
+  "#########.............",
+  "#########.............",
+  "#########.............",
+  "######################",
+  "######################"
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 6,
+  "dir": 1,
+  "interval": 1.4
+ },
+ "gate": {
+  "x": 20,
+  "y": 2
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  }
+ ],
+ "need": 7,
+ "time": 95,
+ "shelf": {
+  "umbrella": 1,
+  "cactus": 1,
+  "ladder": 1
+ },
+ "winds": [
+  {
+   "x": 9,
+   "y": 2,
+   "w": 13,
+   "h": 9,
+   "v": 2.4,
+   "on": 3,
+   "off": 5,
+   "offset": 4
+  }
+ ],
+ "tips": [
+  {
+   "text": "A cactus pops umbrellas and balloons",
+   "x": 15.5,
+   "y": 7.6,
+   "when": "1 x>=3",
+   "until": "home>=1"
+  }
+ ],
+ "hints": [
+  "If the ladder stood at the bottom, its owner could simply walk home. How does a bag get down there with nothing in his hands?",
+  "A popped umbrella is gone, and then he has room for something else. A short fall won't hurt him.",
+  "Bag 1 steps off and opens the umbrella. When he is a little way down, open bag 2's cactus at the edge. Bag 1 lands: give him the ladder, open it left, and close the cactus."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=8.2",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 umbrella",
+   "wait 2 out",
+   "pack 2 cactus",
+   "wait 1 air x>=9",
+   "open 1 right",
+   "wait 1 y<=4.95",
+   "wait 2 x>=8.5",
+   "open 2 right",
+   "wait 1 ground",
+   "pack 1 ladder",
+   "wait 1 x>=9.8",
+   "open 1 left",
+   "after 1",
+   "close 2",
+   "wait home>=7",
+   "close 1"
+  ]
+ }
+}

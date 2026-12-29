@@ -1,0 +1,130 @@
+{
+ "format": 1,
+ "id": "wetfloor-1",
+ "name": "Puddle Jumpers",
+ "area": "wetfloor",
+ "map": [
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "#####..####.............",
+  "#####..####.............",
+  "###############k..######",
+  "################..######",
+  "########################"
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 5,
+  "dir": 1,
+  "interval": 2.6
+ },
+ "gate": {
+  "x": 22,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  }
+ ],
+ "need": 6,
+ "time": 85,
+ "shelf": {
+  "duck": 1
+ },
+ "water": [
+  {
+   "x": 5,
+   "w": 2,
+   "surface": 4.5,
+   "bottom": 3
+  },
+  {
+   "x": 16,
+   "w": 2,
+   "surface": 2.5,
+   "bottom": 1
+  }
+ ],
+ "tips": [
+  {
+   "text": "Give him the duck",
+   "bag": 1,
+   "when": "1 ground",
+   "until": "any packed"
+  },
+  {
+   "text": "Flick him right at the water",
+   "bag": 1,
+   "when": "1 packed closed x>=2.6",
+   "until": "any open"
+  },
+  {
+   "text": "Tap to step ashore. The duck is still his",
+   "bag": 1,
+   "when": "home>=7",
+   "until": "home>=8"
+  }
+ ],
+ "hints": [
+  "The water is just as wide as a duck. In there, he is a stepping stone.",
+  "First in, last out. He can use his duck again at the next water.",
+  "Give the duck to the first bag and flick him right at the edge. When everyone has crossed, tap him and he steps ashore. Do the same at the second water, and tap him once more at the end."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 1 x>=4",
+   "open 1 right",
+   "wait 8 x>=7.2",
+   "close 1",
+   "wait 1 x>=14.6 right",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 duck",
+   "wait 1 x>=4",
+   "open 1 right",
+   "wait 8 x>=7.2",
+   "close 1",
+   "wait 1 x>=14.6 right",
+   "open 1 right",
+   "wait home>=7",
+   "close 1"
+  ]
+ }
+}

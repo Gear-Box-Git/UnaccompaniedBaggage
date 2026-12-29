@@ -1,0 +1,145 @@
+{
+ "format": 1,
+ "id": "hold-2",
+ "name": "Hold On Tight",
+ "area": "hold",
+ "map": [
+  "######################",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "########k....#########",
+  "######################",
+  "######################"
+ ],
+ "hatch": {
+  "x": 1.2,
+  "y": 3,
+  "dir": 1,
+  "interval": 1.8
+ },
+ "gate": {
+  "x": 20,
+  "y": 3
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "little",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  },
+  {
+   "kind": "briefcase",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "trunk",
+   "colour": "purple"
+  }
+ ],
+ "need": 6,
+ "time": 115,
+ "shelf": {
+  "spring": 1,
+  "umbrella": 1
+ },
+ "blocks": [
+  {
+   "kind": "crate",
+   "x": 12.5,
+   "y": 2
+  }
+ ],
+ "banks": [
+  {
+   "t": 3,
+   "v": 0.6
+  },
+  {
+   "t": 22,
+   "v": -0.6
+  },
+  {
+   "t": 40,
+   "v": 0.6
+  },
+  {
+   "t": 56,
+   "v": -0.6
+  },
+  {
+   "t": 74,
+   "v": 0.6
+  },
+  {
+   "t": 90,
+   "v": -0.6
+  }
+ ],
+ "tips": [
+  {
+   "text": "A spring only throws a Trunk this far",
+   "x": 10.4,
+   "y": 2.4,
+   "when": "7 x>=5",
+   "until": "8 open"
+  }
+ ],
+ "hints": [
+  "Two bags are left behind: the spring's owner, and a Trunk too heavy to throw. What else crosses that slot?",
+  "An open bag stays where he is, even on something that moves. It hardly matters what he opens.",
+  "Open the Trunk's umbrella to stop him behind the spring. When the crate comes left, close both. Open each again on top of the crate, ride over as the plane leans right, and close them."
+ ],
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 spring",
+   "wait 1 x>=8.3",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 spring",
+   "wait 1 x>=8.3",
+   "open 1 right",
+   "wait 8 out",
+   "pack 8 umbrella",
+   "wait 8 x>=7.2",
+   "open 8 right",
+   "after 13",
+   "close 1",
+   "close 8",
+   "wait 1 x>=9.3",
+   "open 1 right",
+   "wait 8 x>=9.2",
+   "open 8 right",
+   "wait 1 x>=12.25",
+   "after 0.7",
+   "close 1",
+   "wait 8 x>=12.15",
+   "after 0.7",
+   "close 8"
+  ]
+ }
+}
