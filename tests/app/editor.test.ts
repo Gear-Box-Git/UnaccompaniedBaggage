@@ -170,6 +170,15 @@ describe('files', () => {
   });
   it('makes safe file names', () => { expect(M.fileName({ ...full(), name: '../../Été & <b>' })).toBe('ete-b.json'); expect(M.fileName({ ...full(), name: '???' })).toBe('level.json'); });
   it('copies a built-in level without its lessons', () => { const c = M.copyLevel({ ...full(), rescue: true }, 'my-1', 'Mine', false); expect(c.tips ?? c.solutions ?? c.rescue).toBeUndefined(); expect(M.copyLevel(full(), 'my-1', 'Mine', true).tips).toBeDefined(); });
+  it('keeps the tips and answers of an unfinished draft, but only sound ones', () => {
+    for (const fn of [(d: LevelDef) => { d.name = ''; }, (d: LevelDef) => { d.gate.y = 1; }]) { const d = edit(fn), r = M.readDraft(JSON.parse(JSON.stringify(d)))!; expect(parseLevel(d).level).toBeNull(); expect(r.tips).toEqual(d.tips); expect(r.solutions).toEqual(d.solutions); }
+    const odd = M.readDraft({ ...full(), name: '', tips: [{ text: 4 }, { text: 'a', bag: 1, when: '9 open' }, { text: 'b', bag: 1, when: 'nonsense' }, { text: 'Good', bag: 1, extra: 1 }], solutions: { ordinary: ['explode 1'], gold: [] } })!;
+    expect(odd.tips).toEqual([{ text: 'Good', bag: 1 }]); expect(odd.solutions).toBeUndefined();
+  });
+  it('drops the answers of a copied level: at once for a built-in one, and on the first edit of play for your own', () => {
+    expect(M.copyLevel(full(), 'my-1', 'Mine', false).solutions).toBeUndefined();
+    const doc = new M.Doc(M.copyLevel(full(), 'my-1', 'Mine', true)); expect(doc.def.solutions).toBeDefined(); doc.change((d) => M.paint(d, [[5, 6]], '#')); expect(doc.def.solutions).toBeUndefined();
+  });
   it('mends saved drafts that are unfinished or damaged', () => {
     const d = edit((d) => { d.gate.y = 1; d.bags = []; d.need = 1; d.name = ''; delete d.tips; delete d.solutions; }); expect(M.readDraft(JSON.parse(JSON.stringify(d)))).toEqual(d);
     expect(M.readDraft(null)).toBeNull(); expect(M.readDraft({ map: [] })).toBeNull();

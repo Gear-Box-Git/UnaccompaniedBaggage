@@ -162,7 +162,7 @@ export function parseLevel(input: unknown): { level: LevelDef; errors: [] } | { 
     if (o.bag !== undefined) t.bag = num(o, 'bag', 'tip', 1, Math.max(1, bags.length)); else { t.x = num(o, 'x', 'tip', 0, W); t.y = num(o, 'y', 'tip', 0, H); }
     for (const k of ['when', 'until'] as const) if (o[k] !== undefined) {
       if (typeof o[k] !== 'string' || (o[k] as string).length > LIMITS.maxText) { bad(`A tip's "${k}" must be text.`); continue; }
-      const n = /^(\d+) /.exec(o[k] as string);
+      const n = /^\s*(\d+)\s/.exec(o[k] as string);
       try { parseCondition(o[k] as string); if (n && Number(n[1]) > bags.length) throw new Error(`There is no bag ${n[1]}`); t[k] = o[k] as string; } catch (e) { bad(`Tip: ${(e as Error).message}.`); }
     }
     return t;

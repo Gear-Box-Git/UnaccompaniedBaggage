@@ -13,8 +13,6 @@ export interface LogEntry { tick: number; cmd: Command }
 export class Session {
   state: SimState;
   log: LogEntry[] = [];
-  /** Total ticks taken back this attempt, for the results screen. */
-  rewound = 0;
   private snaps: SimState[] = [];
   /** States of the second currently being scrubbed, so that rewinding is cheap. */
   private strip: { from: number; states: SimState[] } | null = null;
@@ -46,7 +44,6 @@ export class Session {
     const t = Math.max(0, Math.min(tick, this.state.tick));
     // An order given on this very tick is undone too, so that holding rewind while paused does something.
     if (t === this.state.tick && t > 0 && !this.log.some((l) => l.tick === t) && !this.state.over) return;
-    this.rewound += this.state.tick - t;
     this.state = cloneState(this.at(t));
     this.log = this.log.filter((l) => l.tick < t);
     this.snaps.length = Math.floor(t / SNAP) + 1;

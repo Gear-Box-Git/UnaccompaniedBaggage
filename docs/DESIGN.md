@@ -20,7 +20,7 @@ An open bag stays put, even on belts and slopes, unless his item moves him. Flic
 All forces add up.
 
 ## World
-Belts (0.6 u/s slow, 1.8 fast) carry closed bags and blocks. Kerbs turn bags unless there is something to step on to (ladder, duck, trolley). Trolleys and crates are walls from the side, floors from above, and fall into pits. Metal gates never shut on anybody. The dog trots to the nearest bag on its own floor, carries him to its basket, and he slides out of the hatch again with his item. Gusts blow floating things on a visible schedule. When the plane banks, walkers speed up downhill and slow uphill, crates and trolleys slide, floating bags drift.
+Belts (0.6 u/s slow, 1.8 fast) carry closed bags and blocks. Kerbs turn bags unless there is something to step on to (ladder, duck, trolley). Trolleys and crates are walls to bags from the side, floors from above, and fall into pits; wind blows past them. A ladder comes down if its owner is moved off his spot. Metal gates never shut on anybody. The dog trots to the nearest bag on its own floor, carries him to its basket, and he slides out of the hatch again with his item. Gusts blow floating things on a visible schedule. When the plane banks, walkers speed up downhill and slow uphill, crates and trolleys slide, bags in the air under umbrellas or balloons drift. Ducks stay level with their water.
 
 ## Level rules
 33 levels (5, 6, 6, 6, 5, 5) plus one rescue level per area. 5-14 bags, all but 1-3 needed. The clock is about twice a clean gold run. Every written answer must survive any single order being a quarter-second late. Gold should need an idea, not just speed.

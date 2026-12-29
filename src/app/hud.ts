@@ -1,4 +1,4 @@
-import type { AreaId, ItemKind, SimEvent } from '../sim/types';
+import type { AreaId, Bag, BagKind, Command, ItemKind, SimEvent } from '../sim/types';
 import { SUB, TPS } from '../sim/types';
 import { itemIcons, itemName } from '../render/icons';
 import type { Doing } from './bindings';
@@ -16,6 +16,8 @@ export interface HudHost { input: Input; toggleRewind(): boolean; /** Still lear
 
 const HOME: Partial<Record<AreaId, string>> = { hold: 'Strapped in', rooftop: 'On board' };
 const PANIC = 10;
+const KIND: Record<BagKind, string> = { regular: 'bag', little: 'little bag', briefcase: 'briefcase', trunk: 'trunk' };
+const side = (d: number) => (d < 0 ? 'left' : 'right');
 /** The first few pauses explain themselves; after that a small chip is enough. */
 let explain = 2;
 
@@ -27,7 +29,7 @@ export class Hud implements ControlHost {
   private banner = h('div.banner'); private toast = h('div.toast'); private toastUntil = 0; private toastAt: { x: number; y: number } | null = null;
   private hand = h('img.hand', { alt: '' }); private last = ''; private marksKey = '';
   private bar: HTMLElement; private past = h('i.past'); private lost = h('i.ahead'); private marks = h('div.marks'); private knob = h('i.knob');
-  private overlay: Overlay; private pointer: Pointer; private stopListening: () => void; private kbds: { el: HTMLElement; act: Doing }[] = []; private letHimGo = false; private warned = false; private saidHome = 0; private layoutKey = ''; private legend = h('span.legend'); private wasPaused = false; private explainUntil = 0; private top: HTMLElement; private bottom: HTMLElement;
+  private overlay: Overlay; private pointer: Pointer; private stopListening: () => void; private kbds: { el: HTMLElement; act: Doing }[] = []; private letHimGo = false; private warned = false; private saidHome = 0; private layoutKey = ''; private legend = h('span.legend'); private wasPaused = false; private words: string[] = []; private chosen: string[] = []; private toldAt: { key: string; at: number }[] = []; private explainUntil = 0; private top: HTMLElement; private bottom: HTMLElement;
 
   constructor(readonly play: Play, layer: HTMLElement, private readonly host: HudHost) {
     const pics = itemIcons(), { def } = play.level, n = play.shelf.length;
@@ -56,7 +58,7 @@ export class Hud implements ControlHost {
     this.homeEl = h('div.pill.home', null, h('b', null, HOME[def.area] ?? 'Home'), this.count);
     this.clockEl = h('div.pill.clock', null, h('span.long', null, def.area === 'hold' ? 'Landing in' : 'Flight leaves in'), this.time);
     if (play.noClock) this.clockEl.replaceChildren(h('span', null, 'The flight waits'));
-    this.bar = h('div.timebar', { 'aria-hidden': 'true', title: 'Drag to move through time' }, h('div.track', null, play.noClock ? null : h('i.late', { style: `left:${100 - (PANIC / def.time) * 100}%` }), this.lost, this.past, this.marks), this.knob);
+    this.bar = h('div.timebar', { 'aria-hidden': 'true', }, h('div.track', null, play.noClock ? null : h('i.late', { style: `left:${100 - (PANIC / def.time) * 100}%` }), this.lost, this.past, this.marks), this.knob);
     this.scrubber();
     this.top = h('div.top', null, this.homeEl, shelf, this.clockEl);
     this.bottom = h('div.bottom', null, h('div.left', null, menu, this.hintBtn), h('div.mid', null, h('div.strip', null, this.banner, this.stopBtn, this.runBtn, this.leaveBtn, this.finishBtn), this.bar), h('div.right', null, this.undoBtn, this.rewBtn, this.pauseBtn, this.fastBtn));
@@ -65,6 +67,7 @@ export class Hud implements ControlHost {
     // A button used with the mouse does not keep the keyboard afterwards.
     this.el.addEventListener('click', (e) => { if (e.detail > 0) (document.activeElement as HTMLElement | null)?.blur(); });
     play.onDeny = (why, bag) => this.say(why, bag);
+    play.onOrder = (c) => this.ordered(c);
     this.pointer = new Pointer(play, () => this.say(host.input.device === 'touch' ? 'Now tap a bag' : 'Now click a bag'));
     this.stopListening = on('sim', ({ events }) => this.hear(events));
     layer.append(this.el); this.glyphs(); this.layout();
@@ -75,13 +78,14 @@ export class Hud implements ControlHost {
   hint() { this.host.hint(); }
   menu() { this.host.menu(); }
   toggleRewind() { return this.host.toggleRewind(); }
-  say(text: string, bag = -1) { this.toastAt = bag >= 0 ? this.play.view.crowd.where(bag) : null; this.toast.textContent = text; this.toastUntil = performance.now() + 1900; this.host.tell(text); }
+  say(text: string, bag = -1) { this.toastAt = bag >= 0 ? this.play.view.crowd.where(bag) : null; this.toast.textContent = text; this.toastUntil = performance.now() + 1900; this.words.push(text); }
   act(a: Actor, act: Doing, down: boolean, pad: boolean) { return doAction(this.play, a, act, down, pad, this); }
 
   /** Shows the right key or button names for the device in use. */
   glyphs() {
     const { input } = this.host;
     for (const k of this.kbds) { const g = input.device === 'keys' || (input.device === 'pad' && !/^item\d/.test(k.act)) ? input.glyph(k.act) : null; k.el.textContent = g ?? ''; k.el.hidden = !g; }
+    this.bar.title = input.device === 'mouse' ? 'Drag to move through time' : '';
     this.play.openWords = input.device === 'touch' ? 'Swipe him left or right to open him.' : input.device === 'mouse' ? 'Flick him left or right to open him.' : `${input.glyph('openLeft')} or ${input.glyph('openRight')} opens him.`;
     const g = (a: Doing) => h('kbd', null, input.glyph(a) ?? '');
     this.legend.replaceChildren(...(input.device === 'keys' ? [g('left'), g('right'), ' choose  ', h('kbd', null, '1'), '-', h('kbd', null, String(Math.max(1, this.play.shelf.length))), ' give  ', g('openLeft'), g('openRight'), ' open  ', g('close'), ' close'] : input.device === 'pad' ? [g('itemNext'), ' item  ', g('give'), ' give  ', g('openLeft'), g('openRight'), ' open  ', g('close'), ' close'] : [input.device === 'touch' ? 'Drag from the shelf. Swipe a bag to open him, tap to close.' : 'Drag from the shelf. Flick a bag to open him, click to close.']));
@@ -117,15 +121,40 @@ export class Hud implements ControlHost {
   private hear(events: SimEvent[]) {
     const s = this.play.session;
     for (const e of events) {
-      if (e.type === 'home' && s.home !== this.saidHome) { this.saidHome = s.home; this.host.tell(`${s.home} of ${s.state.bags.length} home.${s.home === this.play.level.def.need ? ' That is enough to fly.' : ''}`); }
+      if (e.type === 'home' && s.home !== this.saidHome) { this.saidHome = s.home; this.words.push(`${s.home} of ${s.state.bags.length} home.${s.home === this.play.level.def.need ? ' That is enough to fly.' : ''}`); }
       const b = s.state.bags[e.bag];
-      if ((e.type === 'thump' || e.type === 'splash') && b?.phase === 'lost') { this.toastAt = { x: e.x / SUB, y: e.y / SUB }; this.toast.textContent = 'Off to Lost Property'; this.toastUntil = performance.now() + 2200; this.host.tell(`Bag ${e.bag + 1} went to Lost Property.`); }
+      if ((e.type === 'thump' || e.type === 'splash') && b?.phase === 'lost') { this.toastAt = { x: e.x / SUB, y: e.y / SUB }; this.toast.textContent = 'Off to Lost Property'; this.toastUntil = performance.now() + 2200; this.words.push(`Bag ${e.bag + 1} went to Lost Property.`); }
     }
+  }
+
+  private name(b: Bag) { return `${b.colour} ${KIND[b.kind]} ${b.id + 1}`; }
+  private has(b: Bag) { return b.items.length ? b.items.map((k) => itemName(k).toLowerCase()).join(' and ') : ''; }
+  /** An order that was carried out. */
+  private ordered(c: Command) {
+    if (c.type === 'finish') return;
+    const b = this.play.state.bags[c.bag], n = `Bag ${b.id + 1}`;
+    this.words.push(c.type === 'pack' ? `${n} has the ${itemName(c.item).toLowerCase()}.` : c.type === 'open' ? `${n} open, ${side(c.dir)}.` : `${n} closed.`);
+  }
+  /** Tells screen readers which bag and item are chosen, once the choosing has stopped. The mouse only brushes past bags, so it says nothing. */
+  private choosing(now: number) {
+    const keys = /keys|pad/.test(this.host.input.device);
+    for (const a of this.play.actors) {
+      const b = this.play.state.bags[a.bag], key = `${b ? b.id : ''}|${a.held ?? ''}`, t = (this.toldAt[a.id] ??= { key, at: 0 });
+      if (t.key !== key) { t.key = key; t.at = now + 260; }
+      if (!t.at || now < t.at) continue;
+      t.at = 0; const was = this.chosen[a.id] ?? '|'; this.chosen[a.id] = key; if (!keys) continue;
+      const [bag, held] = was.split('|'), out: string[] = [];
+      if (a.held && held !== a.held) out.push(`${itemName(a.held)} in hand.`);
+      if (b && bag !== String(b.id)) out.push(`${this.name(b)}, ${b.items.length ? `${this.has(b)}, ${b.open ? `open ${side(b.openDir)}` : 'closed'}` : 'empty'}, walking ${side(b.dir)}.`);
+      if (out.length) this.words.push(`${this.play.actors.length > 1 ? `Player ${a.id + 1}: ` : ''}${out.join(' ')}`);
+    }
+    // All that happened in one moment is said in one go, or the later words would wipe out the first.
+    if (this.words.length) { this.host.tell(this.words.join(' ')); this.words.length = 0; }
   }
 
   update() {
     const { play } = this, s = play.session, left = s.left, a = play.actors[0], running = play.flow !== 'ready' && !s.state.over;
-    this.layout();
+    this.layout(); this.choosing(performance.now());
     if (left > PANIC) { this.warned = false; this.letHimGo = false; }
     const panic = running && !play.noClock && left <= PANIC && !play.replaying, open = panic ? play.openBags : [];
     if (panic && !this.warned && !play.busy) { this.warned = true; this.host.tell('Ten seconds left.', true); }

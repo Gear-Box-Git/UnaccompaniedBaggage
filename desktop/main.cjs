@@ -10,10 +10,11 @@ if (!smoke && !app.requestSingleInstanceLock()) app.quit();
 
 app.whenReady().then(async () => {
   session.defaultSession.setPermissionRequestHandler((_, what, done) => done(what === 'fullscreen' || what === 'clipboard-sanitized-write' || what === 'clipboard-read'));
+  session.defaultSession.setPermissionCheckHandler((_, what) => what === 'fullscreen' || what === 'clipboard-sanitized-write' || what === 'clipboard-read');
   // Nothing in the game needs a network, so there isn't one.
   session.defaultSession.webRequest.onBeforeRequest({ urls: ['http://*/*', 'https://*/*', 'ws://*/*', 'wss://*/*'] }, (_, done) => done({ cancel: true }));
   if (process.platform !== 'darwin') Menu.setApplicationMenu(null);
-  const w = new BrowserWindow({ width: 1280, height: 720, minWidth: 800, minHeight: 450, backgroundColor: '#1d1a26', title: 'Unaccompanied Baggage', show: false, icon: path.join(__dirname, 'icon.png'), webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: !smoke } });
+  const w = new BrowserWindow({ width: 1280, height: 720, minWidth: 800, minHeight: 450, backgroundColor: '#1d1a26', title: 'Unaccompanied Baggage', show: false, icon: path.join(__dirname, 'icon.png'), webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: !smoke } });
   w.once('ready-to-show', () => { if (!smoke) w.maximize(); w.show(); });
   w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.webContents.on('will-navigate', (e) => e.preventDefault());

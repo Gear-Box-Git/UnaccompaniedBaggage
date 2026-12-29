@@ -23,7 +23,7 @@ export function doAction(play: Play, a: Actor, act: Doing, down: boolean, pad: b
     return true;
   }
   const n = /^item(\d)$/.exec(act);
-  if (n) { const k = play.shelf[Number(n[1]) - 1]; if (!k || play.spare(k, a) < 1) emit('ui', 'deny'); else give(play, a, k); return true; }
+  if (n) { const k = play.shelf[Number(n[1]) - 1]; if (!k || play.spare(k, a) < 1) { emit('ui', 'deny'); if (k) host.say('None left on the shelf.'); } else give(play, a, k); return true; }
   switch (act) {
     case 'left': play.steer(a, -1, 0); break;
     case 'right': play.steer(a, 1, 0); break;

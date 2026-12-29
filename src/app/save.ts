@@ -25,14 +25,16 @@ export interface Save {
   worn: Partial<Record<BagColour, string>>;
   /** Most gold tags whose stickers have been looked at, for the "new" dot. */
   admired: number;
+  /** How many times progress was erased. A copy with a lower count is from before, and is not brought back. */
+  erased: number;
   settings: Settings;
 }
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
-const KEY = 'unaccompanied-baggage', CUSTOM = 'unaccompanied-baggage-levels', /** The editor's own notes: half-built levels and which ones are solved. */ DRAFTS = 'unaccompanied-baggage-editor', MAX_CUSTOM = 100;
+const KEY = 'unaccompanied-baggage', CUSTOM = 'unaccompanied-baggage-levels', /** The editor's own notes: half-built levels and which ones are solved. */ DRAFTS = 'unaccompanied-baggage-editor', MAX_CUSTOM = 100, /** Ending of the key that keeps text the game could not read. */ DAMAGED = '-damaged';
 
 export const defaultSettings = (): Settings => ({ master: 0.8, music: 0.7, effects: 0.9, steps: 0.8, textSize: 1, contrast: 'auto', calm: 'auto', clock: true, rewind: 'hold', quality: 'high', bindings: defaultBindings() });
-export const freshSave = (): Save => ({ version: 1, levels: {}, last: '', seen: [], worn: {}, admired: 0, settings: defaultSettings() });
+export const freshSave = (): Save => ({ version: 1, levels: {}, last: '', seen: [], worn: {}, admired: 0, erased: 0, settings: defaultSettings() });
 export const noBest = (): Best => ({ passed: false, gold: false, home: 0, time: 0, goldTime: 0, hints: 0 });
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -52,7 +54,7 @@ export function cleanSave(raw: unknown): Save {
   if (typeof raw.last === 'string' && ID.test(raw.last)) out.last = raw.last;
   if (Array.isArray(raw.seen)) out.seen = SCENES.filter((s) => (raw.seen as unknown[]).includes(s));
   if (isObj(raw.worn)) for (const c of BAG_COLOURS) { const v = raw.worn[c]; if (typeof v === 'string' && ID.test(v)) out.worn[c] = v; }
-  out.admired = Math.floor(num(raw.admired, 0, 999, 0));
+  out.admired = Math.floor(num(raw.admired, 0, 999, 0)); out.erased = Math.floor(num(raw.erased, 0, 1e9, 0));
   if (isObj(raw.settings)) {
     const s = raw.settings, d = out.settings;
     for (const k of ['master', 'music', 'effects', 'steps'] as const) d[k] = num(s[k], 0, 1, d[k]);
@@ -72,34 +74,72 @@ export function browserStore(): Store | null {
   try { const s = window.localStorage; s.setItem(`${KEY}-test`, '1'); s.removeItem(`${KEY}-test`); return s; } catch { return null; }
 }
 
-/** Progress and settings. Every change goes straight to storage; a broken or missing store only means nothing is remembered. */
+const parse = (text: string | null): unknown => { try { return JSON.parse(text ?? 'null'); } catch { return undefined; } };
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const least = (a: number, b: number) => (a > 0 && b > 0 ? Math.min(a, b) : a || b);
+/** The better half of each. */
+const bestOf = (a: Best, b: Best): Best => ({ passed: a.passed || b.passed, gold: a.gold || b.gold, home: Math.max(a.home, b.home), time: least(a.time, b.time), goldTime: least(a.goldTime, b.goldTime), hints: Math.max(a.hints, b.hints) });
+/** Takes over whatever they changed since `was` and we did not. */
+function adopt<T extends object>(mine: T, was: T, theirs: T, keys: readonly (keyof T)[]) { for (const k of keys) if (same(mine[k], was[k])) mine[k] = theirs[k]; }
+
+/**
+ * Progress and settings. Every change goes straight to storage; a broken or missing store only means nothing is remembered.
+ * The game may be open twice, so what the other one stored is taken in before anything is written.
+ */
 export class Saves {
   data: Save;
-  constructor(private readonly store: Store | null) { this.data = cleanSave(this.read(KEY)); }
+  /** The stored text this copy last read or wrote. */
+  private text: string | null;
+  constructor(private readonly store: Store | null) { this.text = this.get(KEY); this.data = cleanSave(this.readable(KEY, this.text)); }
   get remembers() { return this.store !== null; }
-  private read(k: string): unknown { try { return JSON.parse(this.store?.getItem(k) ?? 'null'); } catch { return null; } }
-  private put(k: string, v: unknown): boolean { try { this.store?.setItem(k, JSON.stringify(v)); return this.store !== null; } catch { return false; } }
-  write() { return this.put(KEY, this.data); }
+  private get(k: string): string | null { try { return this.store?.getItem(k) ?? null; } catch { return null; } }
+  private set(k: string, text: string): boolean { try { this.store?.setItem(k, text); return this.store !== null; } catch { return false; } }
+  /** Reads stored text. What makes no sense is put aside first, because the next write would lose it for good. */
+  private readable(k: string, text: string | null): unknown {
+    const v = parse(text);
+    if (text && v !== null && (k === CUSTOM ? !Array.isArray(v) : !isObj(v))) this.set(k + DAMAGED, text);
+    return v;
+  }
+  /** Takes in what another tab has stored since. Returns true if there was anything. */
+  refresh(): boolean {
+    const text = this.get(KEY);
+    if (text === null || text === this.text) return false;
+    const raw = this.readable(KEY, text), was = cleanSave(parse(this.text)), mine = this.data; this.text = text;
+    if (!isObj(raw)) return false;
+    const theirs = cleanSave(raw), S = mine.settings, T = theirs.settings;
+    adopt(S, was.settings, T, (Object.keys(T) as (keyof Settings)[]).filter((k) => k !== 'bindings'));
+    if (same(S.bindings, was.settings.bindings)) Object.assign(S.bindings, T.bindings);
+    if (theirs.erased > mine.erased) { const { settings: _, ...rest } = theirs; Object.assign(mine, rest); } else if (theirs.erased === mine.erased) {
+      for (const [id, b] of Object.entries(theirs.levels)) mine.levels[id] = bestOf(this.best(id), b);
+      mine.seen = SCENES.filter((s) => mine.seen.includes(s) || theirs.seen.includes(s)); mine.admired = Math.max(mine.admired, theirs.admired);
+      adopt(mine, was, theirs, ['last']); adopt(mine.worn, was.worn, theirs.worn, BAG_COLOURS);
+    }
+    return true;
+  }
+  /** Whether a change to this key in storage is about progress or settings. Null means everything. */
+  concerns(key: string | null) { return key === null || key === KEY; }
+  write() { this.refresh(); const text = JSON.stringify(this.data); if (!this.set(KEY, text)) return false; this.text = text; return true; }
 
   best(id: string): Best { return this.data.levels[id] ?? noBest(); }
-  /** Keeps the best of everything. Returns what was better than before. */
-  result(id: string, r: { passed: boolean; gold: boolean; home: number; seconds: number }): { firstPass: boolean; firstGold: boolean; faster: boolean } {
+  /** Keeps the best of everything. Returns whether it was the quickest yet. */
+  result(id: string, r: { passed: boolean; gold: boolean; home: number; seconds: number }): { faster: boolean } {
+    this.refresh();
     const b = this.best(id), was = r.gold ? b.goldTime : b.time, t = Math.max(0.01, r.seconds);
-    const news = { firstPass: r.passed && !b.passed, firstGold: r.gold && !b.gold, faster: r.passed && was > 0 && t < was };
-    const quick = (old: number) => (old > 0 ? Math.min(old, t) : t);
-    this.data.levels[id] = { ...b, passed: b.passed || r.passed, gold: b.gold || r.gold, home: Math.max(b.home, r.home), time: r.passed ? quick(b.time) : b.time, goldTime: r.gold ? quick(b.goldTime) : b.goldTime };
+    this.data.levels[id] = bestOf(b, { passed: r.passed, gold: r.gold, home: r.home, time: r.passed ? t : 0, goldTime: r.gold ? t : 0, hints: 0 });
     this.write();
-    return news;
+    return { faster: r.passed && was > 0 && t < was };
   }
-  hint(id: string, n: number) { const b = this.best(id); if (n > b.hints) { this.data.levels[id] = { ...b, hints: Math.min(3, n) }; this.write(); } }
-  saw(s: SceneId) { if (!this.data.seen.includes(s)) { this.data.seen.push(s); this.write(); } }
+  hint(id: string, n: number) { this.refresh(); const b = this.best(id); if (n > b.hints) { this.data.levels[id] = { ...b, hints: Math.min(3, n) }; this.write(); } }
+  saw(s: SceneId) { this.refresh(); if (!this.data.seen.includes(s)) { this.data.seen.push(s); this.write(); } }
   /** Forgets progress and the editor's notes, but keeps settings and finished levels the player has made. */
-  erase() { this.data = { ...freshSave(), settings: this.data.settings }; this.write(); try { this.store?.removeItem(DRAFTS); } catch { /* storage is blocked, so there is nothing to forget */ } }
+  erase() { this.refresh(); this.data = { ...freshSave(), settings: this.data.settings, erased: this.data.erased + 1 }; this.write(); try { this.store?.removeItem(DRAFTS); } catch { /* storage is blocked, so there is nothing to forget */ } }
 
   /** Levels made in the editor, newest first. Anything damaged is left out. */
   custom(): LevelDef[] {
-    const raw = this.read(CUSTOM);
-    return Array.isArray(raw) ? raw.slice(0, MAX_CUSTOM).flatMap((r) => parseLevel(r).level ?? []) : [];
+    const text = this.get(CUSTOM), raw = this.readable(CUSTOM, text); if (!Array.isArray(raw)) return [];
+    const good = raw.slice(0, MAX_CUSTOM).flatMap((r) => parseLevel(r).level ?? []);
+    if (good.length < raw.length) this.set(CUSTOM + DAMAGED, text!);
+    return good;
   }
-  keepCustom(levels: LevelDef[]) { return this.put(CUSTOM, levels.slice(0, MAX_CUSTOM)); }
+  keepCustom(levels: LevelDef[]) { return this.set(CUSTOM, JSON.stringify(levels.slice(0, MAX_CUSTOM))); }
 }

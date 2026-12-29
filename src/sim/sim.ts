@@ -199,11 +199,12 @@ export const riderOf = (S: SimState, o: Bag) => S.bags.find((b) => b.phase === '
 function duckRoom(S: SimState, o: Bag, b: Bag) {
   return o.phase === 'float' && active(o, 'duck') && !BAG[o.kind].heavy && !BAG[b.kind].heavy && !riderOf(S, o);
 }
-function waterAt(L: Level, S: SimState, x: number): { surface: number; current: number; i: number } | null {
+/** The water at x that somebody at height y could touch: raised tanks can be walked under. */
+function waterAt(L: Level, S: SimState, x: number, y = Infinity): { surface: number; current: number; i: number } | null {
   const ws = L.def.water;
   if (ws) for (let i = 0; i < ws.length; i++) {
     const w = ws[i];
-    if (x >= w.x * SUB && x <= (w.x + w.w) * SUB) return { surface: surfaceAt(L, i, S.tick), current: Math.round(((w.current ?? 0) * SUB) / TPS), i };
+    if (x >= w.x * SUB && x <= (w.x + w.w) * SUB && (w.bottom === undefined || y >= w.bottom * SUB)) return { surface: surfaceAt(L, i, S.tick), current: Math.round(((w.current ?? 0) * SUB) / TPS), i };
   }
   return null;
 }
@@ -316,7 +317,7 @@ class World {
     for (let d = SUB / 2; d <= T.duckHop; d += 100) {
       const x = b.x + dir * d;
       if (groundAt(L, S, x, b.y + NEAR, b.y - NEAR) || columnBlocked(L, S, col(x), b.y + 50, b.y + 500, false)) continue;
-      const w = waterAt(L, S, x);
+      const w = waterAt(L, S, x, b.y);
       if (!w || w.surface > b.y + T.stepUp || w.surface < b.y - 3 * SUB || groundAt(L, S, x, b.y, w.surface)) return;
       const edge = dir > 0 ? col(x) * SUB : (col(x) + 1) * SUB;
       const dx = edge + dir * (T.duckHalf + NEAR) - b.x;
@@ -412,15 +413,18 @@ class World {
     this.emit('spawn', b);
   }
 
+  /** A ladder comes down when its owner is moved off his spot. */
+  dragged(b: Bag, x0: number) { if (b.ladder && b.ladder.mode !== 'flop' && b.x !== x0) b.ladder = { mode: 'flop', dir: b.openDir }; }
+
   /** An open bag on the ground braces and stays put, unless wind catches his umbrella. */
   stand(b: Bag) {
     const { L, S } = this;
     const little = b.kind === 'little';
-    if (active(b, 'umbrella')) moveX(L, S, b, windAt(L, S, b.x, b.y, b.id));
+    if (active(b, 'umbrella')) { const x0 = b.x; moveX(L, S, b, windAt(L, S, b.x, b.y, b.id)); this.dragged(b, x0); }
     const g = groundAt(L, S, b.x, b.y + NEAR, b.y - NEAR, little);
     if (!g) { this.fall(b); return; }
     b.on = g.block;
-    const w = waterAt(L, S, b.x);
+    const w = waterAt(L, S, b.x, b.y);
     if (!w) return;
     if (active(b, 'duck') && w.surface + T.duckDeck > b.y + NEAR) { b.phase = 'float'; b.y = w.surface + T.duckDeck; b.timer = 0; this.emit('float', b); }
     else if (w.surface >= b.y + 400) this.lose(b, 'water');
@@ -452,7 +456,7 @@ class World {
     const here = groundAt(L, S, b.x, b.y + NEAR, b.y - NEAR, little);
     if (!here) { this.fall(b); return; }
     b.on = here.block;
-    const w = waterAt(L, S, b.x);
+    const w = waterAt(L, S, b.x, b.y);
     if (w && w.surface >= b.y + 400) { this.lose(b, 'water'); return; }
 
     let pace = k.speed;
@@ -565,7 +569,7 @@ class World {
     }
     // Crossing on to a ledge with his feet a hair below its top still counts as landing on it.
     const r = col(y0), lip = (r + 1) * SUB, clip = lip - y0 <= 50 && solidCell(L, S, col(b.x), r, little) && !solidCell(L, S, col(b.x), r + 1, little);
-    const g = groundAt(L, S, b.x, clip ? lip : y0, b.y, little), w = waterAt(L, S, b.x);
+    const g = groundAt(L, S, b.x, clip ? lip : y0, b.y, little), w = waterAt(L, S, b.x, b.y);
     if (w && active(b, 'duck') && b.y <= w.surface + T.duckDeck && (!g || g.y < w.surface + T.duckDeck)) {
       b.phase = 'float'; b.y = w.surface + T.duckDeck; b.vy = 0; b.peak = b.y; b.thrown = null; b.timer = DWELL;
       this.emit('float', b); return;
@@ -580,7 +584,7 @@ class World {
   }
 
   float(b: Bag) {
-    const { L, S } = this, w = waterAt(L, S, b.x);
+    const { L, S } = this, w = waterAt(L, S, b.x, b.y);
     if (!active(b, 'duck') || !w) { this.fall(b); return; }
     const rider = riderOf(S, b), tall = BAG[b.kind].height;
     let y = w.surface + T.duckDeck;
@@ -625,7 +629,7 @@ class World {
         const to = groundAt(L, S, b.x, b.y, b.y + b.vy, false, i);
         if (to) { b.y = to.y; b.vy = 0; this.emit('blockland', null, { x: b.x, y: b.y }); } else b.y = Math.max(-4 * SUB, b.y + b.vy);
       }
-      if (b.x !== x0 || b.y !== y0) for (const p of S.bags) if (p.on === i && p.phase === 'walk') { moveX(L, S, p, b.x - x0); p.y += b.y - y0; }
+      if (b.x !== x0 || b.y !== y0) for (const p of S.bags) if (p.on === i && p.phase === 'walk') { const px = p.x; moveX(L, S, p, b.x - x0); p.y += b.y - y0; this.dragged(p, px); }
     });
   }
   roll(b: Block, i: number, v: number) {

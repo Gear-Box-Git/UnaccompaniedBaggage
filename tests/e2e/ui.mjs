@@ -1,6 +1,6 @@
 /**
  * Drives the real interface in a browser: mouse, keyboard, gamepad, touch and two players.
- *   node tests/e2e/ui.mjs [--url http://localhost:5202/] [--shots folder] [--only mouse,keys,pad,touch,two,missed,settings,first,editor,file,room,shots]
+ *   node tests/e2e/ui.mjs [--url http://localhost:5202/] [--shots folder] [--only mouse,keys,pad,touch,two,missed,settings,first,time,journey,unplug,spoken,editor,file,room,shots]
  * Without --url it starts its own server. Exits non-zero if anything is wrong.
  */
 import { spawn, spawnSync } from 'node:child_process';
@@ -191,6 +191,63 @@ const tests = {
     await g.until('!document.querySelector(".curtain.on")'); await page.keyboard.press('Space'); await g.until('ub.play.state.tick > 30'); await g.get('window.dispatchEvent(new Event("blur"))'); ok('looking away pauses', (await g.state()).flow === 'pause');
     await page.keyboard.press('KeyH'); ok('hints open', (await g.screen()) === 'hints'); for (let i = 0; i < 3; i++) await page.locator('.hints .big.gold').click(); ok('three hints, then the answer', await page.locator('.hints button:has-text("Watch it done")').isVisible());
     await page.locator('.hints button:has-text("Watch it done")').click(); await g.until('ub.play.replaying && ub.play.state.tick > 60'); await page.keyboard.press('KeyF'); await g.until('!ub.play.replaying'); ok('after watching it is your turn, with nothing won', (await g.state()).flow === 'ready' && await g.get('!ub.shell.saves.best("checkin-1").passed'));
+    await g.close();
+  },
+  /** Every way of moving time lets go when attention goes elsewhere. */
+  async time() {
+    const g = await open({ query: '' }), { page } = g, at = async (t) => { await g.get(`ub.go("play", "belts-2"); ub.jump(${t})`); await page.waitForTimeout(60); }, blur = () => g.get('window.dispatchEvent(new Event("blur"))'), still = async () => { const a = (await g.state()).tick; await page.waitForTimeout(400); return !(await g.get('ub.play.busy')) && (await g.state()).tick === a; };
+    await at(20); await g.get('document.querySelector(".rew").focus({ focusVisible: true })'); await page.keyboard.down('Space'); await page.waitForTimeout(300); ok('Space holds the focused rewind button', await g.get('ub.play.rewinding')); await blur(); ok('looking away lets go of it', await still()); await page.locator('.tc.main').click(); ok('and Play plays', (await g.state()).flow === 'play'); await page.keyboard.up('Space');
+    await at(20); const r = await page.locator('.rew').boundingBox(); await page.mouse.move(r.x + 20, r.y + 20); await page.mouse.down(); await page.waitForTimeout(200); ok('the mouse holds it', await g.get('ub.play.rewinding')); await page.keyboard.press('Escape'); ok('the menu stops a held rewind', (await g.screen()) === 'pause' && await still()); await page.mouse.up(); await page.keyboard.press('Escape');
+    await at(20); const bar = await page.locator('.timebar').boundingBox(); await page.mouse.move(bar.x + bar.width * 0.3, bar.y + bar.height / 2); await page.mouse.down(); await page.waitForTimeout(80); await blur(); ok('and a drag of the time bar', await still()); await page.mouse.up();
+    await g.get('ub.shell.saves.data.settings.rewind = "toggle"'); await at(20); await page.keyboard.press('KeyR'); await page.waitForTimeout(200); ok('one press rewinds', await g.get('ub.play.rewinding')); await page.keyboard.press('Escape'); ok('the menu stops that too', (await g.screen()) === 'pause' && await still()); await page.keyboard.press('Escape');
+    await at(2); await page.keyboard.press('KeyR'); await g.until('ub.play.state.tick === 0'); await page.waitForTimeout(100); ok('at the start it stops by itself', await g.get('!ub.play.busy && ub.play.flow === "ready"')); await page.keyboard.press('Space'); await page.waitForTimeout(200); ok('and Space plays', (await g.state()).flow === 'play');
+    // With the clock off, an answer still ends when the real flight would have left.
+    await g.get('ub.go("title"); ub.shell.saves.data.settings.clock = false; ub.shell.saves.data.levels["belts-2"] = { passed: false, gold: false, home: 0, time: 0, goldTime: 0, hints: 3 }; ub.go("play", "belts-2"); ub.go("hints")');
+    const ms = await g.get('(() => { const t = performance.now(); [...document.querySelectorAll(".hints button")].find((b) => /Watch/.test(b.innerText)).click(); return performance.now() - t; })()'); ok(`an answer starts at once with the clock off (${ms | 0} ms)`, ms < 1500 && await g.get('ub.play.replaying'));
+    const real = await g.get('ub.play.level.def.time * 60'); ok('and keeps the real time', (await g.get('ub.play.level.timeTicks')) === real); await g.get('ub.play.fast = true'); await g.until('!ub.play.replaying'); ok('then the flight waits again', await g.get(`ub.play.level.timeTicks > ${real} * 10 && ub.play.flow === "ready"`));
+    await g.close();
+  },
+  /** Scenes play once each, none is lost, and two tabs do not undo each other. */
+  async journey() {
+    const save = { ...passed, seen: ['intro'] }, g = await open({ save, query: '' }), { page } = g;
+    const watch = () => g.get('(() => { window.log = []; const f = ub.shell.scene.bind(ub.shell); ub.shell.scene = (i) => { log.push(i); return f(i); }; })()'), skip = async () => { await page.waitForTimeout(1000); await page.keyboard.press('Space'); }, clear = () => g.until('!document.querySelector(".curtain.on")');
+    await watch(); await g.get('ub.go("play", "checkin-1"); ub.jump(9999)'); await g.until('ub.screen() === "results"'); await page.waitForTimeout(500);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(60); await page.keyboard.press('Escape'); await g.until('ub.screen() === "scene"'); await page.waitForTimeout(600); ok('Escape twice starts one scene', (await g.get('log.join()')) === 'checkin' && (await page.locator('.layer.scene').count()) === 1);
+    await skip(); await g.until('ub.screen() === "area"'); ok('and one skip ends it', (await page.locator('.layer.scene').count()) === 0); await clear();
+    await g.get('ub.shell.saves.data.seen = ["intro"]; localStorage.setItem("unaccompanied-baggage", JSON.stringify(ub.shell.saves.data))');
+    for (const b of ['Continue', 'Departures']) {
+      await g.get('localStorage.setItem("unaccompanied-baggage", JSON.stringify({ ...JSON.parse(localStorage.getItem("unaccompanied-baggage")), seen: ["intro"] }))'); await page.reload(); await page.waitForFunction('window.ub'); await watch();
+      await page.locator(`.title button:has-text("${b}")`).first().dblclick(); await g.until('ub.screen() === "scene"'); await skip(); await g.until(`ub.screen() === "${b === 'Continue' ? 'play' : 'board'}"`); ok(`${b} first shows a scene that was missed`, (await g.get('log.join()')) === 'checkin'); await clear();
+    }
+    await g.get('ub.go("title")'); const other = await g.ctx.newPage(); await other.goto(url); await other.waitForFunction('window.ub');
+    await other.evaluate('ub.shell.saves.result("belts-1", { passed: true, gold: true, home: 6, seconds: 30 }); ub.shell.saves.data.settings.textSize = 1.2; ub.shell.saves.write()'); await g.until('ub.shell.saves.best("belts-1").gold'); ok('a second tab is heard at once', await g.get('document.documentElement.style.getPropertyValue("--scale") === "1.2"'));
+    await g.get('ub.shell.saves.result("belts-3", { passed: true, gold: false, home: 5, seconds: 30 })'); const l = await other.evaluate('JSON.parse(localStorage.getItem("unaccompanied-baggage")).levels'); ok('and both keep what they won', l['belts-1'].gold && l['belts-3'].passed && l['checkin-1'].passed);
+    await other.close(); await g.close();
+  },
+  async unplug() {
+    const g = await open({ pad: true }), { page } = g, frames = () => page.waitForTimeout(250);
+    await g.get('ub.go("play", "belts-2"); window.pad.buttons[7] = { pressed: true, value: 1 }'); await frames(); ok('the right trigger runs fast', await g.get('ub.play.fast')); await g.get('window.old = navigator.getGamepads; navigator.getGamepads = () => [null, null, null, null]'); await frames(); ok('pulling the pad out stops that', !(await g.get('ub.play.fast')));
+    await g.get('window.pad.buttons[7] = { pressed: false, value: 0 }; navigator.getGamepads = old; ub.go("two", "belts-2"); ub.jump(12); ub.play.actors[1].bag = ub.play.state.bags.find((b) => b.items.length && b.phase !== "queue" && b.phase !== "home").id'); await frames(); await g.get('window.pad.axes[2] = 1'); await frames(); ok('player 2 aims', (await g.get('ub.play.actors[1].aim')) === 1);
+    await g.get('navigator.getGamepads = () => [null, null, null, null]'); await frames(); ok('and lets go when the pad is gone', await g.get('ub.play.actors.every((a) => a.aim === 0)'));
+    // Two pads, and the first is pulled out: only what it held is let go.
+    await g.get('(() => { const two = { ...window.pad, index: 1, axes: [0, 0, 0, 0], buttons: window.pad.buttons.map(() => ({ pressed: false, value: 0 })) }; window.pad.axes = [0, 0, 0, 0]; window.two = two; navigator.getGamepads = () => [window.pad, two, null, null]; const b = ub.play.state.bags.find((q) => q.items.length && q.phase !== "queue" && q.phase !== "home").id; ub.play.actors.forEach((a) => (a.bag = b)); })()'); await frames(); await g.get('window.pad.axes[2] = 1; window.two.axes[2] = -1'); await frames(); ok('two pads aim for two players', (await g.get('ub.play.actors.map((a) => a.aim).join()')) === '1,-1');
+    await g.get('navigator.getGamepads = () => [null, window.two, null, null]'); await frames(); ok('pulling out the first leaves the second alone', (await g.get('ub.play.actors.map((a) => a.aim).join()')) === '0,-1');
+    await g.close();
+  },
+  /** What a screen reader hears, and words that fit the device. */
+  async spoken() {
+    const g = await open(), { page } = g; await g.get('ub.go("play", "belts-2"); ub.jump(6); ub.play.restart()'); await page.waitForTimeout(400);
+    await g.get('(() => { window.said = []; for (const e of document.querySelectorAll(".sr")) new MutationObserver(() => said.push(e.textContent)).observe(e, { childList: true, characterData: true, subtree: true }); })()'); const heard = async (n = 450) => { await page.waitForTimeout(n); return g.get('said.splice(0).join(" / ")'); };
+    await page.keyboard.press('Space'); await g.when('b[1].phase === "walk"', () => page.keyboard.press('Space')); await heard();
+    await page.keyboard.press('ArrowRight'); let t = await heard(); ok(`the chosen bag is named: ${t}`, /^(blue|red|purple|cream|pink|orange|yellow|teal) (little )?(bag|briefcase|trunk) \d+, empty, walking (left|right)\.$/.test(t));
+    await page.keyboard.press('KeyD'); t = await heard(); ok(`a refusal says why: ${t}`, t === 'He is empty. Give him something first.');
+    const n = (await g.get('ub.play.actors[0].bag')) + 1; await page.keyboard.press('Digit1'); t = await heard(); ok(`packing: ${t}`, t === `Bag ${n} has the ladder.`); await page.keyboard.press('KeyD'); t = await heard(); ok(`opening: ${t}`, t === `Bag ${n} open, right.`); await page.keyboard.press('KeyS'); t = await heard(); ok(`closing: ${t}`, t === `Bag ${n} closed.`);
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight'); t = await g.get('said.length'); await heard(); ok(`running along the bags is quiet until it stops (${t})`, t <= 1);
+    await page.keyboard.press('Escape'); const how = () => page.locator('.pause .how').innerText(); ok('with keys, the menu does not speak of a mouse', !/drag|click|flick/i.test(await how())); if (shots) await page.screenshot({ path: `${shots}/pause-keys.png` });
+    await page.mouse.move(300, 300); await page.mouse.move(340, 320); await page.waitForTimeout(60); ok('and with the mouse it does', /Drag[^]*Flick[^]*Click/.test(await how())); await page.keyboard.press('Escape');
+    // Trying out a home-made level: hints, but no answer to promise and nothing for the save.
+    const before = await g.get('localStorage.getItem("unaccompanied-baggage")'); await g.get('ub.shell.load({ ...structuredClone(ub.play.level.def), id: "my-own", hints: ["One", "Two", "Three"] }, "test"); ub.shell.showHints()'); await page.locator('.hints .big.gold').click();
+    ok('a trial shows hints and promises no answer', (await page.locator('.hints li.on').count()) === 1 && !/watch/i.test(await page.locator('.hints').innerText())); await g.get('ub.shell.saves.write()'); ok('and leaves the save alone', (await g.get('localStorage.getItem("unaccompanied-baggage")')) === before && !(await g.get('"my-own" in ub.shell.saves.data.levels')));
     await g.close();
   },
   async editor() {

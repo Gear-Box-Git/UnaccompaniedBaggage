@@ -84,15 +84,16 @@ export function missedScreen(s: Session, need: number, hold: boolean, on: Result
 export function pauseScreen(name: string, area: string, on: { resume(): void; again(): void; hints(): void; settings(): void; leave(): void; leaveName: string }, controls: [string, string][]): HTMLElement {
   return h('section.panel.pause', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Paused' }, h('div.half', null, h('h1', { tabindex: '-1' }, name), h('p.sum', null, area),
     button('Carry on', on.resume, { cls: 'gold', ic: 'play', first: true }), button('Start again', on.again, { ic: 'restart' }), button('Hints', on.hints, { ic: 'hint' }), button('Settings', on.settings, { ic: 'gear' }), button(on.leaveName, on.leave, { ic: 'plane' })),
-  h('div.half.how', null, h('h2', null, 'How to'), h('dl', null, ...controls.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)]))));
+  h('div.half.how', null, h('h2', null, 'How to'), howTo(controls)));
 }
+export const howTo = (controls: [string, string][]) => h('dl', null, ...controls.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)]));
 
-export function hintScreen(l: LevelDef, shown: number, canWatch: boolean, on: { more(): void; watch(): void; close(): void }): HTMLElement {
-  const all = l.hints ?? [], left = all.length - shown;
+export function hintScreen(l: LevelDef, shown: number, answer: 'now' | 'later' | 'never', on: { more(): void; watch(): void; close(): void }): HTMLElement {
+  const all = l.hints ?? [], left = all.length - shown, canWatch = answer === 'now';
   return h('section.panel.hints', { role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Hints' }, h('h1', { tabindex: '-1' }, 'Hints'),
     all.length ? h('ol', null, ...all.map((t, i) => h('li', { class: i < shown ? 'on' : '' }, i < shown ? t : i === shown ? 'Ready when you are' : ''))) : h('p.sum', null, 'No hints for this flight.'),
     h('div.acts', null, left > 0 ? button(shown ? 'One more' : 'Show the first', on.more, { cls: 'gold', ic: 'hint', first: true }) : null, canWatch ? button('Watch it done', on.watch, { ic: 'eye' }) : null, button('Back to it', on.close, { ic: 'play', first: left <= 0, cls: left > 0 ? 'white' : 'gold' })),
-    all.length && !canWatch ? h('p.note', null, 'Hints are free. After the third you can watch it done.') : null);
+    all.length && !canWatch ? h('p.note', null, answer === 'later' ? 'Hints are free. After the last one you can watch it done.' : 'Hints are free.') : null);
 }
 
 export function stickersScreen(saves: Saves, gold: number, back: () => void, changed: () => void): HTMLElement {

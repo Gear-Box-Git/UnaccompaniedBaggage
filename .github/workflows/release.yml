@@ -1,0 +1,67 @@
+name: Release
+# Pushing a tag such as v1.0.0 builds every download, publishes them with checksums,
+# then downloads each one from the release page and plays it on its own system.
+on:
+  push: { tags: ['v*'] }
+  workflow_dispatch:
+    inputs: { tag: { description: 'Existing tag to build', required: true } }
+permissions: { contents: write }
+env: { TAG: "${{ inputs.tag || github.ref_name }}", GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+jobs:
+  build:
+    strategy:
+      matrix:
+        include: [{ os: ubuntu-latest, what: web }, { os: ubuntu-latest, what: desktop }, { os: windows-latest, what: desktop }, { os: macos-latest, what: desktop }]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ env.TAG }}" }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck && npm test && npm run build
+        shell: bash
+      - name: The tag must match package.json
+        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+        shell: bash
+      - run: node tools/package.mjs ${{ matrix.what }}
+      - uses: actions/upload-artifact@v4
+        with: { name: "files-${{ matrix.os }}-${{ matrix.what }}", path: release/*.zip, compression-level: 0 }
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ env.TAG }}" }
+      - uses: actions/download-artifact@v4
+        with: { path: release, merge-multiple: true }
+      - run: cd release && sha256sum *.zip | tee SHA256SUMS.txt
+      - name: Notes from the changelog
+        run: awk -v v="${TAG#v}" '$0 ~ "^## \\[?" v "([^0-9.-]|$)" {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md && test -s notes.md
+      - run: gh release create "$TAG" release/* --title "Unaccompanied Baggage ${TAG#v}" --notes-file notes.md --verify-tag $(case "$TAG" in *-*|v0.*) echo --prerelease;; esac)
+  verify:
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{ os: ubuntu-latest, file: web }, { os: ubuntu-latest, file: linux-x64 }, { os: windows-latest, file: windows-x64 }, { os: macos-latest, file: macos-arm64 }]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ env.TAG }}" }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - name: Download from the release page
+        run: |
+          mkdir get && cd get && gh release download "$TAG" -p "*-${{ matrix.file }}.zip" -p SHA256SUMS.txt
+          want=$(grep -- "-${{ matrix.file }}.zip" SHA256SUMS.txt | cut -d' ' -f1); have=$( (sha256sum *.zip 2>/dev/null || shasum -a 256 *.zip) | cut -d' ' -f1); test "$want" = "$have"
+        shell: bash
+      - if: matrix.file == 'web'
+        run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tools/smoke.mjs get/*.zip out/smoke
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "verify-${{ matrix.file }}", path: out/smoke }

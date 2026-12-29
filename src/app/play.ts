@@ -1,4 +1,5 @@
 import { bankAt, inPlay, lostCount, slotsFree } from '../sim/sim';
+import { runScript } from '../sim/script';
 import { Session, type LogEntry } from '../sim/session';
 import type { Level } from '../sim/level';
 import { ITEM_KINDS, TPS, type Bag, type Command, type Dir, type ItemKind, type SimEvent } from '../sim/types';
@@ -18,6 +19,7 @@ export interface Actor {
   at: { x: number; y: number } | null;
 }
 export const ACTOR_COLOURS = [0xffd21f, 0x3ee0ff];
+const NO_CLOCK = 36000 * TPS;
 /** Rewinding starts gently and gathers speed: 1.5x at first, 16x after about four seconds. */
 const rewindSpeed = (held: number) => Math.min(16, 1.5 * Math.exp(held * 0.58));
 
@@ -45,8 +47,11 @@ export class Play {
   onOrder: (c: Command) => void = () => {};
   /** Recorded orders being shown back, if this is a demonstration. No orders can be given during one. */
   private replay: LogEntry[] | null = null;
+  /** How long the flight really waits. */
+  private readonly realTicks: number;
 
   constructor(readonly level: Level, readonly view: GameView, players = 1, /** The flight waits: no clock is shown. */ public noClock = false) {
+    this.realTicks = level.timeTicks; this.setClock(!noClock);
     this.session = new Session(level);
     this.shelf = ITEM_KINDS.filter((k) => (level.def.shelf[k] ?? 0) > 0);
     for (let i = 0; i < players; i++) this.actors.push({ id: i, colour: ACTOR_COLOURS[i], bag: -1, held: null, aim: 0, at: null });
@@ -55,6 +60,10 @@ export class Play {
   get state() { return this.session.state; }
 
   /* ---- time ---- */
+  /** With the clock off the flight waits, except while an answer is shown: those were written against the real time. */
+  setClock(on: boolean) { this.noClock = !on; this.level.timeTicks = on || this.replay ? this.realTicks : NO_CLOCK; }
+  /** The orders of a written answer, worked out with the real flight time. */
+  answer(which: 'gold' | 'ordinary'): LogEntry[] { return runScript({ ...this.level, timeTicks: this.realTicks }, this.level.def.solutions?.[which] ?? []).log; }
   start() { if (this.flow === 'ready') { this.flow = 'play'; emit('ui', 'resume'); } }
   togglePause() {
     if (this.busy) return;
@@ -74,6 +83,9 @@ export class Play {
     // Letting go leaves time stopped, so there is a moment to think.
     else this.settle();
   }
+  /** Lets go of time, however it was being moved. A rewind that runs by itself goes straight to where it was heading. */
+  letGo() { this.holdRewind(false); this.scrubEnd(); if (this.fly) this.land(this.fly); }
+  private land(f: { to: number; keep: Command[] }) { this.session.rewindTo(f.to); f.keep.forEach((c) => this.session.order(c)); this.fly = null; this.settle(); }
   private settle() { this.ended = false; this.flow = this.state.tick === 0 ? 'ready' : 'pause'; this.actors.forEach((a) => (a.aim = 0)); }
   /** Rewinds by itself to a moment and stops there. */
   rewindTo(tick: number, keep: Command[] = []) {
@@ -84,7 +96,7 @@ export class Play {
   }
   undo() {
     const last = this.session.log.at(-1);
-    if (!last || this.replay || this.busy) { emit('ui', 'deny'); return; }
+    if (!last || this.replay || this.busy) { if (!last) this.onDeny('Nothing to undo yet.', -1); emit('ui', 'deny'); return; }
     // Orders given at the same moment, while paused, are undone one by one.
     this.rewindTo(last.tick, this.session.log.filter((l) => l !== last && l.tick === last.tick).map((l) => l.cmd)); emit('ui', 'back');
   }
@@ -105,8 +117,8 @@ export class Play {
   }
   scrubEnd() { if (!this.scrubbing) return; this.scrubbing = false; this.settle(); if (this.state.over) { this.ended = false; this.flow = 'over'; } }
 
-  restart() { this.session.restart(); this.ended = false; this.flow = 'ready'; this.fast = false; this.fly = null; this.future = null; this.rewinding = this.scrubbing = false; this.replay = null; this.view.crowd.reset(); this.view.fx.clearAll(); this.actors.forEach((a) => { a.bag = -1; a.held = null; a.aim = 0; }); }
-  playBack(log: LogEntry[]) { this.restart(); this.replay = log.slice(); this.flow = 'play'; }
+  restart() { this.session.restart(); this.ended = false; this.flow = 'ready'; this.fast = false; this.fly = null; this.future = null; this.rewinding = this.scrubbing = false; this.replay = null; this.setClock(!this.noClock); this.view.crowd.reset(); this.view.fx.clearAll(); this.actors.forEach((a) => { a.bag = -1; a.held = null; a.aim = 0; }); }
+  playBack(log: LogEntry[]) { this.restart(); this.replay = log.slice(); this.setClock(!this.noClock); this.flow = 'play'; }
   get replaying() { return this.replay !== null; }
 
   frame(dt: number, now: number) {
@@ -115,9 +127,9 @@ export class Play {
     if (this.fly) {
       const f = this.fly; f.t = Math.min(1, f.t + dt / f.dur);
       const k = f.t < 0.5 ? 2 * f.t * f.t : 1 - (2 - 2 * f.t) ** 2 / 2, to = f.t >= 1 ? f.to : Math.max(f.to, Math.round(f.from + (f.to - f.from) * k));
-      if (to < s.state.tick || f.t >= 1) s.rewindTo(to);
+      if (f.t < 1 && to < s.state.tick) s.rewindTo(to);
       this.flow = 'pause'; rate = -6;
-      if (f.t >= 1) { f.keep.forEach((c) => s.order(c)); this.fly = null; this.settle(); }
+      if (f.t >= 1) this.land(f);
     } else if (this.scrubbing) this.flow = 'pause';
     else if (this.rewinding) {
       this.rewindFor += dt;
@@ -125,6 +137,8 @@ export class Play {
       this.carry += Math.min(dt, 0.1) * TPS * sp; const n = Math.floor(this.carry); this.carry -= n;
       if (n && s.state.tick > 0) s.rewind(n);
       this.ended = false; rate = s.state.tick > 0 ? -sp : 0; this.flow = 'pause';
+      // There is nothing before the start, so the button has done its work.
+      if (s.state.tick === 0) this.holdRewind(false);
     } else if (this.flow === 'play' || this.flow === 'fast') {
       if (this.state.tick === 0 && this.carry > 1) this.carry = 0;
       rate = this.fast ? 4 : 1; this.future = null;
@@ -172,7 +186,7 @@ export class Play {
     const b = this.state.bags[id];
     if (!b || this.busy || this.replay) return false;
     if (this.order({ type: 'open', bag: id, dir })) return true;
-    if (!b.items.length) this.onDeny('He is empty. Give him something first.', id);
+    this.onDeny(inPlay(b) ? 'He is empty. Give him something first.' : 'He is not here.', id);
     emit('ui', 'deny');
     return false;
   }

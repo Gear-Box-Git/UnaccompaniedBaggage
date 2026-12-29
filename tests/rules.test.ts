@@ -219,3 +219,21 @@ describe('belts, slopes and little ones', () => {
     expect(r.state.bags[0].items).toEqual(['cactus']); expect(count(r, 'pop', 1)).toBe(1);
   });
 });
+
+describe('review findings', () => {
+  it('a ladder comes down when its owner is blown off his spot', () => {
+    const map = [...E(20, 6), '############....####', '....................'];
+    const L = world(map, { kinds: ['trunk', 'regular'], hatch: { x: 1.5, y: 2, dir: 1, interval: 15 }, gate: { x: 18, y: 2 }, time: 50, winds: [{ x: 0, y: 2, w: 20, h: 5, v: -1, on: 99, off: 0, offset: 18 }] });
+    const r = run(L, ['wait 1 out', 'pack 1 ladder', 'pack 1 umbrella', 'wait 1 x>=11', 'open 1 right']);
+    expect(r.state.bags[0].x).toBeLessThan(9000);
+    const still = run(world(map, { ...L.def, winds: [] }), ['wait 1 out', 'pack 1 ladder', 'pack 1 umbrella', 'wait 1 x>=11', 'open 1 right']);
+    expect(still.state.bags[1].phase).toBe('home');
+  });
+  it('bags can walk under a raised tank of water', () => {
+    const L = world([...E(14, 4), '.....####.....', ...E(14, 3), '#'.repeat(14)], { water: [{ x: 5, w: 4, surface: 6, bottom: 5 }] });
+    expect(run(L, []).gold).toBe(true);
+  });
+  it('a tip cannot name a bag that is not there, however it is spaced', () => {
+    expect(() => world(flat(12), { tips: [{ text: 'x', bag: 1, when: ' 99 x>=1' }] })).toThrow(/no bag 99/);
+  });
+});

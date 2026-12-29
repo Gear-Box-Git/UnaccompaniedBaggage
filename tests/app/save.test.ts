@@ -24,14 +24,38 @@ describe('save', () => {
   });
   it('writes every result at once and never loses a better one', () => {
     const { s } = shelf(), a = new Saves(s);
-    expect(a.result('belts-2', gold)).toEqual({ firstPass: true, firstGold: true, faster: false });
-    expect(a.result('belts-2', pass)).toMatchObject({ firstPass: false, faster: true });
+    expect(a.result('belts-2', gold)).toEqual({ faster: false });
+    expect(a.result('belts-2', pass)).toEqual({ faster: true });
     a.result('belts-2', { passed: false, gold: false, home: 2, seconds: 3 });
     expect(new Saves(s).best('belts-2')).toMatchObject({ passed: true, gold: true, home: 7, time: 40, goldTime: 50 });
   });
   it('erases progress but not settings or home-made levels', () => {
     const { s, m } = shelf(), a = new Saves(s); m.set('unaccompanied-baggage-levels', '[]'); m.set('unaccompanied-baggage-editor', '{}'); a.data.settings.music = 0.1; a.result('x', gold); a.saw('intro'); a.erase();
     const b = new Saves(s); expect(b.data.levels).toEqual({}); expect(b.data.seen).toEqual([]); expect(b.data.settings.music).toBe(0.1); expect(m.has('unaccompanied-baggage-levels')).toBe(true); expect(m.has('unaccompanied-baggage-editor')).toBe(false);
+  });
+  it('keeps what two tabs did, in either order', () => {
+    const { s } = shelf(), a = new Saves(s), b = new Saves(s);
+    a.result('x', gold); a.saw('intro'); b.result('y', pass); b.result('x', { ...pass, seconds: 30 }); b.saw('checkin'); b.hint('x', 2); a.write();
+    for (const d of [a.data, new Saves(s).data]) { expect(d.levels.x).toEqual({ passed: true, gold: true, home: 7, time: 30, goldTime: 50, hints: 2 }); expect(d.levels.y.passed).toBe(true); expect(d.seen).toEqual(['intro', 'checkin']); }
+  });
+  it('shares settings, bindings and stickers between tabs, each keeping its own last change', () => {
+    const { s } = shelf(), a = new Saves(s), b = new Saves(s), keys = b.data.settings.bindings;
+    a.data.settings.music = 0.2; a.data.settings.bindings.keys.rewind = 'KeyT'; a.data.worn.blue = 'star'; a.write(); b.data.settings.effects = 0.3; b.data.worn.red = 'moon'; b.write();
+    expect(b.data.settings).toMatchObject({ music: 0.2, effects: 0.3 }); expect(keys.keys.rewind).toBe('KeyT'); expect(b.data.worn).toEqual({ blue: 'star', red: 'moon' });
+    expect(a.refresh()).toBe(true); expect(a.data).toEqual(b.data); expect(a.refresh()).toBe(false);
+    delete a.data.worn.blue; a.write(); b.write(); expect(new Saves(s).data.worn).toEqual({ red: 'moon' });
+  });
+  it('does not bring back erased progress from another tab', () => {
+    const { s } = shelf(), a = new Saves(s), b = new Saves(s); a.result('x', gold); b.refresh(); b.saw('intro'); a.erase(); b.write();
+    expect(b.data.levels).toEqual({}); expect(new Saves(s).data).toMatchObject({ levels: {}, seen: [] });
+    b.result('y', pass); a.write(); expect(Object.keys(new Saves(s).data.levels)).toEqual(['y']);
+  });
+  it('puts text it cannot read aside before writing over it', () => {
+    const torn = '{"version":1,"levels":{"checkin-1":{"passed":true}', { s, m } = shelf({ [KEY]: torn }), a = new Saves(s); a.result('x', pass);
+    expect(m.get(`${KEY}-damaged`)).toBe(torn); expect(new Saves(s).best('x').passed).toBe(true);
+    m.set(KEY, '{oh'); a.saw('intro'); expect(m.get(`${KEY}-damaged`)).toBe('{oh'); expect(new Saves(s).best('x').passed).toBe(true);
+    m.set(`${KEY}-levels`, '[null]'); a.custom(); a.keepCustom([]); expect(m.get(`${KEY}-levels-damaged`)).toBe('[null]');
+    const fine = shelf(); new Saves(fine.s).write(); expect([...fine.m.keys()]).toEqual([KEY]);
   });
   it('drops damaged home-made levels', () => { expect(new Saves(shelf({ 'unaccompanied-baggage-levels': '[{"format":1},null,3]' }).s).custom()).toEqual([]); });
 });

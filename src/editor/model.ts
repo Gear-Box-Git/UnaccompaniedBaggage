@@ -407,6 +407,11 @@ export function readDraft(raw: unknown): LevelDef | null {
   for (const k of ['water', 'blocks', 'doors', 'dogs', 'winds', 'banks'] as const) if (!d[k]!.length) delete d[k];
   const hints = Array.isArray(raw.hints) ? raw.hints.slice(0, 3).map((s) => text(s, LIMITS.maxText)) : [];
   if (hints.length) d.hints = hints;
+  // Tips and answers are judged by the usual reader, in a plain level of the same size that has nothing else wrong with it.
+  const judge = (part: object) => parseLevel({ format: 1, id: 'x', name: 'x', area: d.area, map: [...Array<string>(H - 1).fill('.'.repeat(W)), '#'.repeat(W)], hatch: { x: 1, y: 1, dir: 1, interval: 1 }, gate: { x: 5, y: 1 }, bags: bags.length ? bags : [{ kind: 'regular' }], need: 1, time: 60, shelf: {}, ...part }).level;
+  const tips = list('tips', 12).flatMap((t) => judge({ tips: [t] })?.tips ?? []); if (tips.length) d.tips = tips;
+  const solutions = raw.solutions === undefined ? undefined : judge({ solutions: raw.solutions })?.solutions; if (solutions) d.solutions = solutions;
+  if (raw.rescue === true) d.rescue = true;
   const author = text(raw.author, 60); if (author) d.author = author;
   return d;
 }
