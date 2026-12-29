@@ -1,6 +1,5 @@
 // Art bench screenshots: node dev/shot.mjs out-dir [--size=1600x900] name="code" ...   (server on 5201)
-import { createRequire } from 'node:module';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from '../tools/playwright.mjs';
 const [dir, ...rest] = process.argv.slice(2), size = /--size=(\d+)x(\d+)/.exec(rest.join(' ')) ?? [0, 1600, 900], jobs = rest.filter((r) => !r.startsWith('--'));
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: +size[1], height: +size[2] } });

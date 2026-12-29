@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
 
 const file = path.resolve(process.argv[2]), pics = path.resolve(process.argv[3] ?? 'out/smoke'), at = mkdtempSync(path.join(tmpdir(), 'ub-smoke-'));
 mkdirSync(pics, { recursive: true });
-if (process.platform === 'win32') execFileSync('tar', ['-xf', file, '-C', at]); else if (process.platform === 'darwin') execFileSync('ditto', ['-x', '-k', file, at]); else execFileSync('unzip', ['-q', file, '-d', at]);
+if (process.platform === 'win32') execFileSync(path.join(process.env.SystemRoot, 'System32', 'tar.exe'), ['-xf', file, '-C', at]); else if (process.platform === 'darwin') execFileSync('ditto', ['-x', '-k', file, at]); else execFileSync('unzip', ['-q', file, '-d', at]);
 const dir = path.join(at, readdirSync(at)[0]), tag = path.join(pics, path.basename(file, '.zip'));
 let result;
 if (file.includes('-web')) {

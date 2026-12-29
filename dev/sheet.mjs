@@ -1,6 +1,5 @@
 // Contact sheets of story scenes: node dev/sheet.mjs out.png "scene=intro&sheet=8" [out2.png "..."]...
-import { createRequire } from 'node:module';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from '../tools/playwright.mjs';
 const jobs = process.argv.slice(2), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (let i = 0; i < jobs.length; i += 2) {
   const p = await b.newPage({ viewport: { width: 1600, height: 900 } });

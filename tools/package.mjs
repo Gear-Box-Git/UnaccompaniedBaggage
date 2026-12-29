@@ -12,7 +12,7 @@ const papers = ['PLAYING.md', 'THIRD-PARTY.md'];
 mkdirSync(out, { recursive: true });
 const zip = (dir, file) => {
   const parent = path.dirname(dir), name = path.basename(dir); rmSync(file, { force: true });
-  if (process.platform === 'win32') run('tar', ['-a', '-c', '-f', file, name], { cwd: parent, stdio: 'inherit' });
+  if (process.platform === 'win32') run(`${process.env.SystemRoot}\\System32\\tar.exe`, ['-a', '-c', '-f', file, name], { cwd: parent, stdio: 'inherit' });
   else if (process.platform === 'darwin') run('ditto', ['-c', '-k', '--keepParent', dir, file]);
   else run('zip', ['-qry', file, name], { cwd: parent });
 };

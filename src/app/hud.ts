@@ -102,9 +102,13 @@ export class Hud implements ControlHost {
     }
     this.legend.replaceChildren(...(input.device === 'keys' ? [g('left'), g('right'), ' choose  ', h('kbd', null, '1'), '-', h('kbd', null, String(Math.max(1, this.play.shelf.length))), ' give  ', g('openLeft'), g('openRight'), ' open  ', g('close'), ' close'] : input.device === 'pad' ? [g('itemNext'), ' item  ', g('give'), ' give  ', g('openLeft'), g('openRight'), ' open  ', g('close'), ' close'] : [input.device === 'touch' ? 'Drag from the shelf. Swipe a bag to open him, tap to close.' : 'Drag from the shelf. Flick a bag to open him, click to close.']));
   }
+  private wide: number[] = [];
   /** Tells the picture how much of it the bars cover. */
   private layout() {
-    const H = window.innerHeight, t = this.top.getBoundingClientRect(), b = this.bottom.getBoundingClientRect(), key = `${H}|${window.innerWidth}|${t.bottom | 0}|${b.top | 0}`;
+    const H = window.innerHeight, t = this.top.getBoundingClientRect(), b = this.bottom.getBoundingClientRect();
+    // Bars grow as their words come in: measure again when one is clearly wider, not for every digit.
+    const wide = [...this.top.children, ...this.bottom.children].map((e) => e.getBoundingClientRect().width); if (wide.some((w, i) => w > (this.wide[i] ?? 0) + 10)) this.wide = wide;
+    const key = `${H}|${window.innerWidth}|${t.bottom | 0}|${b.top | 0}|${this.wide.map(Math.round)}`;
     if (key === this.layoutKey || !H) return;
     this.layoutKey = key;
     this.play.view.margin = { top: Math.min(0.34, (t.bottom + 10) / H + (this.play.shelf.some((k) => k === 'spring' || k === 'balloons') ? 0.05 : 0)), bottom: Math.min(0.3, (H - b.top) / H + 0.005) };

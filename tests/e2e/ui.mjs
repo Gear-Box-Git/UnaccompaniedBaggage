@@ -5,16 +5,15 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from '../../tools/playwright.mjs';
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1]; };
 const root = fileURLToPath(new URL('../..', import.meta.url)), only = arg('only')?.split(','), shots = arg('shots');
 let url = arg('url'), server = null, failed = 0;
 if (!url) {
-  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', '5298', '--strictPort'], { cwd: root, stdio: 'ignore' }); url = 'http://localhost:5298/';
+  server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--port', '5298', '--strictPort', '--bypass-lock'], { cwd: root, stdio: 'ignore' }); url = 'http://localhost:5298/';
   for (let i = 0; i < 60; i++) { if (await fetch(url).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
 }
 if (shots) mkdirSync(shots, { recursive: true });
@@ -301,17 +300,19 @@ const tests = {
   },
   /** No bar or banner may cover a floor that bags walk on, in any level. */
   async room() {
-    for (const [name, size, touch] of [['wide', [1600, 900], false], ['phone', [844, 390], true]]) {
+    for (const [name, size, touch] of [['wide', [1600, 900], false], ['phone', [844, 390], true]].filter(([n]) => !only || !only.some((o) => /^(wide|phone)$/.test(o)) || only.includes(n))) {
       const g = await open({ size, touch }), { page } = g, ids = await g.get('ub.levels()'), bad = [];
       for (const id of ids) {
         await g.get(`ub.go("play", "${id}")`); await page.waitForTimeout(60);
         // With the whole level in view, no floor top, hatch or gate may lie under anything that takes the mouse or shows words.
-        const hid = await g.get(`new Promise((r) => { const v = ub.view; v.zoom(100, innerWidth / 2, innerHeight / 2); setTimeout(() => {
+        const hid = await g.get(`new Promise((r) => { const v = ub.view; let n = 4; const soon = (f) => requestAnimationFrame(() => (n-- ? soon(f) : f())); soon(() => { v.zoom(100, innerWidth / 2, innerHeight / 2); v.cam = { ...v.want }; requestAnimationFrame(() => requestAnimationFrame(() => {
           const L = ub.play.level, d = L.def, solid = (x, y) => y >= 0 && y < L.h && L.cells[y * L.w + x], pts = [[d.hatch.x, d.hatch.y + 1], [d.gate.x, d.gate.y + 1]];
           const lid = (y) => y >= d.hatch.y && y >= d.gate.y && [...Array(L.w).keys()].every((x) => solid(x, y));
-          for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (solid(x, y) && !solid(x, y + 1) && ![...Array(y + 1).keys()].some(lid)) pts.push([x + .5, y + 1], [x + .5, y + 2]);
+          // The bottom of a pond that never drains is no floor.
+          const drowned = (x, y) => (d.water ?? []).some((w) => x + .5 > w.x && x + .5 < w.x + w.w && y + 1 < Math.min(w.surface, ...(w.rise ?? []).map((q) => q.surface ?? q.v ?? w.surface)));
+          for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) if (solid(x, y) && !solid(x, y + 1) && !drowned(x, y) && ![...Array(y + 1).keys()].some(lid)) pts.push([x + .5, y + 1], [x + .5, y + 2]);
           const boxes = [...document.querySelectorAll('.top > *, .bottom > *, .banner, .strip .big')].filter((e) => e.offsetParent).map((e) => [e.className, e.getBoundingClientRect()]);
-          r(pts.flatMap(([x, y]) => { const p = v.toScreen(x, y); return p.x < 0 || p.y < 0 || p.x > innerWidth || p.y > innerHeight ? ['off'] : boxes.filter(([, b]) => p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom).map(([c]) => c + '@' + x + ',' + y); })[0] ?? ''); }, 700); })`);
+          r(pts.flatMap(([x, y]) => { const p = v.toScreen(x, y); return p.x < 0 || p.y < 0 || p.x > innerWidth || p.y > innerHeight ? ['off'] : boxes.filter(([, b]) => p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom).map(([c]) => c + '@' + x + ',' + y); })[0] ?? ''); })); }); })`);
         if (hid) bad.push(`${id} ${hid}`);
       }
       ok(`${name}: the bars are clear of all ${ids.length} levels${bad.length ? `: ${bad.join(', ')}` : ''}`, !bad.length); await g.close();

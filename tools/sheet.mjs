@@ -1,7 +1,6 @@
 // A picture of every level part-way through its gold answer: node tools/sheet.mjs URL outdir [fraction] [workers]
-import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, mkdirSync } from 'node:fs';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './playwright.mjs';
 const [url, out, frac = '0.45', workers = '3', only = ''] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const ids = readdirSync('levels').map((f) => f.replace('.json', '')).filter((i) => i.startsWith(only));

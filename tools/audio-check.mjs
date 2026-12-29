@@ -1,10 +1,9 @@
 // Renders every tune, effect, loop and footstep offline in a headless browser and checks the result: node tools/audio-check.mjs [--full] [--out folder]
 // --full plays each tune all the way round. --out also saves the tunes as WAV files, to listen to.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-const { chromium } = createRequire(process.env.PLAYWRIGHT_FROM ?? '/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './playwright.mjs';
 const full = process.argv.includes('--full'), out = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : null;
 const root = fileURLToPath(new URL('..', import.meta.url));
 const server = await createServer({ root, configFile: false, cacheDir: '/tmp/ub-audio-cache', logLevel: 'error', server: { port: 5203, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true } });

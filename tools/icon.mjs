@@ -1,8 +1,7 @@
 // Draws the app icon from the game's own bag: node tools/icon.mjs URL-of-dev-server
 import { execFileSync as run } from 'node:child_process';
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
-import { createRequire } from 'node:module';
-const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
+import { chromium } from './playwright.mjs';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage();
 p.on('pageerror', (e) => console.log(e.message));
 await p.goto(`${process.argv[2]}dev/icon.html`); await p.waitForFunction('window.icon', null, { timeout: 60000 });

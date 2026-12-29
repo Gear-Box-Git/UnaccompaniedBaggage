@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { only: ['mouse,keys', 'pad,touch,two', 'missed,settings,first', 'time,journey', 'unplug,spoken,editor,file', room, shots] }
+      matrix: { only: ['mouse,keys', 'pad,touch,two', 'missed,settings,first', 'tips,panic', 'time,journey', 'unplug,spoken,editor,file', 'room,wide', 'room,phone', shots] }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
