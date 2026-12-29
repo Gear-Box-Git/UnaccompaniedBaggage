@@ -40,6 +40,8 @@ export class Play {
   onEnd: () => void = () => {};
   /** Called when an order cannot be carried out, with a reason to show. */
   onDeny: (why: string, bag: number) => void = () => {};
+  /** How to open a bag on the device in use. */
+  openWords = 'Flick him left or right to open him.';
   onOrder: (c: Command) => void = () => {};
   /** Recorded orders being shown back, if this is a demonstration. No orders can be given during one. */
   private replay: LogEntry[] | null = null;
@@ -141,15 +143,13 @@ export class Play {
   }
   private marks() {
     const m = this.view.crowd.marks; m.clear();
-    let shown = false;
     for (const a of this.actors) {
       const b = this.state.bags[a.bag];
-      if (!b || !inPlay(b)) { a.bag = -1; a.aim = 0; continue; }
+      if (!b || !inPlay(b)) { a.bag = -1; a.aim = 0; this.view.clearPreview(a.id); continue; }
       m.set(b.id, a.colour);
       const items = a.held && slotsFree(b) > 0 ? [...b.items, a.held] : b.items;
-      if (items.length && a.aim && !shown) { this.view.preview(this.state, b, a.aim, items); shown = true; }
+      if (items.length && a.aim) this.view.preview(this.state, b, a.aim, items, a.id); else this.view.clearPreview(a.id);
     }
-    if (!shown) this.view.clearPreview();
   }
 
   /* ---- orders ---- */
@@ -180,7 +180,7 @@ export class Play {
     const b = this.state.bags[id];
     if (!b || this.busy || this.replay) return false;
     if (b.open) return this.order({ type: 'close', bag: id });
-    this.onDeny(b.items.length ? 'Flick him left or right to open him.' : 'He is empty. Give him something first.', id);
+    this.onDeny(b.items.length ? this.openWords : 'He is empty. Give him something first.', id);
     return false;
   }
   finish(): boolean { return this.order({ type: 'finish' }); }

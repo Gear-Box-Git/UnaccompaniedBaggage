@@ -24,7 +24,7 @@ export function settingsScreen(host: SettingsHost, tab: Tab = 'sound'): HTMLElem
     }
     if (t === 'play') body.replaceChildren(choice('Flight clock', 'Off: the flight waits as long as you need', [[true, 'On'], [false, 'Off']], s.clock, (v) => set('clock', v)), choice<Settings['rewind']>('Rewind', 'Hold the control down, or press once to start and once to stop', [['hold', 'Hold'], ['toggle', 'Press']], s.rewind, (v) => set('rewind', v)));
     if (t === 'keys') body.replaceChildren(keysTable(host));
-    if (t === 'save') body.replaceChildren(h('p.lead', null, host.saves.remembers ? 'Everything is saved on this device as you play.' : 'This browser is not letting the game save, so progress lasts until you close it.'), h('div.acts', null, button('Erase progress', host.confirmErase, { cls: 'hot' })), h('p', null, 'Settings and levels you have made are kept.'));
+    if (t === 'save') body.replaceChildren(h('p.lead', null, host.saves.remembers ? 'Everything is saved on this device as you play.' : 'This browser is not letting the game save, so progress lasts until you close it.'), h('div.acts', null, button('Erase progress', host.confirmErase, { cls: 'hot' })), h('p', null, 'Settings and finished levels of your own are kept. Half-built ones go.'));
   };
   const el = h('main.panel.sheet.settings', null, panelHead('Settings', () => { host.input.capture = null; host.back(); }), h('div.tabs', { role: 'tablist' }, ...tabs.map(([, b]) => b)), body);
   show(tab);

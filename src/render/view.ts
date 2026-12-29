@@ -22,7 +22,8 @@ export class GameView {
   scenery: Scenery | null = null;
   private level: Level | null = null;
   private sun = new THREE.DirectionalLight(); private hemi = new THREE.HemisphereLight();
-  private ghosts = new Preview();
+  /** One preview for each player. */
+  private ghosts = [new Preview(), new Preview()];
   /** Previews are drawn last, on top of water too. */
   private over = new THREE.Scene();
   private state: SimState | null = null; private first = true;
@@ -42,7 +43,7 @@ export class GameView {
     r.info.autoReset = false;
     this.sun.castShadow = true; this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.03;
     this.crowd.floorAt = (x, y) => this.floorAt(x, y); this.crowd.roomAt = (x, y) => this.roomAt(x, y);
-    this.scene.add(this.sun, this.sun.target, this.hemi, this.crowd, this.fx); this.over.add(this.ghosts);
+    this.scene.add(this.sun, this.sun.target, this.hemi, this.crowd, this.fx); this.over.add(...this.ghosts);
     this.setOptions({});
   }
 
@@ -145,9 +146,10 @@ export class GameView {
     return best;
   }
 
-  /** Shows what would happen if this bag (holding these items) were flicked that way right now. */
-  preview(S: SimState, b: Bag, dir: Dir, items: ItemKind[] = b.items) { this.ghosts.show(this.level!, S, b, dir, items); }
-  clearPreview() { this.ghosts.hide(); }
+  /** Shows what would happen if this bag (holding these items) were flicked that way right now. Each player has a slot. */
+  preview(S: SimState, b: Bag, dir: Dir, items: ItemKind[] = b.items, slot = 0) { this.ghosts[slot].show(this.level!, S, b, dir, items); }
+  /** Clears one player's preview, or all of them. */
+  clearPreview(slot?: number) { this.ghosts.forEach((g, i) => { if (slot === undefined || slot === i) g.hide(); }); }
 
   /** Turns simulation events into dust, splashes, confetti and wobble. */
   react(events: SimEvent[], bag: (id: number) => Bag) {
@@ -210,7 +212,7 @@ export class GameView {
       screen.value = copy; screenOn.value = copy ? 1 : 0; clock.value = calm ? 0 : now; eye.value.copy(cam.position); viewProjection.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
       r.autoClear = false; r.render(scenery.overlay, cam); r.autoClear = true;
     }
-    if (this.ghosts.busy) { r.autoClear = false; r.render(this.over, cam); r.autoClear = true; }
+    if (this.ghosts.some((g) => g.busy)) { r.autoClear = false; r.render(this.over, cam); r.autoClear = true; }
     const t2 = performance.now(); this.cost.update += (t1 - t0 - this.cost.update) * 0.05; this.cost.submit += (t2 - t1 - this.cost.submit) * 0.05;
   }
   private copy: THREE.FramebufferTexture | null = null;

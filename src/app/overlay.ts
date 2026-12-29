@@ -10,7 +10,7 @@ import type { Actor, Play } from './play';
 
 interface Callout { text: string; bag: number; x: number; y: number }
 interface Live extends TipDef { on?: (s: SimState, L: Level) => boolean; off?: (s: SimState, L: Level) => boolean; doneAt: number }
-interface Box { el: HTMLElement; line: SVGElement; shade: SVGElement; dot: SVGElement; w: number; h: number; text: string }
+interface Box { el: HTMLElement; line: SVGElement; shade: SVGElement; dot: SVGElement; w: number; h: number; text: string; /** Where the label sits from its point: chosen once when it appears, so that it never hops about. */ dy: number }
 
 /** Labels, rings and player badges that follow things in the picture. */
 export class Overlay {
@@ -53,15 +53,16 @@ export class Overlay {
   private place(i: number, text: string, p: { x: number; y: number }, area: { top: number; bottom: number; w: number; em: number }, taken: { l: number; r: number; t: number; b: number }[]) {
     let b = this.boxes[i];
     if (!b) {
-      b = { el: h('div.callout'), shade: svg('line', { class: 'shade' }), line: svg('line'), dot: svg('circle', { r: 0 }), w: 0, h: 0, text: '' };
+      b = { el: h('div.callout'), shade: svg('line', { class: 'shade' }), line: svg('line'), dot: svg('circle', { r: 0 }), w: 0, h: 0, text: '', dy: 0 };
       this.el.append(b.el); this.lines.append(b.shade, b.line, b.dot); this.boxes.push(b);
     }
     this.show(b, true);
-    if (b.text !== text) { b.text = text; b.el.textContent = text; b.w = 0; }
+    if (b.text !== text) { b.text = text; b.el.textContent = text; b.w = 0; b.dy = 0; }
     if (!b.w) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
     const { em } = area, gap = em * 5, x = Math.max(em + b.w / 2, Math.min(area.w - em - b.w / 2, p.x + (p.x > area.w / 2 ? -1 : 1) * em * 2.5));
-    // Below the thing it points at if there is room, otherwise above, and never on top of another label.
-    let top = p.y + gap; const up = top + b.h > area.bottom; if (up) top = p.y - gap * 1.3 - b.h;
+    // Below the thing it points at if there is room, otherwise above, and off the bags where it can be.
+    if (!b.dy || p.y + b.dy + b.h > area.bottom || p.y + b.dy < area.top) b.dy = this.quiet(p.y, x, b.w, b.h, [gap, -gap * 1.3 - b.h, gap * 2, -gap * 2.2 - b.h, -gap * 0.35 - b.h, gap * 3], area);
+    let top = p.y + b.dy; const up = b.dy < 0;
     for (let k = 0; k < 4; k++) {
       const hit = taken.find((q) => x - b.w / 2 < q.r && x + b.w / 2 > q.l && top < q.b && top + b.h > q.t);
       if (!hit) break;
@@ -73,6 +74,13 @@ export class Overlay {
     const ex = Math.max(x - b.w / 2 + em, Math.min(x + b.w / 2 - em, p.x)), ey = top > p.y ? top + 2 : top + b.h - 2;
     for (const l of [b.shade, b.line]) for (const [k, v] of Object.entries({ x1: p.x, y1: p.y, x2: ex, y2: ey })) l.setAttribute(k, v.toFixed(1));
     b.dot.setAttribute('cx', p.x.toFixed(1)); b.dot.setAttribute('cy', p.y.toFixed(1)); b.dot.setAttribute('r', (em * 0.5).toFixed(1));
+  }
+
+  /** The offset, in order of liking, that covers the fewest bags and stays inside the picture. */
+  private quiet(y: number, x: number, w: number, h: number, choices: number[], area: { top: number; bottom: number }): number {
+    const { view, state } = this.play, unit = view.scale, bags = state.bags.flatMap((q) => { const at = view.crowd.where(q.id); return at ? [view.toScreen(at.x, at.y + 0.5)] : []; });
+    const cost = (d: number) => (y + d < area.top || y + d + h > area.bottom ? 50 : 0) + bags.filter((q) => Math.abs(q.x - x) < w / 2 + unit * 0.6 && Math.abs(q.y - (y + d + h / 2)) < h / 2 + unit * 0.7).length;
+    return choices.reduce((best, d) => (cost(d) < cost(best) ? d : best));
   }
 
   /** Countdown rings: how long a frozen bag stays frozen, how long a duck waits. */

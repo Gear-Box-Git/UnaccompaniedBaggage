@@ -16,6 +16,8 @@ export interface HudHost { input: Input; toggleRewind(): boolean; /** Still lear
 
 const HOME: Partial<Record<AreaId, string>> = { hold: 'Strapped in', rooftop: 'On board' };
 const PANIC = 10;
+/** The first few pauses explain themselves; after that a small chip is enough. */
+let explain = 2;
 
 /** Everything drawn over the picture while playing. */
 export class Hud implements ControlHost {
@@ -25,7 +27,7 @@ export class Hud implements ControlHost {
   private banner = h('div.banner'); private toast = h('div.toast'); private toastUntil = 0; private toastAt: { x: number; y: number } | null = null;
   private hand = h('img.hand', { alt: '' }); private last = ''; private marksKey = '';
   private bar: HTMLElement; private past = h('i.past'); private lost = h('i.ahead'); private marks = h('div.marks'); private knob = h('i.knob');
-  private overlay: Overlay; private pointer: Pointer; private stopListening: () => void; private kbds: { el: HTMLElement; act: Doing }[] = []; private letHimGo = false; private warned = false; private saidHome = 0; private layoutKey = ''; private legend = h('span.legend'); private top: HTMLElement; private bottom: HTMLElement;
+  private overlay: Overlay; private pointer: Pointer; private stopListening: () => void; private kbds: { el: HTMLElement; act: Doing }[] = []; private letHimGo = false; private warned = false; private saidHome = 0; private layoutKey = ''; private legend = h('span.legend'); private wasPaused = false; private explainUntil = 0; private top: HTMLElement; private bottom: HTMLElement;
 
   constructor(readonly play: Play, layer: HTMLElement, private readonly host: HudHost) {
     const pics = itemIcons(), { def } = play.level, n = play.shelf.length;
@@ -57,7 +59,7 @@ export class Hud implements ControlHost {
     this.bar = h('div.timebar', { 'aria-hidden': 'true', title: 'Drag to move through time' }, h('div.track', null, play.noClock ? null : h('i.late', { style: `left:${100 - (PANIC / def.time) * 100}%` }), this.lost, this.past, this.marks), this.knob);
     this.scrubber();
     this.top = h('div.top', null, this.homeEl, shelf, this.clockEl);
-    this.bottom = h('div.bottom', null, h('div.left', null, menu, this.hintBtn), h('div.mid', null, this.banner, h('div.row', null, this.stopBtn, this.runBtn, this.leaveBtn, this.finishBtn), this.bar), h('div.right', null, this.undoBtn, this.rewBtn, this.pauseBtn, this.fastBtn));
+    this.bottom = h('div.bottom', null, h('div.left', null, menu, this.hintBtn), h('div.mid', null, h('div.strip', null, this.banner, this.stopBtn, this.runBtn, this.leaveBtn, this.finishBtn), this.bar), h('div.right', null, this.undoBtn, this.rewBtn, this.pauseBtn, this.fastBtn));
     this.overlay = new Overlay(play);
     this.el = h('div.hud', null, this.overlay.el, this.toast, this.top, this.bottom, this.hand);
     // A button used with the mouse does not keep the keyboard afterwards.
@@ -80,16 +82,17 @@ export class Hud implements ControlHost {
   glyphs() {
     const { input } = this.host;
     for (const k of this.kbds) { const g = input.device === 'keys' || (input.device === 'pad' && !/^item\d/.test(k.act)) ? input.glyph(k.act) : null; k.el.textContent = g ?? ''; k.el.hidden = !g; }
+    this.play.openWords = input.device === 'touch' ? 'Swipe him left or right to open him.' : input.device === 'mouse' ? 'Flick him left or right to open him.' : `${input.glyph('openLeft')} or ${input.glyph('openRight')} opens him.`;
     const g = (a: Doing) => h('kbd', null, input.glyph(a) ?? '');
     this.legend.replaceChildren(...(input.device === 'keys' ? [g('left'), g('right'), ' choose  ', h('kbd', null, '1'), '-', h('kbd', null, String(Math.max(1, this.play.shelf.length))), ' give  ', g('openLeft'), g('openRight'), ' open  ', g('close'), ' close'] : input.device === 'pad' ? [g('itemNext'), ' item  ', g('give'), ' give  ', g('openLeft'), g('openRight'), ' open  ', g('close'), ' close'] : [input.device === 'touch' ? 'Drag from the shelf. Swipe a bag to open him, tap to close.' : 'Drag from the shelf. Flick a bag to open him, click to close.']));
     this.last = '';
   }
   /** Tells the picture how much of it the bars cover. */
   private layout() {
-    const H = window.innerHeight, t = this.top.getBoundingClientRect(), b = this.bottom.getBoundingClientRect(), key = `${H}|${window.innerWidth}|${t.bottom | 0}`;
+    const H = window.innerHeight, t = this.top.getBoundingClientRect(), b = this.bottom.getBoundingClientRect(), key = `${H}|${window.innerWidth}|${t.bottom | 0}|${b.top | 0}`;
     if (key === this.layoutKey || !H) return;
     this.layoutKey = key;
-    this.play.view.margin = { top: Math.min(0.34, (t.bottom + 10) / H + (this.play.shelf.some((k) => k === 'spring' || k === 'balloons') ? 0.05 : 0)), bottom: Math.min(0.24, ((H - b.top) * 0.62) / H) }; this.play.view.frame(true);
+    this.play.view.margin = { top: Math.min(0.34, (t.bottom + 10) / H + (this.play.shelf.some((k) => k === 'spring' || k === 'balloons') ? 0.05 : 0)), bottom: Math.min(0.3, (H - b.top) / H + 0.005) }; this.play.view.frame(true);
   }
 
   /* ---- the time bar ---- */
@@ -127,8 +130,11 @@ export class Hud implements ControlHost {
     const panic = running && !play.noClock && left <= PANIC && !play.replaying, open = panic ? play.openBags : [];
     if (panic && !this.warned && !play.busy) { this.warned = true; this.host.tell('Ten seconds left.', true); }
     this.saidHome = Math.min(this.saidHome, s.home);
-    const ask = open.length > 0 && !this.letHimGo && !play.busy, key = [s.home, Math.ceil(left), play.flow, play.fast, play.goingBack, play.scrubbing, play.canFinish, play.hopeless, play.replaying, ask && open.map((b) => b.id), play.actors.map((q) => q.held), play.shelf.map((k) => s.state.shelf[k]), s.log.length > 0].join('|');
-    if (key !== this.last) { this.last = key; this.refresh(ask ? open.length : 0, panic); }
+    const paused = play.flow === 'pause' && !play.busy && !play.replaying, t0 = performance.now();
+    if (paused && !this.wasPaused && explain > 0) { explain--; this.explainUntil = t0 + 3000; }
+    this.wasPaused = paused; const teach = paused && t0 < this.explainUntil;
+    const ask = open.length > 0 && !this.letHimGo && !play.busy, key = [s.home, Math.ceil(left), play.flow, play.fast, play.goingBack, play.scrubbing, play.canFinish, play.hopeless, play.replaying, ask && open.map((b) => b.id), play.actors.map((q) => q.held), play.shelf.map((k) => s.state.shelf[k]), s.log.length > 0, teach].join('|');
+    if (key !== this.last) { this.last = key; this.refresh(ask ? open.length : 0, panic, teach); }
     this.overlay.extra = ask ? { text: open.length > 1 ? 'Still out with their things' : 'Still holding his mess', bag: open.reduce((p, q) => (Math.abs(q.x - play.level.gate.x) < Math.abs(p.x - play.level.gate.x) ? q : p)).id, x: 0, y: 0 } : null;
     this.timeline();
     const em = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16, t = this.top.getBoundingClientRect(), b = this.bottom.getBoundingClientRect();
@@ -138,7 +144,7 @@ export class Hud implements ControlHost {
     this.hand.hidden = !(a.held && a.at);
     if (a.held && a.at) { const src = itemIcons()[a.held]; if (this.hand.getAttribute('src') !== src) this.hand.src = src; this.hand.style.transform = `translate(${a.at.x}px,${a.at.y}px) translate(-50%,-50%)`; }
   }
-  private refresh(open: number, panic: boolean) {
+  private refresh(open: number, panic: boolean, teach: boolean) {
     const { play } = this, s = play.session, total = s.state.bags.length, { flow } = play;
     this.count.textContent = s.gold ? `all ${total}` : `${s.home} of ${total}, ${s.passed ? 'enough' : `need ${play.level.def.need}`}`; this.homeEl.classList.toggle('enough', s.passed);
     this.time.textContent = clock(s.left); this.clockEl.classList.toggle('hurry', panic);
@@ -153,8 +159,8 @@ export class Hud implements ControlHost {
     if (open) { this.runBtn.querySelector('span')!.textContent = open > 1 ? 'Close them up and run' : 'Close him up and run'; this.leaveBtn.textContent = open > 1 ? 'Leave without them' : 'Leave without him'; }
     this.el.dataset.flow = play.goingBack || play.scrubbing ? 'rewind' : flow; this.el.dataset.hopeless = String(play.hopeless);
     this.rewBtn.classList.toggle('calling', play.hopeless && !play.goingBack && !play.replaying);
-    const text = play.replaying ? 'Here is one way to do it' : play.goingBack ? 'Rewinding' : play.scrubbing ? '' : play.hopeless && flow !== 'over' ? 'Not enough bags left. Rewind and save one.' : flow === 'ready' ? 'Look around, then press play' : flow === 'pause' && !open ? 'Paused. You can still give orders.' : '';
-    this.banner.replaceChildren(text); if (text && (flow === 'ready' || flow === 'pause') && !play.busy && !play.hopeless && !play.replaying && (/keys|pad/.test(this.host.input.device) || this.host.novice())) this.banner.append(this.legend);
-    this.banner.hidden = !text;
+    const text = play.replaying ? 'Here is one way to do it' : play.goingBack ? 'Rewinding' : play.scrubbing ? '' : play.hopeless && flow !== 'over' ? 'Not enough bags left. Rewind and save one.' : flow === 'ready' ? 'Look around, then press play' : flow === 'pause' && !open ? (teach ? 'Paused. You can still give orders.' : 'Paused') : '';
+    this.banner.replaceChildren(text); if (text && (flow === 'ready' || teach) && !play.busy && !play.hopeless && !play.replaying && (/keys|pad/.test(this.host.input.device) || this.host.novice())) this.banner.append(this.legend);
+    this.banner.hidden = !text || !!open;
   }
 }

@@ -20,3 +20,4 @@
 | 16 | Turning the flight clock off gives the level ten hours | Same rules, same records, no penalty |
 | 17 | Stickers are worn by bag colour | Works on every level without choosing again |
 | 18 | Menus sit on a still, blurred picture | The title scene only costs anything while it is on show |
+| 19 | Messages and late choices live in one strip above the time bar, and the picture is framed above it | No floor that bags walk on is ever covered; the end-to-end test checks every level |

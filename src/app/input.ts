@@ -27,8 +27,8 @@ export class Input {
   pads: PadStyle[] = [];
   /** Set while a new key or button is being chosen in settings. */
   capture: ((side: Side, code: string) => void) | null = null;
-  /** Off while the editor or a scene looks after its own keys. */
-  enabled = true;
+  /** False while the editor looks after its own keys. Pads still move around its buttons. */
+  keyboard = true;
   private keys = new Map<string, Doing>(); private pad = new Map<string, Pressed>();
   private layout: { get(c: string): string | undefined } | null = null;
 
@@ -45,7 +45,7 @@ export class Input {
 
   private key(e: KeyboardEvent) {
     if (this.capture) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) this.capture('keys', e.code); return; }
-    if (!this.enabled || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
+    if (!this.keyboard || e.ctrlKey || e.metaKey || e.altKey || typing(e.target)) return;
     this.host.touched();
     const menu = this.host.inMenu();
     if (e.code !== 'ShiftLeft' && e.code !== 'ShiftRight') this.use('keys');
@@ -89,9 +89,8 @@ export class Input {
     if (down && !was) {
       const p: Pressed = { act: null, nav: null, next: now + 0.42, held: 0 }; this.pad.set(id, p);
       if (this.capture) { this.capture('pad', code); return; }
-      if (!this.enabled) return;
       this.use('pad'); this.host.touched(); this.fire(p, code, i);
-    } else if (down && was && ++was.held > 6 && now > was.next && this.enabled && !this.capture) {
+    } else if (down && was && ++was.held > 6 && now > was.next && !this.capture) {
       if (was.nav && was.nav !== 'ok' && was.nav !== 'back') { was.next = now + 0.13; this.host.nav(was.nav, 'pad'); } else if (was.act && REPEATS.has(was.act)) { was.next = now + 0.17; this.host.act(was.act, true, 0, i); }
     } else if (!down && was) { this.pad.delete(id); if (was.act) this.host.act(was.act, false, 0, i); }
   }

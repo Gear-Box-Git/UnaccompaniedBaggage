@@ -10,19 +10,20 @@
   "..........................",
   "..........................",
   "....####.##########.######",
-  "....#..###........###.....",
-  "#####.....................",
-  "##........................"
+  "..##...###.####...###.....",
+  "..........................",
+  "..........................",
+  "##########################"
  ],
  "hatch": {
   "x": 24.5,
-  "y": 4,
+  "y": 5,
   "dir": -1,
-  "interval": 2.2
+  "interval": 3
  },
  "gate": {
-  "x": 1.5,
-  "y": 2
+  "x": 18,
+  "y": 1
  },
  "bags": [
   {
@@ -32,10 +33,6 @@
   {
    "kind": "briefcase",
    "colour": "blue"
-  },
-  {
-   "kind": "briefcase",
-   "colour": "red"
   },
   {
    "kind": "briefcase",
@@ -59,24 +56,35 @@
   },
   {
    "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
    "colour": "blue"
   }
  ],
  "need": 6,
- "time": 90,
+ "time": 120,
  "shelf": {
   "magnet": 1
  },
+ "doors": [
+  {
+   "x": 12,
+   "y": 1,
+   "h": 2
+  }
+ ],
  "blocks": [
   {
    "kind": "trolley",
    "x": 15.5,
-   "y": 4
+   "y": 5
   },
   {
    "kind": "trolley",
    "x": 6.6,
-   "y": 4
+   "y": 5
   }
  ],
  "tips": [
@@ -88,9 +96,9 @@
   }
  ],
  "hints": [
-  "Briefcases run ahead of everybody. The first hole is fine, but who will be first at the second one?",
-  "A magnet pulls briefcases too. It works like a leash: open him and they come back.",
-  "After the first hole, let him walk about five along, then flick him left again so the briefcases slide back to him. Close him, walk on, and pull the second trolley in before they get there."
+  "Briefcases run ahead of everybody. Fine at the first hole, but who will be first at the second one?",
+  "A magnet works like a leash: briefcases come to him and stay beside him. At the gate that is handy too. A gate never shuts on a bag who is standing in it.",
+  "Halfway to the second hole, flick left so the briefcases slide back. Walk on and fill it. Hold the gate from right beside it. Close him while the last bag is in the doorway, and all three slip in."
  ],
  "solutions": {
   "ordinary": [
@@ -98,27 +106,37 @@
    "pack 1 magnet",
    "wait 1 x<=21",
    "open 1 left",
-   "after 5",
+   "after 3.2",
+   "close 1",
+   "wait 1 x<=15",
+   "open 1 left",
+   "after 3",
    "close 1",
    "wait 1 x<=12.5",
    "open 1 left",
-   "after 4",
-   "close 1"
+   "after 2",
+   "close 1",
+   "wait 1 x>=7 y<=1 right",
+   "open 1 right"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 magnet",
    "wait 1 x<=21",
    "open 1 left",
-   "after 5",
+   "after 3.2",
    "close 1",
    "wait 1 x<=15",
    "open 1 left",
-   "after 4",
+   "after 3",
    "close 1",
    "wait 1 x<=12.5",
    "open 1 left",
-   "after 4",
+   "after 2",
+   "close 1",
+   "wait 1 x>=10.95 y<=1 right",
+   "open 1 right",
+   "wait 9 x>=11.9 y<=1",
    "close 1"
   ]
  }

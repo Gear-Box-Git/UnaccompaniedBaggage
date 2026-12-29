@@ -29,9 +29,9 @@ export interface Save {
 }
 export interface Store { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
-const KEY = 'unaccompanied-baggage', CUSTOM = 'unaccompanied-baggage-levels', MAX_CUSTOM = 100;
+const KEY = 'unaccompanied-baggage', CUSTOM = 'unaccompanied-baggage-levels', /** The editor's own notes: half-built levels and which ones are solved. */ DRAFTS = 'unaccompanied-baggage-editor', MAX_CUSTOM = 100;
 
-export const defaultSettings = (): Settings => ({ master: 0.8, music: 0.7, effects: 0.9, steps: 0.6, textSize: 1, contrast: 'auto', calm: 'auto', clock: true, rewind: 'hold', quality: 'high', bindings: defaultBindings() });
+export const defaultSettings = (): Settings => ({ master: 0.8, music: 0.7, effects: 0.9, steps: 0.8, textSize: 1, contrast: 'auto', calm: 'auto', clock: true, rewind: 'hold', quality: 'high', bindings: defaultBindings() });
 export const freshSave = (): Save => ({ version: 1, levels: {}, last: '', seen: [], worn: {}, admired: 0, settings: defaultSettings() });
 export const noBest = (): Best => ({ passed: false, gold: false, home: 0, time: 0, goldTime: 0, hints: 0 });
 
@@ -93,8 +93,8 @@ export class Saves {
   }
   hint(id: string, n: number) { const b = this.best(id); if (n > b.hints) { this.data.levels[id] = { ...b, hints: Math.min(3, n) }; this.write(); } }
   saw(s: SceneId) { if (!this.data.seen.includes(s)) { this.data.seen.push(s); this.write(); } }
-  /** Forgets progress but keeps settings and levels the player has made. */
-  erase() { this.data = { ...freshSave(), settings: this.data.settings }; this.write(); }
+  /** Forgets progress and the editor's notes, but keeps settings and finished levels the player has made. */
+  erase() { this.data = { ...freshSave(), settings: this.data.settings }; this.write(); try { this.store?.removeItem(DRAFTS); } catch { /* storage is blocked, so there is nothing to forget */ } }
 
   /** Levels made in the editor, newest first. Anything damaged is left out. */
   custom(): LevelDef[] {

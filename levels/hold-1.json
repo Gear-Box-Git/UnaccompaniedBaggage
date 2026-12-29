@@ -4,26 +4,27 @@
  "name": "Contents May Settle",
  "area": "hold",
  "map": [
-  "#################",
-  ".................",
-  ".................",
-  ".................",
-  ".................",
-  "#########........",
-  "#########........",
-  "#########........",
-  "#########........",
-  "#################"
+  "####################",
+  "....................",
+  "....................",
+  "....................",
+  "....................",
+  "#########...........",
+  "#########...........",
+  "#########...........",
+  "#########...........",
+  "#############k.#####",
+  "####################"
  ],
  "hatch": {
   "x": 1.2,
-  "y": 5,
+  "y": 6,
   "dir": 1,
   "interval": 1.8
  },
  "gate": {
-  "x": 13.2,
-  "y": 1
+  "x": 18,
+  "y": 2
  },
  "bags": [
   {
@@ -47,7 +48,7 @@
    "colour": "pink"
   },
   {
-   "kind": "regular",
+   "kind": "little",
    "colour": "yellow"
   },
   {
@@ -56,24 +57,24 @@
   }
  ],
  "need": 6,
- "time": 90,
+ "time": 110,
  "shelf": {
   "ladder": 1
  },
  "blocks": [
   {
    "kind": "crate",
-   "x": 16.5,
-   "y": 1
+   "x": 12.5,
+   "y": 2
   }
  ],
  "banks": [
   {
-   "t": 24,
+   "t": 15,
    "v": -1
   },
   {
-   "t": 42,
+   "t": 38,
    "v": 1
   },
   {
@@ -88,16 +89,16 @@
  "tips": [
   {
    "text": "When the plane leans, loose things slide",
-   "x": 16.4,
-   "y": 2.2,
-   "when": "home>=1",
-   "until": "1 x>=9"
+   "x": 13,
+   "y": 4.4,
+   "when": "1 open",
+   "until": "home>=1"
   }
  ],
  "hints": [
-  "Everyone takes the ladder except its owner. Watch what the crate does when the plane leans.",
-  "The floor is too far to fall. The top of the crate is not.",
-  "Open the ladder right at the edge. When the plane leans left, the crate slides under it. Wait until it touches the wall, then close him and let him step off."
+  "Everyone takes the ladder except its owner, and the slot below is still open. One crate, two jobs.",
+  "The floor is too far to fall. The top of the crate is not. Later it can fill the slot, but then it won't come back.",
+  "Open the ladder right at the edge. When the plane leans left, the crate slides under it. Wait until the others are down, then close him so he steps off before the plane leans right."
  ],
  "solutions": {
   "ordinary": [
@@ -111,8 +112,8 @@
    "pack 1 ladder",
    "wait 1 x>=8",
    "open 1 right",
-   "wait home>=6",
-   "after 7.5",
+   "wait 7 y<=3",
+   "after 3",
    "close 1"
   ]
  }

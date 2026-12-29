@@ -1,4 +1,5 @@
 import '../ui/style.css';
+import { LEVELS } from '../levels';
 import { Shell } from './shell';
 
 /** `?test` skips scenes, curtains and pausing in the background, for automated checks. */
@@ -8,7 +9,7 @@ try {
   const shell = new Shell(canvas, ui, testing);
   (window as unknown as { ub: unknown }).ub = {
     screen: () => shell.screen(), go: (s: string, arg?: string) => shell.go(s, arg), jump: (t: number, w?: 'gold' | 'ordinary') => shell.jump(t, w),
-    load: shell.load.bind(shell), shell, get play() { return shell.play; }, get hud() { return shell.hud; }, view: shell.view,
+    load: shell.load.bind(shell), shell, levels: () => LEVELS.map((l) => l.id), get play() { return shell.play; }, get hud() { return shell.hud; }, view: shell.view,
   };
 } catch (e) {
   console.error(e);

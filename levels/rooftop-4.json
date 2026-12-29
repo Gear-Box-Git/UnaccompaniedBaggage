@@ -1,30 +1,31 @@
 {
  "format": 1,
  "id": "rooftop-4",
- "name": "Just Popping Down",
+ "name": "Light Luggage",
  "area": "rooftop",
  "map": [
-  "......................",
-  "......................",
-  "......................",
-  "......................",
-  "......................",
-  "#######<<.............",
-  "#########.............",
-  "#########.............",
-  "#########.............",
-  "######################",
-  "######################"
+  ".......................",
+  ".......................",
+  ".......................",
+  ".......................",
+  ".......................",
+  ".......................",
+  ".............k#########",
+  "########k....##########",
+  ".......................",
+  ".......................",
+  ".......................",
+  "......................."
  ],
  "hatch": {
-  "x": 1.5,
-  "y": 6,
+  "x": 1.3,
+  "y": 5,
   "dir": 1,
-  "interval": 1.4
+  "interval": 2
  },
  "gate": {
-  "x": 20,
-  "y": 2
+  "x": 21,
+  "y": 6
  },
  "bags": [
   {
@@ -32,8 +33,16 @@
    "colour": "cream"
   },
   {
-   "kind": "regular",
+   "kind": "briefcase",
    "colour": "red"
+  },
+  {
+   "kind": "trunk",
+   "colour": "teal"
+  },
+  {
+   "kind": "little",
+   "colour": "yellow"
   },
   {
    "kind": "regular",
@@ -41,83 +50,109 @@
   },
   {
    "kind": "regular",
-   "colour": "yellow"
-  },
-  {
-   "kind": "regular",
    "colour": "pink"
-  },
-  {
-   "kind": "regular",
-   "colour": "teal"
-  },
-  {
-   "kind": "regular",
-   "colour": "orange"
-  },
-  {
-   "kind": "regular",
-   "colour": "purple"
   }
  ],
- "need": 7,
- "time": 95,
+ "need": 5,
+ "time": 125,
  "shelf": {
-  "umbrella": 1,
-  "cactus": 1,
-  "ladder": 1
+  "fan": 1,
+  "balloons": 6
  },
  "winds": [
   {
-   "x": 9,
-   "y": 2,
-   "w": 13,
-   "h": 9,
-   "v": 2.4,
-   "on": 3,
-   "off": 5,
-   "offset": 4
+   "x": 4,
+   "y": 5,
+   "w": 19,
+   "h": 3,
+   "v": 1.8,
+   "on": 5,
+   "off": 3,
+   "offset": 8
   }
  ],
  "tips": [
   {
-   "text": "A cactus pops umbrellas and balloons",
-   "x": 15.5,
-   "y": 7.6,
-   "when": "1 x>=3",
+   "text": "Two winds push harder than one",
+   "x": 11,
+   "y": 8.6,
+   "when": "any open",
    "until": "home>=1"
   }
  ],
  "hints": [
-  "If the ladder stood at the bottom, its owner could simply walk home. How does a bag get down there with nothing in his hands?",
-  "A popped umbrella is gone, and then he has room for something else. A short fall won't hurt him.",
-  "Bag 1 steps off and opens the umbrella. When he is a little way down, open bag 2's cactus at the edge. Bag 1 lands: give him the ladder, open it left, and close the cactus."
+  "One gust is not enough to cross on, and neither is one fan. Try both at once.",
+  "Whoever holds the fan has to blow everyone else over first. A Trunk has a second pocket, and he rises slowly.",
+  "Open the Trunk's fan near the edge. During gusts, give each other bag balloons just past him and tap them over the far roof. As the last gust begins, drop balloons on the Trunk himself."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
-   "pack 1 ladder",
-   "wait 1 x>=8.2",
-   "open 1 right"
+   "pack 1 fan",
+   "wait 1 x>=7 right",
+   "open 1 right",
+   "wait 6 x>=7.6 right",
+   "pack 6 balloons",
+   "open 6 right",
+   "after 0.4",
+   "pack 3 balloons",
+   "open 3 right",
+   "wait 6 x>=13.4",
+   "close 6",
+   "wait 3 x>=13.4",
+   "close 3",
+   "wait 2 x>=7.6 right",
+   "pack 2 balloons",
+   "open 2 right",
+   "wait 2 x>=13.4",
+   "close 2",
+   "wait home>=3",
+   "after 6",
+   "wait 4 x>=7.2 right",
+   "pack 4 balloons",
+   "open 4 right",
+   "wait 5 x>=7.2 right",
+   "pack 5 balloons",
+   "open 5 right",
+   "wait 4 x>=13.4",
+   "close 4",
+   "wait 5 x>=13.4",
+   "close 5"
   ],
   "gold": [
-   "wait 1 out",
-   "pack 1 umbrella",
-   "wait 2 out",
-   "pack 2 cactus",
-   "wait 1 air x>=9",
-   "open 1 right",
-   "wait 1 y<=4.95",
-   "wait 2 x>=8.5",
+   "wait 3 out",
+   "pack 3 fan",
+   "wait 3 x>=7 right",
+   "open 3 right",
+   "wait 6 x>=7.6 right",
+   "pack 6 balloons",
+   "open 6 right",
+   "wait 6 x>=13.4",
+   "close 6",
+   "wait 2 x>=7.6 right",
+   "pack 2 balloons",
    "open 2 right",
-   "wait 1 ground",
-   "pack 1 ladder",
-   "wait 1 x>=9.8",
-   "open 1 left",
-   "after 1",
+   "wait 2 x>=13.4",
    "close 2",
-   "wait home>=7",
-   "close 1"
+   "wait 1 x>=7.2 right",
+   "pack 1 balloons",
+   "open 1 right",
+   "wait 1 x>=13.4",
+   "close 1",
+   "wait 4 x>=7.3 right",
+   "pack 4 balloons",
+   "open 4 right",
+   "wait 5 x>=7.3 right",
+   "pack 5 balloons",
+   "open 5 right",
+   "wait 4 x>=13.4",
+   "close 4",
+   "wait 5 x>=13.4",
+   "close 5",
+   "after 3.6",
+   "pack 3 balloons",
+   "wait 3 x>=13.4",
+   "close 3"
   ]
  }
 }

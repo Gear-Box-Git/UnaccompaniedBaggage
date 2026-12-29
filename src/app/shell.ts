@@ -88,7 +88,7 @@ export class Shell {
     return hud.act(actor, a, true, pad >= 0);
   }
   private nav(n: Nav): boolean {
-    const root = this.over.at(-1)?.el ?? (this.base === 'scene' || this.base === 'editor' ? this.overLayer : this.menuLayer);
+    const root = this.over.at(-1)?.el ?? (this.base === 'editor' ? document.querySelector<HTMLElement>('dialog[open]') : null) ?? (this.base === 'scene' || this.base === 'editor' ? this.overLayer : this.menuLayer);
     if (n === 'back') { this.back(); return true; }
     if (n === 'ok') { const e = document.activeElement as HTMLElement | null; if (e && root.contains(e)) e.click(); else moveFocus(root, 'down'); return true; }
     if (moveFocus(root, n)) { emit('ui', 'move'); return true; }
@@ -99,6 +99,11 @@ export class Shell {
     const o = this.over.at(-1);
     if (o) { emit('ui', 'back'); o.back(); return; }
     if (this.base === 'area') { emit('ui', 'back'); this.showBoard(); } else if (this.base === 'board') { emit('ui', 'back'); this.showTitle(); } else if (this.base === 'scene') this.overLayer.querySelector('button')?.click();
+    else if (this.base === 'editor') {
+      // Close what is open, then the workbench (which saves as it goes), then the list of levels.
+      const d = document.querySelector<HTMLDialogElement>('dialog[open]');
+      if (d) d.close(); else (this.overLayer.querySelector<HTMLElement>('[data-k="back"]') ?? this.overLayer.querySelector<HTMLElement>('.ed-home header button'))?.click();
+    }
   }
   private glyphs() {
     this.hud?.glyphs();
@@ -277,14 +282,14 @@ export class Shell {
   }
   showEditor() {
     this.leaveLevel(); this.enter('editor', null); this.view.canvas.classList.remove('soft'); emit('music', 'editor');
-    const layer = h('div.layer.editor'); this.overLayer.append(layer); this.input.enabled = false; this.view.crowd.stickers = [];
+    const layer = h('div.layer.editor'); this.overLayer.append(layer); this.input.keyboard = false; this.view.crowd.stickers = [];
     openEditor({
-      view: this.view, ui: layer, load: () => this.saves.custom(), save: (l) => { if (!this.saves.keepCustom(l)) this.tell('This level could not be saved on this device.'); },
+      view: this.view, ui: layer, load: () => this.saves.custom(), save: (l) => { if (!this.saves.keepCustom(l)) throw new Error('This device would not keep the level'); },
       test: (level) => new Promise((done) => {
-        const cam = this.view.manual; layer.hidden = true; this.view.manual = null; this.input.enabled = true; this.load(level, 'test');
-        this.testDone = (r) => { this.leaveLevel(); this.enter('editor', null); this.input.enabled = false; this.view.manual = cam; layer.hidden = false; emit('music', 'editor'); done(r); };
+        const cam = this.view.manual; layer.hidden = true; this.view.manual = null; this.input.keyboard = true; this.load(level, 'test');
+        this.testDone = (r) => { this.leaveLevel(); this.enter('editor', null); this.input.keyboard = false; this.view.manual = cam; layer.hidden = false; emit('music', 'editor'); done(r); };
       }),
-      exit: () => { layer.remove(); this.view.manual = null; this.input.enabled = true; this.showTitle(); },
+      exit: () => { layer.remove(); this.view.manual = null; this.input.keyboard = true; this.showTitle(); },
     });
   }
 
@@ -292,7 +297,7 @@ export class Shell {
   /** Goes straight to any screen. For 'play', `arg` is a level id. */
   go(name: string, arg?: string): string {
     const id = arg ?? this.def?.id ?? LEVELS[0].id, level = () => { const l = levelById(id); if (!l) throw new Error(`No level called ${id}`); return l; }, need = () => { if (!this.play || (arg && this.def?.id !== arg)) this.load(level()); };
-    if (this.base === 'editor') { this.overLayer.replaceChildren(); this.input.enabled = true; }
+    if (this.base === 'editor') { this.overLayer.replaceChildren(); this.input.keyboard = true; }
     switch (name) {
       case 'title': this.showTitle(); break; case 'board': this.showBoard(); break; case 'area': this.showArea((arg as AreaId) ?? 'checkin'); break;
       case 'two': this.two = true; this.load(level()); break;

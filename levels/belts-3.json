@@ -20,7 +20,7 @@
   "x": 5.5,
   "y": 6,
   "dir": 1,
-  "interval": 2
+  "interval": 2.4
  },
  "gate": {
   "x": 1.5,
@@ -53,10 +53,14 @@
   },
   {
    "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
    "colour": "cream"
   }
  ],
- "need": 6,
+ "need": 7,
  "time": 90,
  "shelf": {
   "cactus": 1,
@@ -94,13 +98,13 @@
    "pack 1 cactus",
    "wait 1 x>=10.55",
    "open 1 right",
-   "wait 7 left ground",
-   "pack 7 ladder",
-   "open 7 right",
-   "wait 7 open",
+   "wait 8 left ground",
+   "pack 8 ladder",
+   "open 8 right",
+   "wait 8 open",
    "close 1",
    "wait 1 x<=9 left ground",
-   "close 7"
+   "close 8"
   ]
  }
 }

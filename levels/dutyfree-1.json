@@ -78,7 +78,7 @@
  ],
  "tips": [
   {
-   "text": "A magnet pulls trolleys. Drag it on to him",
+   "text": "A magnet pulls trolleys. Give it to him",
    "bag": 1,
    "when": "1 ground",
    "until": "any packed"
@@ -90,7 +90,7 @@
    "until": "any open"
   },
   {
-   "text": "Once both have dropped in, tap him",
+   "text": "Once both have dropped in, close him",
    "bag": 1,
    "when": "1 open",
    "until": "1 closed x>=8"
@@ -99,7 +99,7 @@
  "hints": [
   "Two trolleys, one hole two wide. Whoever gets there first will need them already in it.",
   "The magnet reaches six along. From too far back, it only catches the first trolley.",
-  "Give the magnet to the first bag. Flick him right just before the edge and leave him open until both trolleys have dropped in. Then tap him."
+  "Give the magnet to the first bag. Flick him right just before the edge and leave him open until both trolleys have dropped in. Then close him."
  ],
  "solutions": {
   "ordinary": [

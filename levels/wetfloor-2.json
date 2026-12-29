@@ -18,7 +18,7 @@
   "x": 1.5,
   "y": 5,
   "dir": 1,
-  "interval": 2
+  "interval": 2.4
  },
  "gate": {
   "x": 20,
@@ -59,7 +59,7 @@
   }
  ],
  "need": 7,
- "time": 100,
+ "time": 85,
  "shelf": {
   "ladder": 1,
   "duck": 1
@@ -84,7 +84,7 @@
  "hints": [
   "One ladder, one bag left behind. Only he needs a boat.",
   "A duck can go back for somebody. He waits at the bank for a moment, and leaves when a friend steps on.",
-  "Ladder first, and everyone crosses. The duck bag stays at the far side. Close the ladder, flick the duck left, let the ladder bag step on, then flick right. Tap the duck to come ashore."
+  "Give the last bag the duck and flick him right while he is still on the ladder. Once the others are home, close the ladder. He drops into the water, and the ladder bag can step on."
  ],
  "solutions": {
   "ordinary": [
@@ -96,20 +96,16 @@
   "gold": [
    "wait 1 out",
    "pack 1 ladder",
-   "wait 2 out",
-   "pack 2 duck",
    "wait 1 x>=9 y<=3",
    "open 1 right",
-   "wait 2 x>=14.3",
-   "open 2 left",
+   "wait 8 out",
+   "pack 8 duck",
+   "wait 8 x>=10.5",
+   "open 8 right",
    "wait home>=6",
    "close 1",
-   "open 2 left",
-   "wait 2 docked x<=11.2",
-   "wait 1 ride",
-   "open 2 right",
    "wait 1 home",
-   "close 2"
+   "close 8"
   ]
  }
 }

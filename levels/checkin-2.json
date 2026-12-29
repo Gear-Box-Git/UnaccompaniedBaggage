@@ -4,29 +4,29 @@
  "name": "Soft Landing",
  "area": "checkin",
  "map": [
-  "...................",
-  "...................",
-  "...................",
-  "...................",
-  "#######............",
-  "#######............",
-  "#######............",
-  "#######............",
-  "##########.........",
-  "##########.........",
-  "##########.........",
-  "###################",
-  "###################"
+  ".....................",
+  ".....................",
+  ".....................",
+  ".....................",
+  "######....###........",
+  "............##.......",
+  "............##.......",
+  "............##.......",
+  "............##.......",
+  "............#####....",
+  ".....................",
+  ".....................",
+  "#####################"
  ],
  "hatch": {
   "x": 1.5,
   "y": 11,
   "dir": 1,
-  "interval": 2.8
+  "interval": 2.6
  },
  "gate": {
-  "x": 17.5,
-  "y": 2
+  "x": 19.5,
+  "y": 1
  },
  "bags": [
   {
@@ -48,21 +48,17 @@
   {
    "kind": "regular",
    "colour": "purple"
-  },
-  {
-   "kind": "regular",
-   "colour": "yellow"
   }
  ],
  "need": 4,
  "time": 90,
  "shelf": {
-  "umbrella": 2,
+  "umbrella": 4,
   "ladder": 2
  },
  "tips": [
   {
-   "text": "That is too far to fall. Give him the umbrella",
+   "text": "That is too far to fall. Give him an umbrella",
    "bag": 1,
    "when": "1 ground",
    "until": "any packed"
@@ -70,20 +66,20 @@
   {
    "text": "Flick him open once he has stepped off",
    "bag": 1,
-   "when": "1 packed closed x>=5 y>=7",
+   "when": "1 packed closed x>=4 y>=5",
    "until": "1 y<=8.95 open"
   },
   {
-   "text": "Landed! Tap to close him and he walks on",
+   "text": "Landed! Close him and he walks on",
    "bag": 1,
-   "when": "1 open ground y<=5",
-   "until": "1 closed y<=5"
+   "when": "1 open ground y<=1",
+   "until": "1 closed y<=1"
   }
  ],
  "hints": [
-  "Three high is fine. This first drop is four, so nobody should just step off it.",
-  "An umbrella saves only the bag who carries it. A ladder saves everyone except him. So who helps the ladder bag?",
-  "One ladder over the edge for the crowd. The last bag takes the other: down on the ledge, flick him left so it stands up the wall. Now the bag on top can close and climb down."
+  "Everyone with an umbrella can step off right here, float down and walk home.",
+  "Four umbrellas, five bags. The one without cannot get far alone, but two ladder bags can help each other along.",
+  "Umbrellas for the first three, ladders for the last two. One lays his across, his friend walks over and flicks back, and the first follows. At the next drop, do the same down the wall."
  ],
  "solutions": {
   "ordinary": [
@@ -93,15 +89,24 @@
    "pack 2 umbrella",
    "wait 1 air y<=8.9",
    "open 1 right",
-   "wait 1 ground",
-   "close 1",
+   "wait 3 ground",
+   "pack 3 umbrella",
    "wait 2 air y<=8.9",
    "open 2 right",
-   "wait 3 x>=5.8",
-   "pack 3 ladder",
+   "wait 4 ground",
+   "pack 4 umbrella",
+   "wait 3 air y<=8.9",
    "open 3 right",
+   "wait 1 ground",
+   "close 1",
+   "wait 4 air y<=8.9",
+   "open 4 right",
    "wait 2 ground",
-   "close 2"
+   "close 2",
+   "wait 3 ground",
+   "close 3",
+   "wait 4 ground",
+   "close 4"
   ],
   "gold": [
    "wait 1 ground",
@@ -110,22 +115,38 @@
    "pack 2 umbrella",
    "wait 1 air y<=8.9",
    "open 1 right",
-   "wait 1 ground",
-   "close 1",
+   "wait 3 ground",
+   "pack 3 umbrella",
    "wait 2 air y<=8.9",
    "open 2 right",
-   "wait 3 x>=5.8",
-   "pack 3 ladder",
+   "wait 4 ground",
+   "pack 4 ladder",
+   "wait 3 air y<=8.9",
    "open 3 right",
+   "wait 1 ground",
+   "close 1",
+   "wait 5 ground",
+   "pack 5 ladder",
+   "wait 4 x>=4.8",
+   "open 4 right",
    "wait 2 ground",
    "close 2",
-   "wait 6 y<=5 ground",
-   "pack 6 ladder",
-   "open 6 left",
-   "wait 6 open",
+   "wait 3 ground",
    "close 3",
-   "wait 3 y<=5 ground",
-   "close 6"
+   "wait 5 x>=10.1",
+   "open 5 left",
+   "wait 5 x>=10 open",
+   "close 4",
+   "wait 4 y<=8.95 x>=13",
+   "open 4 right",
+   "wait 4 y<=8 open ground",
+   "close 5",
+   "wait 5 y<=4 ground",
+   "open 5 left",
+   "wait 5 y<=4 open",
+   "close 4",
+   "wait 4 y<=4 ground",
+   "close 5"
   ]
  }
 }

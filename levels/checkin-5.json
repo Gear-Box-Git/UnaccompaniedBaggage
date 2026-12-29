@@ -59,9 +59,17 @@
   {
    "kind": "regular",
    "colour": "purple"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
   }
  ],
- "need": 6,
+ "need": 8,
  "time": 95,
  "shelf": {
   "ladder": 2,
@@ -102,7 +110,7 @@
    "open 1 right",
    "wait 3 ground",
    "close 3",
-   "wait 8 x>=10.3 ground",
+   "wait 10 x>=10.3 ground",
    "close 2",
    "wait 2 x>=19.1 ground",
    "open 2 left",

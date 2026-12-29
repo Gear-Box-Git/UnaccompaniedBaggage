@@ -4,20 +4,22 @@
  "name": "Drop Anchor",
  "area": "hold",
  "map": [
-  "######################",
   "......................",
   "......................",
   "......................",
-  "......................",
-  "............##########",
-  "............##########",
-  "............##########",
-  "............##########",
+  "..............########",
+  "..............########",
+  "..............########",
+  "..............########",
+  "......################",
+  "......################",
+  "......################",
+  "......################",
   "######################"
  ],
  "hatch": {
   "x": 20.5,
-  "y": 5,
+  "y": 9,
   "dir": -1,
   "interval": 1.6
  },
@@ -27,16 +29,16 @@
  },
  "bags": [
   {
-   "kind": "regular",
-   "colour": "teal"
+   "kind": "briefcase",
+   "colour": "cream"
   },
   {
    "kind": "regular",
    "colour": "red"
   },
   {
-   "kind": "briefcase",
-   "colour": "cream"
+   "kind": "regular",
+   "colour": "teal"
   },
   {
    "kind": "regular",
@@ -64,7 +66,7 @@
   }
  ],
  "need": 7,
- "time": 95,
+ "time": 140,
  "shelf": {
   "magnet": 1,
   "cactus": 1
@@ -72,64 +74,75 @@
  "blocks": [
   {
    "kind": "trolley",
-   "x": 4.5,
-   "y": 1
+   "x": 10.5,
+   "y": 5
   }
  ],
  "banks": [
-  {
-   "t": 1,
-   "v": -1
-  },
   {
    "t": 13,
    "v": 1
   },
   {
-   "t": 32,
+   "t": 26,
    "v": -1
   },
   {
-   "t": 46,
+   "t": 48,
    "v": 1
   },
   {
-   "t": 65,
+   "t": 56,
+   "v": 0
+  },
+  {
+   "t": 86,
    "v": -1
   },
   {
-   "t": 79,
+   "t": 108,
    "v": 1
+  },
+  {
+   "t": 116,
+   "v": 0
   }
  ],
  "hints": [
-  "The trolley makes a fine step, but it never stays. Hold the crowd back until it comes.",
-  "A magnet keeps a trolley where it is, however the plane leans. Get it down there early.",
-  "Bag 1's cactus stops everyone. Close him when the trolley touches the wall. Bag 2 steps down, passes the trolley and opens the magnet to the right. Close it when everyone else is down."
+  "The trolley makes a fine step, but it never stays. Hold the crowd back until it comes, at both edges.",
+  "A magnet keeps a trolley still, however the plane leans. Let go, and the trolley takes the stairs too.",
+  "Bag 1's cactus guards the top edge, then the next. The next bag down opens the magnet right, close to the trolley, until the Trunk is down. Then wait for the trolley under the second edge."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 cactus",
-   "wait 1 x<=12.5",
+   "wait 1 x<=15",
    "open 1 left",
-   "after 19",
+   "after 13.4",
+   "close 1",
+   "wait 1 y<=5 ground x<=7",
+   "open 1 left",
+   "after 32",
    "close 1"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 cactus",
-   "wait 1 x<=12.5",
+   "wait 1 x<=15",
    "open 1 left",
-   "after 20",
+   "after 13.4",
    "close 1",
-   "pack 2 magnet",
-   "wait 2 y<=1 ground x<=10.45",
-   "open 2 right",
-   "wait 5 x<=13",
-   "wait 8 y<=1 x<=9",
-   "wait 7 y<=1 x<=9",
-   "close 2"
+   "pack 8 magnet",
+   "wait 8 y<=5 ground x<=12.8",
+   "open 8 right",
+   "wait 1 y<=5 ground x<=7",
+   "open 1 left",
+   "wait 7 y<=5 ground",
+   "after 0.7",
+   "close 8",
+   "after 24.5",
+   "close 1"
   ]
  }
 }

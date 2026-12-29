@@ -1,49 +1,39 @@
 {
  "format": 1,
  "id": "rooftop-2",
- "name": "One Good Bounce",
+ "name": "Just Popping Down",
  "area": "rooftop",
  "map": [
-  ".......................",
-  ".......................",
-  ".......................",
-  ".......................",
-  "#########..............",
-  "#########..............",
-  "#########..............",
-  "#########..............",
-  "#########..............",
-  "#########..............",
-  "#########..............",
-  "####################...",
-  "......................."
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "......................",
+  "#######<<.............",
+  "#########.............",
+  "#########.............",
+  "#########.............",
+  "######################",
+  "######################"
  ],
  "hatch": {
-  "x": 1.2,
-  "y": 9,
+  "x": 1.5,
+  "y": 6,
   "dir": 1,
-  "interval": 3.4
+  "interval": 1.4
  },
  "gate": {
-  "x": 18,
+  "x": 20,
   "y": 2
  },
  "bags": [
   {
    "kind": "regular",
-   "colour": "orange"
-  },
-  {
-   "kind": "trunk",
-   "colour": "teal"
-  },
-  {
-   "kind": "regular",
-   "colour": "pink"
-  },
-  {
-   "kind": "regular",
    "colour": "cream"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
   },
   {
    "kind": "regular",
@@ -52,112 +42,82 @@
   {
    "kind": "regular",
    "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "purple"
   }
  ],
- "need": 4,
- "time": 85,
+ "need": 7,
+ "time": 95,
  "shelf": {
-  "umbrella": 4,
-  "spring": 1
+  "umbrella": 1,
+  "cactus": 1,
+  "ladder": 1
  },
  "winds": [
   {
    "x": 9,
-   "y": 3.5,
-   "w": 14,
-   "h": 9.5,
-   "v": 3,
-   "on": 4,
-   "off": 6,
-   "offset": 1
+   "y": 2,
+   "w": 13,
+   "h": 9,
+   "v": 2.4,
+   "on": 3,
+   "off": 5,
+   "offset": 4
   }
  ],
  "tips": [
   {
-   "text": "Wait for the gust to pass",
-   "x": 14,
-   "y": 8,
+   "text": "A cactus pops umbrellas and balloons",
+   "x": 15.5,
+   "y": 7.6,
    "when": "1 x>=3",
-   "until": "2 x>=9"
-  },
-  {
-   "text": "Open on the roof, he waits",
-   "x": 7,
-   "y": 10.5,
-   "when": "3 x>=4",
-   "until": "4 x>=7"
+   "until": "home>=1"
   }
  ],
  "hints": [
-  "An umbrella each would be lovely, but there are only four. Something at the bottom could catch the rest.",
-  "A spring catches a falling bag from any height. A Trunk can float down with a spring already in hand.",
-  "Bag 1 floats down first. The Trunk takes umbrella and spring, and opens as he steps off between gusts. Bags 3 and 4 open umbrellas at the top to wait until he lands. Then they all bounce."
+  "If the ladder stood at the bottom, its owner could simply walk home. How does a bag get down there with nothing in his hands?",
+  "A popped umbrella is gone, and then he has room for something else. A short fall won't hurt him.",
+  "Bag 1 steps off and opens the umbrella. When he is a little way down, open bag 2's cactus at the edge. Bag 1 lands: give him the ladder, open it left, and close the cactus."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
-   "pack 1 umbrella",
-   "wait 1 air x>=9",
-   "open 1 right",
-   "wait 1 ground y<=2",
-   "close 1",
-   "wait 3 out",
-   "pack 3 umbrella",
-   "wait 3 x>=8",
-   "open 3 right",
-   "after 1.4",
-   "close 3",
-   "wait 3 air",
-   "open 3 right",
-   "wait 4 out",
-   "pack 4 umbrella",
-   "wait 4 air x>=9",
-   "open 4 right",
-   "wait 5 out",
-   "pack 5 umbrella",
-   "wait 3 ground y<=2",
-   "close 3",
-   "wait 5 x>=8",
-   "open 5 right",
-   "wait 4 ground y<=2",
-   "close 4",
-   "after 2.5",
-   "close 5",
-   "wait 5 air",
-   "open 5 right",
-   "wait 5 ground y<=2",
-   "close 5"
+   "pack 1 ladder",
+   "wait 1 x>=8.2",
+   "open 1 right"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 umbrella",
+   "wait 2 out",
+   "pack 2 cactus",
    "wait 1 air x>=9",
    "open 1 right",
-   "wait 1 ground y<=2",
-   "close 1",
-   "wait 2 out",
-   "pack 2 umbrella",
-   "pack 2 spring",
-   "wait 3 out",
-   "pack 3 umbrella",
-   "wait 3 x>=8",
-   "open 3 right",
-   "wait 2 air x>=9",
+   "wait 1 y<=4.95",
+   "wait 2 x>=8.5",
    "open 2 right",
-   "after 0.5",
-   "close 3",
-   "wait 3 air",
-   "open 3 right",
-   "wait 4 out",
-   "pack 4 umbrella",
-   "wait 4 x>=8",
-   "open 4 right",
-   "wait 3 ground y<=2",
-   "close 3",
-   "after 0.5",
-   "close 4",
-   "wait home>=5",
-   "close 2"
+   "wait 1 ground",
+   "pack 1 ladder",
+   "wait 1 x>=9.8",
+   "open 1 left",
+   "after 1",
+   "close 2",
+   "wait home>=7",
+   "close 1"
   ]
  }
 }

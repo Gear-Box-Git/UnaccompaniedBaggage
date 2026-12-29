@@ -10,19 +10,19 @@
   "..........................",
   "#####.....................",
   "#####.....................",
-  "#########k.........#######",
-  "##########.........#######",
-  "##########.........#######",
+  "######k........k####k..###",
+  "#######........######..###",
+  "#######........######..###",
   "##########################"
  ],
  "hatch": {
-  "x": 1.5,
+  "x": 1.2,
   "y": 6,
   "dir": 1,
-  "interval": 3.4
+  "interval": 3.2
  },
  "gate": {
-  "x": 24.3,
+  "x": 24.7,
   "y": 4
  },
  "bags": [
@@ -47,104 +47,125 @@
    "colour": "blue"
   },
   {
-   "kind": "trunk",
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
    "colour": "purple"
   }
  ],
  "need": 4,
- "time": 80,
+ "time": 100,
  "shelf": {
   "duck": 4
  },
  "water": [
   {
-   "x": 10,
-   "w": 9,
+   "x": 7,
+   "w": 8,
    "surface": 3.5,
    "bottom": 1,
    "current": 1.2
+  },
+  {
+   "x": 21,
+   "w": 2,
+   "surface": 3.5,
+   "bottom": 1
   }
  ],
  "tips": [
   {
    "text": "This water only goes one way",
-   "x": 14.5,
+   "x": 11,
    "y": 4,
    "when": "1 ground",
    "until": "any open"
   },
   {
-   "text": "Flick him left and he holds still, waiting",
+   "text": "Facing left, a duck holds still and waits",
    "bag": 1,
-   "when": "1 float x<=12",
+   "when": "1 float x<=9",
    "until": "2 ride"
   }
  ],
  "hints": [
   "Nobody comes back up this river, so no duck should leave half empty.",
-  "Six bags, four ducks. A trunk needs a whole duck, so the others have to share.",
-  "A duck for each trunk, one for the first bag and one for the fourth. Facing left, a duck stays put against the current. Wait for a friend to step on, then flick right."
+  "Seven bags, four ducks. A trunk needs a whole duck, so the others have to share. And whoever has a duck still has it at the next water.",
+  "One duck for the trunk, and one each for the first, fourth and sixth bag, each with a friend. At the little water, one duck is a stepping stone for everyone, but the trunk uses his own again."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 duck",
-   "wait 1 x>=8.8 y<=4",
+   "wait 1 x>=5.6 y<=4",
    "open 1 right",
    "wait 2 out",
    "pack 2 duck",
-   "wait 2 x>=8.8 y<=4",
+   "wait 2 x>=5.6 y<=4",
    "open 2 right",
-   "wait 1 x>=18",
+   "wait 1 x>=14",
    "close 1",
    "wait 3 out",
    "pack 3 duck",
-   "wait 2 x>=18",
+   "wait 2 x>=14",
    "close 2",
    "wait 4 out",
    "pack 4 duck",
-   "wait 4 x>=8.8 y<=4",
-   "open 4 right",
-   "wait 3 x>=8.8 y<=4",
+   "wait 3 x>=5.5 y<=4",
    "open 3 right",
-   "wait 4 x>=18",
+   "wait 3 x>=13.8",
+   "close 3",
+   "wait 4 x>=5.6 y<=4 right",
+   "open 4 right",
+   "wait 4 x>=14",
    "close 4",
-   "wait 3 x>=17.8",
+   "wait 1 x>=19.8 right",
+   "open 1 right",
+   "wait home>=2",
+   "close 1",
+   "wait 3 x>=19.6 right",
+   "open 3 right",
+   "after 1.5",
    "close 3"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 duck",
-   "wait 1 x>=8.8 y<=4",
-   "open 1 right",
-   "after 1",
-   "open 1 left",
-   "wait 2 ride",
+   "wait 2 y<=4",
+   "wait 1 x>=5.6 y<=4 right",
    "open 1 right",
    "wait 3 out",
    "pack 3 duck",
-   "wait 2 x>=19.1",
-   "close 1",
    "wait 4 out",
    "pack 4 duck",
-   "wait 4 x>=8.8 y<=4",
-   "open 4 right",
-   "after 1",
-   "open 4 left",
-   "wait 3 x>=8.8 y<=4",
+   "wait 2 x>=15.6",
+   "close 1",
+   "wait 3 x>=5.5 y<=4 right",
    "open 3 right",
-   "wait 5 ride",
-   "open 4 right",
-   "wait 3 x>=17.8",
+   "wait 3 x>=13.8",
    "close 3",
-   "wait 5 x>=19.1",
-   "close 4",
+   "wait 5 y<=4",
+   "wait 4 x>=5.6 y<=4 right",
+   "open 4 right",
    "wait 6 out",
    "pack 6 duck",
-   "wait 6 x>=8.8 y<=4",
+   "wait 5 x>=15.6",
+   "close 4",
+   "wait 3 x>=19.6 right",
+   "open 3 right",
+   "after 1.5",
+   "close 3",
+   "wait 7 y<=4",
+   "wait 6 x>=5.6 y<=4 right",
    "open 6 right",
-   "wait 6 x>=17.8",
-   "close 6"
+   "wait 7 x>=15.6",
+   "close 6",
+   "wait 1 x>=19.8 right",
+   "open 1 right",
+   "wait home>=6",
+   "close 1"
   ]
  }
 }

@@ -1,17 +1,19 @@
 {
  "format": 1,
  "id": "checkin-1",
- "name": "One Step Up",
+ "name": "Two Steps Up",
  "area": "checkin",
  "map": [
   "....................",
   "....................",
   "....................",
   "....................",
-  "....................",
-  "...........#########",
-  "...........#########",
-  "...........#########",
+  ".............#######",
+  ".............#######",
+  ".............#######",
+  "........############",
+  "........############",
+  "........############",
   "####################",
   "####################"
  ],
@@ -19,11 +21,11 @@
   "x": 1.5,
   "y": 4,
   "dir": 1,
-  "interval": 2.8
+  "interval": 2.6
  },
  "gate": {
   "x": 18.5,
-  "y": 5
+  "y": 8
  },
  "bags": [
   {
@@ -51,14 +53,14 @@
    "colour": "orange"
   }
  ],
- "need": 5,
- "time": 80,
+ "need": 4,
+ "time": 140,
  "shelf": {
   "ladder": 2
  },
  "tips": [
   {
-   "text": "Drag the ladder on to a bag",
+   "text": "Give a ladder to a bag",
    "bag": 1,
    "when": "1 ground",
    "until": "any packed"
@@ -66,41 +68,64 @@
   {
    "text": "Near the wall, flick him towards it",
    "bag": 1,
-   "when": "1 packed x>=7",
+   "when": "1 packed x>=5",
    "until": "any open"
   },
   {
-   "text": "Everyone climbs but him. Tap him to close him up",
+   "text": "One more wall. Somebody needs the second ladder",
+   "x": 13,
+   "y": 6.5,
+   "when": "2 y>=5 ground",
+   "until": "2 packed"
+  },
+  {
+   "text": "Close him, and he walks on with his ladder",
    "bag": 1,
-   "when": "1 open",
-   "until": "home>=5"
+   "when": "home>=4",
+   "until": "1 closed"
   }
  ],
  "hints": [
-  "Everyone can use a ladder, except the bag who is holding it up.",
-  "There is a second ladder on the shelf. A ladder works from the top of a wall too.",
-  "Let the last bag carry the second ladder up. At the top, flick him left so it hangs back down. Then close the first bag and let him climb."
+  "Everyone can use a ladder, except the bag who is holding it up. But a bag who closes takes his ladder along with him.",
+  "A ladder works from the top of a wall too. The bag on the middle step can come back for his friend.",
+  "Close the bag on the step. He turns round, hops down and climbs up again. Now flick him left, so his ladder hangs down for his friend. Then the two of them do the same at the second wall."
  ],
  "solutions": {
   "ordinary": [
-   "wait 1 out",
+   "wait 1 ground",
    "pack 1 ladder",
-   "wait 1 x>=9.6",
-   "open 1 right"
+   "wait 1 x>=6.6",
+   "open 1 right",
+   "wait 2 y>=5 ground",
+   "pack 2 ladder",
+   "wait 2 x>=11.6",
+   "open 2 right"
   ],
   "gold": [
-   "wait 1 out",
+   "wait 1 ground",
    "pack 1 ladder",
-   "wait 1 x>=9.6",
+   "wait 1 x>=6.6",
    "open 1 right",
-   "wait 6 out",
-   "pack 6 ladder",
-   "wait 6 x>=11.1 ground",
-   "open 6 left",
-   "after 0.3",
+   "wait 2 y>=5 ground",
+   "pack 2 ladder",
+   "wait 2 x>=11.6",
+   "open 2 right",
+   "wait 6 y>=8 ground",
+   "close 2",
+   "wait 2 right y>=5 x>=8.1 x<=9 ground",
+   "open 2 left",
+   "wait 2 right x>=8 x<=10 open",
    "close 1",
-   "wait 1 x>=11.5 y>=5 ground",
-   "close 6"
+   "wait 1 y>=5 ground",
+   "close 2",
+   "wait 1 y>=5 ground x>=11.6",
+   "open 1 right",
+   "wait 2 y>=8 ground",
+   "open 2 left",
+   "wait 2 y>=8 open",
+   "close 1",
+   "wait 1 y>=8 ground",
+   "close 2"
   ]
  }
 }

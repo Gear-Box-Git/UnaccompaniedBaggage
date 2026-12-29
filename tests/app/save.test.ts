@@ -30,8 +30,8 @@ describe('save', () => {
     expect(new Saves(s).best('belts-2')).toMatchObject({ passed: true, gold: true, home: 7, time: 40, goldTime: 50 });
   });
   it('erases progress but not settings or home-made levels', () => {
-    const { s, m } = shelf(), a = new Saves(s); m.set('unaccompanied-baggage-levels', '[]'); a.data.settings.music = 0.1; a.result('x', gold); a.saw('intro'); a.erase();
-    const b = new Saves(s); expect(b.data.levels).toEqual({}); expect(b.data.seen).toEqual([]); expect(b.data.settings.music).toBe(0.1); expect(m.has('unaccompanied-baggage-levels')).toBe(true);
+    const { s, m } = shelf(), a = new Saves(s); m.set('unaccompanied-baggage-levels', '[]'); m.set('unaccompanied-baggage-editor', '{}'); a.data.settings.music = 0.1; a.result('x', gold); a.saw('intro'); a.erase();
+    const b = new Saves(s); expect(b.data.levels).toEqual({}); expect(b.data.seen).toEqual([]); expect(b.data.settings.music).toBe(0.1); expect(m.has('unaccompanied-baggage-levels')).toBe(true); expect(m.has('unaccompanied-baggage-editor')).toBe(false);
   });
   it('drops damaged home-made levels', () => { expect(new Saves(shelf({ 'unaccompanied-baggage-levels': '[{"format":1},null,3]' }).s).custom()).toEqual([]); });
 });

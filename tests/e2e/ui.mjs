@@ -1,12 +1,14 @@
 /**
  * Drives the real interface in a browser: mouse, keyboard, gamepad, touch and two players.
- *   node tests/e2e/ui.mjs [--url http://localhost:5202/] [--shots folder] [--only mouse,keys,pad,touch,two,missed,settings,first,editor,shots]
+ *   node tests/e2e/ui.mjs [--url http://localhost:5202/] [--shots folder] [--only mouse,keys,pad,touch,two,missed,settings,first,editor,file,room,shots]
  * Without --url it starts its own server. Exits non-zero if anything is wrong.
  */
-import { spawn } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 const arg = (n) => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : process.argv[i + 1]; };
 const root = fileURLToPath(new URL('../..', import.meta.url)), only = arg('only')?.split(','), shots = arg('shots');
@@ -21,15 +23,15 @@ const ok = (what, yes) => { if (yes) console.log(`  ok  ${what}`); else { failed
 /** Check-in passed, so that belts are open. */
 const passed = { version: 1, seen: ['intro', 'checkin'], levels: Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`checkin-${n}`, { passed: true, home: 5, time: 40 }])), settings: { quality: 'low' } };
 
-async function open({ size = [960, 540], save = passed, touch = false, pad = false, query = '?test' } = {}) {
+async function open({ size = [960, 540], save = passed, touch = false, pad = false, query = '?test', at = url } = {}) {
   const ctx = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: touch, isMobile: touch });
   await ctx.addInitScript(({ s, p }) => {
-    if (!localStorage.getItem('unaccompanied-baggage')) localStorage.setItem('unaccompanied-baggage', JSON.stringify(s));
+    if (s && !localStorage.getItem('unaccompanied-baggage')) localStorage.setItem('unaccompanied-baggage', JSON.stringify(s));
     if (p) { window.pad = { id: 'Test pad', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) }; navigator.getGamepads = () => [window.pad, null, null, null]; }
   }, { s: save, p: pad });
   const page = await ctx.newPage(), bad = [];
   page.on('pageerror', (e) => bad.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') bad.push(m.text()); });
-  await page.goto(`${url}${query}`); await page.waitForFunction('window.ub', null, { timeout: 60000 });
+  await page.goto(`${at}${query}`); await page.waitForFunction('window.ub', null, { timeout: 60000 });
   const g = {
     page, bad, ctx, close: async () => { ok(`no errors in the console${bad.length ? `: ${bad.slice(0, 3).join(' | ')}` : ''}`, !bad.length); await ctx.close(); },
     screen: () => page.evaluate('ub.screen()'), until: (f, a, t = 90000) => page.waitForFunction(f, a, { timeout: t, polling: 'raf' }),
@@ -115,6 +117,8 @@ const tests = {
     });
     const end = (await g.state()).tick; await set('p.buttons[6] = { pressed: true, value: 1 }'); await page.waitForTimeout(1300); await set('p.buttons[6] = { pressed: false, value: 0 }'); await frames(); await frames();
     const s = await g.state(); ok('the left trigger rewinds from the results', (await g.screen()) === 'play' && s.tick < end && s.flow === 'pause');
+    await g.get('ub.go("title"); ub.go("editor")'); await page.locator('button:has-text("New level")').click(); await b(1); ok('in the editor, B closes a box', (await g.screen()) === 'editor' && !(await page.locator('dialog[open]').count()));
+    await page.locator('button:has-text("New level")').click(); await page.locator('dialog button:has-text("Gap")').click(); await b(9); ok('Start leaves the workbench, with the level kept', await page.locator('.ed-home').isVisible() && await g.get('ub.shell.saves.custom().length') === 1); await b(9); ok('and then the editor', (await g.screen()) === 'title'); await g.get('ub.go("play", "belts-2")');
     await b(9); ok('Start pauses', (await g.screen()) === 'pause'); await b(1); ok('B goes back', (await g.screen()) === 'play');
     await g.close();
   },
@@ -146,7 +150,8 @@ const tests = {
     for (let i = 0; i < 6 && (await g.get('ub.play.actors[1].bag')) !== 0; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(40); }
     await page.keyboard.press('KeyM'); const p = await g.where(1); await page.mouse.move(p.x, p.y); await page.mouse.click(p.x, p.y); await page.waitForTimeout(80);
     const s = await g.state(); ok('each gives theirs to a bag', s.bags[0].items[0] === 'spring' && s.bags[1].items[0] === 'ladder');
-    await page.keyboard.press('KeyO'); await page.waitForTimeout(80); ok('player 2 can open him', (await g.state()).bags[0].open);
+    await page.keyboard.down('KeyO'); await page.keyboard.down('KeyA'); await page.waitForTimeout(120); ok('both see where theirs would reach', await g.get('ub.play.actors.every((a) => a.aim) && ub.view.ghosts.every((q) => q.busy)')); if (shots) await page.screenshot({ path: `${shots}/two-aim.png` }); await page.keyboard.press('KeyS'); await page.keyboard.up('KeyA');
+    await page.keyboard.up('KeyO'); await page.waitForTimeout(80); ok('player 2 can open him', (await g.state()).bags[0].open);
     await g.close();
   },
   async missed() {
@@ -175,8 +180,8 @@ const tests = {
     await g.get('ub.go("play", "belts-2")'); await page.keyboard.press('KeyR'); await page.waitForTimeout(300); ok('the new pause key plays', (await g.state()).flow === 'play'); ok('the flight waits', /waits/.test(await page.locator('.pill.clock').innerText()));
     if (shots) await page.screenshot({ path: `${shots}/large-text.png` });
     await page.keyboard.press('Escape'); await page.locator('.pause button:has-text("Settings")').click(); await tab('Playing'); await page.locator('.field:has-text("Flight clock") button:text-is("On")').click(); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); ok('the clock comes back mid flight', /leaves/i.test(await page.locator('.pill.clock').innerText()) && (await g.screen()) === 'play');
-    await g.get('ub.go("title")'); await page.locator('.title button:has-text("Settings")').click(); await tab('Progress'); await page.locator('button:has-text("Erase progress")').click(); ok('erasing asks first', (await g.screen()) === 'confirm'); await page.locator('button:has-text("Erase it")').click();
-    ok('progress is gone, settings stay', await g.get('Object.keys(ub.shell.saves.data.levels).length === 0 && ub.shell.saves.data.settings.textSize === 1.45'));
+    await g.get('ub.go("title")'); await page.locator('.title button:has-text("Settings")').click(); await tab('Progress'); await g.get('localStorage.setItem("unaccompanied-baggage-editor", "{}")'); await page.locator('button:has-text("Erase progress")').click(); ok('erasing asks first', (await g.screen()) === 'confirm'); await page.locator('button:has-text("Erase it")').click();
+    ok('progress is gone, settings stay', await g.get('Object.keys(ub.shell.saves.data.levels).length === 0 && localStorage.getItem("unaccompanied-baggage-editor") === null && ub.shell.saves.data.settings.textSize === 1.45'));
     await g.close();
   },
   /** The way a new player really starts, with scenes, curtains and pausing in the background all on. */
@@ -193,6 +198,31 @@ const tests = {
     await page.locator('.editor button:has-text("Test")').first().click(); await g.until('ub.screen() === "play"'); await page.keyboard.press('KeyF'); await g.until('ub.screen() === "results" || ub.screen() === "missed"'); ok('a new level can be tried', true);
     await page.locator('button:has-text("Back to the editor")').click(); await page.waitForTimeout(300); ok('and leads back to the editor', (await g.screen()) === 'editor' && await page.locator('.editor').isVisible()); if (shots) await page.screenshot({ path: `${shots}/editor.png` });
     await g.close();
+  },
+  /** The built game is one page that also runs by double-clicking it. */
+  // (No save is planted here: on file:// a script that runs that early sees empty storage after a reload.)
+  async file() {
+    const dir = mkdtempSync(join(tmpdir(), 'ub-build-')), r = spawnSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--outDir', dir, '--emptyOutDir'], { cwd: root, encoding: 'utf8' });
+    ok(`it builds into one file${r.status ? `: ${r.stderr.slice(-300)}` : ''}`, r.status === 0 && readdirSync(dir).filter((f) => /\.(js|css|html)$/.test(f) || f === 'assets').join() === 'index.html');
+    try {
+      const g = await open({ at: pathToFileURL(join(dir, 'index.html')).href, save: null }), { page } = g, asked = []; page.on('request', (q) => { if (/^https?:/.test(q.url())) asked.push(q.url()); });
+      await g.get('ub.go("play", "belts-2"); ub.jump(27.5)'); await page.keyboard.press('Space'); await g.until('ub.screen() === "results"'); await page.reload(); await page.waitForFunction('window.ub');
+      ok('saves last from file://', await g.get('location.protocol === "file:" && ub.shell.saves.best("belts-2").gold')); ok('nothing is fetched', !asked.length); await g.close();
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  },
+  /** No bar or banner may cover a floor that bags walk on, in any level. */
+  async room() {
+    for (const [name, size, touch] of [['wide', [1600, 900], false], ['phone', [844, 390], true]]) {
+      const g = await open({ size, touch }), { page } = g, ids = await g.get('ub.levels()'), bad = [];
+      for (const id of ids) {
+        await g.get(`ub.go("play", "${id}")`); await page.waitForTimeout(60);
+        const gap = await g.get(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => {
+          const L = ub.play.level, v = ub.view; let low = 1e9; for (let y = 0; y < L.h && low > 1e8; y++) for (let x = 0; x < L.w; x++) if (L.cells[y * L.w + x]) { low = y + 1; break; }
+          r(Math.min(...[...document.querySelectorAll('.bottom, .banner, .strip .big, .tc')].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect().top)) - v.toScreen(L.w / 2, low).y); })))`);
+        if (gap < 0) bad.push(`${id} ${gap | 0}`);
+      }
+      ok(`${name}: the bottom strip is clear of all ${ids.length} levels${bad.length ? `: ${bad.join(', ')}` : ''}`, !bad.length); await g.close();
+    }
   },
   /** Every screen at both sizes, for looking at; also checks that nothing pokes out of the window. */
   async shots() {

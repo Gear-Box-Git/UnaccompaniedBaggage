@@ -4,25 +4,26 @@
  "name": "Puddle Jumpers",
  "area": "wetfloor",
  "map": [
-  "........................",
-  "........................",
-  "........................",
-  "........................",
-  "........................",
-  "#####..####.............",
-  "#####..####.............",
-  "###############k..######",
-  "################..######",
-  "########################"
+  "..........................",
+  "..........................",
+  "..........................",
+  "..........................",
+  "###..####..##.............",
+  "###..####..##.............",
+  "#############.............",
+  "###############k..#.......",
+  "################..##k..###",
+  "################..###..###",
+  "##########################"
  ],
  "hatch": {
   "x": 1.2,
-  "y": 5,
+  "y": 7,
   "dir": 1,
-  "interval": 2.6
+  "interval": 2.8
  },
  "gate": {
-  "x": 22,
+  "x": 24.7,
   "y": 3
  },
  "bags": [
@@ -57,22 +58,42 @@
   {
    "kind": "regular",
    "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
   }
  ],
- "need": 6,
- "time": 85,
+ "need": 8,
+ "time": 100,
  "shelf": {
-  "duck": 1
+  "duck": 2
  },
  "water": [
   {
-   "x": 5,
+   "x": 3,
    "w": 2,
-   "surface": 4.5,
-   "bottom": 3
+   "surface": 6.5,
+   "bottom": 5
+  },
+  {
+   "x": 9,
+   "w": 2,
+   "surface": 6.5,
+   "bottom": 5
   },
   {
    "x": 16,
+   "w": 2,
+   "surface": 3.5,
+   "bottom": 1
+  },
+  {
+   "x": 21,
    "w": 2,
    "surface": 2.5,
    "bottom": 1
@@ -80,7 +101,7 @@
  ],
  "tips": [
   {
-   "text": "Give him the duck",
+   "text": "Give him a duck",
    "bag": 1,
    "when": "1 ground",
    "until": "any packed"
@@ -88,43 +109,61 @@
   {
    "text": "Flick him right at the water",
    "bag": 1,
-   "when": "1 packed closed x>=2.6",
+   "when": "1 packed closed x>=1.6",
    "until": "any open"
   },
   {
-   "text": "Tap to step ashore. The duck is still his",
+   "text": "Close him and he steps ashore. The duck is still his",
    "bag": 1,
-   "when": "home>=7",
-   "until": "home>=8"
+   "when": "10 x>=5.5",
+   "until": "1 closed x>=5"
   }
  ],
  "hints": [
   "The water is just as wide as a duck. In there, he is a stepping stone.",
-  "First in, last out. He can use his duck again at the next water.",
-  "Give the duck to the first bag and flick him right at the edge. When everyone has crossed, tap him and he steps ashore. Do the same at the second water, and tap him once more at the end."
+  "Four waters, two ducks. A duck is free again once everybody has crossed him.",
+  "First bag floats in the first water, second bag in the second. When all are over, close them both. The same two do the next two waters, one each. Close them again and they come home too."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 duck",
-   "wait 1 x>=4",
+   "wait 1 x>=1.9",
    "open 1 right",
-   "wait 8 x>=7.2",
+   "wait 2 out",
+   "pack 2 duck",
+   "wait 2 x>=7.9",
+   "open 2 right",
+   "wait 10 x>=5.6",
    "close 1",
-   "wait 1 x>=14.6 right",
-   "open 1 right"
+   "wait 1 x>=11.5",
+   "close 2",
+   "wait 1 x>=14.6 y<=4 right",
+   "open 1 right",
+   "wait 2 x>=19.5 y<=3 right",
+   "open 2 right"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 duck",
-   "wait 1 x>=4",
+   "wait 1 x>=1.9",
    "open 1 right",
-   "wait 8 x>=7.2",
+   "wait 2 out",
+   "pack 2 duck",
+   "wait 2 x>=7.9",
+   "open 2 right",
+   "wait 10 x>=5.6",
    "close 1",
-   "wait 1 x>=14.6 right",
+   "wait 1 x>=11.5",
+   "close 2",
+   "wait 1 x>=14.6 y<=4 right",
    "open 1 right",
-   "wait home>=7",
-   "close 1"
+   "wait 2 x>=19.5 y<=3 right",
+   "open 2 right",
+   "wait home>=8",
+   "close 1",
+   "wait 1 home",
+   "close 2"
   ]
  }
 }

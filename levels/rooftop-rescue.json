@@ -15,8 +15,8 @@
   "#######.................",
   "###############.........",
   "###############.........",
-  "###############.........",
-  "###############.........",
+  "###############....#####",
+  "###############....#####",
   "########################"
  ],
  "hatch": {
@@ -26,8 +26,8 @@
   "interval": 1.4
  },
  "gate": {
-  "x": 22,
-  "y": 1
+  "x": 22.6,
+  "y": 3
  },
  "bags": [
   {
@@ -60,7 +60,7 @@
   }
  ],
  "need": 5,
- "time": 120,
+ "time": 125,
  "shelf": {
   "umbrella": 1,
   "cactus": 1,
@@ -80,9 +80,9 @@
   }
  ],
  "hints": [
-  "Four items and two big drops. Every one of them is needed, and one is needed twice.",
-  "Pop bag 1's umbrella on the way down and hand him the spring. Later, that same spring can wait at the very bottom for the ladder's owner.",
-  "Bag 1's spring catches everyone. Bag 2's cactus guards the next edge while bag 4 opens the ladder down. Bag 1 climbs down last and opens the spring at the foot. Then the ladder's owner can drop."
+  "Four items, two big drops and a way back up. The spring and the ladder are each needed twice.",
+  "Pop bag 1's umbrella on the way down and hand him the spring. Later, the same spring waits at the very bottom, and throws the others up to the gate's roof.",
+  "Bag 1's spring catches all, then bag 4's ladder lets them down past bag 2's cactus. Bag 1 opens the spring at the foot. Bag 4 bounces last, then lowers the ladder left for bag 1."
  ],
  "solutions": {
   "ordinary": [
@@ -108,7 +108,9 @@
    "after 1",
    "close 2",
    "wait 3 y<=5 ground",
-   "close 1"
+   "close 1",
+   "wait 1 ground y<=1",
+   "open 1 right"
   ],
   "gold": [
    "wait 1 out",
@@ -138,8 +140,12 @@
    "open 1 right",
    "wait home>=5",
    "close 4",
-   "wait 4 home",
-   "close 1"
+   "wait 4 ground y<=3 x>=19.2",
+   "open 4 left",
+   "after 1",
+   "close 1",
+   "wait 1 y>=3 x>=19",
+   "close 4"
   ]
  }
 }
