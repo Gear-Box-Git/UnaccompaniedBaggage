@@ -10,16 +10,18 @@
   "......................",
   "......................",
   "########.#####.###....",
-  ".......###...###..##..",
+  "......................",
+  ".......###...###......",
+  "..................##..",
   "......................",
   "......................",
   "######################"
  ],
  "hatch": {
   "x": 1.5,
-  "y": 5,
+  "y": 7,
   "dir": 1,
-  "interval": 2.4
+  "interval": 3
  },
  "gate": {
   "x": 2.5,
@@ -67,13 +69,23 @@
  "blocks": [
   {
    "kind": "trolley",
-   "x": 10.8,
-   "y": 5
+   "x": 9.6,
+   "y": 7
   },
   {
    "kind": "trolley",
-   "x": 16.6,
-   "y": 5
+   "x": 10.7,
+   "y": 7
+  },
+  {
+   "kind": "trolley",
+   "x": 15.6,
+   "y": 7
+  },
+  {
+   "kind": "trolley",
+   "x": 16.7,
+   "y": 7
   }
  ],
  "tips": [
@@ -84,9 +96,9 @@
    "until": "any packed"
   },
   {
-   "text": "Go right up to the edge, then flick him right",
+   "text": "Flick him as soon as the trolleys are in reach",
    "bag": "packed",
-   "when": "any packed closed x>=4 x<=8 y>=5 ground",
+   "when": "any packed closed x>=5 x<=8 y>=7 ground",
    "until": "any open"
   },
   {
@@ -97,33 +109,33 @@
   }
  ],
  "hints": [
-  "Two holes, two trolleys. The magnet reaches six along, so do each hole from close by.",
+  "Two holes, each two trolleys deep. The magnet reaches six along and pulls both at once.",
   "The crowd is right behind the magnet bag. If he waits too long at the first hole, somebody gets to the second one before him.",
-  "Give the magnet to the first bag. Flick him right just before the hole, and close him as soon as the trolley drops in. Do exactly the same at the second hole."
+  "Give the magnet to the first bag. Flick him right a step before the hole, and close him as soon as the second trolley drops in. Do exactly the same at the second hole."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 magnet",
-   "wait 1 x>=6.9",
+   "wait 1 x>=6.6",
    "open 1 right",
-   "after 3",
+   "after 4",
    "close 1",
-   "wait 1 x>=12.7",
+   "wait 1 x>=12.6",
    "open 1 right",
-   "after 3",
+   "after 4",
    "close 1"
   ],
   "gold": [
    "wait 1 out",
    "pack 1 magnet",
-   "wait 1 x>=6.9",
+   "wait 1 x>=6.6",
    "open 1 right",
-   "after 1.8",
+   "after 1.9",
    "close 1",
-   "wait 1 x>=12.7",
+   "wait 1 x>=12.6",
    "open 1 right",
-   "after 1.8",
+   "after 1.9",
    "close 1"
   ]
  }

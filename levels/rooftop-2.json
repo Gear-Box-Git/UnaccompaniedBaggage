@@ -65,7 +65,7 @@
  "shelf": {
   "umbrella": 1,
   "cactus": 1,
-  "ladder": 1
+  "spring": 1
  },
  "winds": [
   {
@@ -102,20 +102,36 @@
    "x": 15.5,
    "y": 7.6,
    "when": "1 x>=3",
+   "until": "any open air x>=8.95"
+  },
+  {
+   "text": "If it pops too high, he falls more than 3. Wait until he is well below the edge",
+   "bag": "packed",
+   "when": "any open air x>=8.95",
    "until": "home>=1"
   }
  ],
  "hints": [
-  "If the ladder stood at the bottom, its owner could simply walk home. How does a bag get down there with nothing in his hands?",
+  "A spring at the bottom would catch everybody, however far they fall. How does a bag get down there with nothing in his hands?",
   "A popped umbrella is gone, and then he has room for something else. A short fall won't hurt him.",
-  "Bag 1 opens the umbrella near the edge and the breeze takes him over. A little way down, open bag 2's cactus at the edge. Bag 1 lands: give him the ladder, open it left, and close the cactus."
+  "Bag 1 opens the umbrella near the edge. Once the breeze has him well below it, open bag 2's cactus at the edge. Bag 1 lands: give him the spring, flick it right, then close the cactus."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
-   "pack 1 ladder",
-   "wait 1 x>=8.2",
-   "open 1 right"
+   "pack 1 umbrella",
+   "wait 2 out",
+   "pack 2 cactus",
+   "wait 1 x>=7.8",
+   "open 1 right",
+   "wait 1 y<=4.95",
+   "wait 2 x>=8.3",
+   "open 2 right",
+   "wait 1 ground",
+   "pack 1 spring",
+   "open 1 right",
+   "after 1",
+   "close 2"
   ],
   "gold": [
    "wait 1 out",
@@ -128,9 +144,8 @@
    "wait 2 x>=8.3",
    "open 2 right",
    "wait 1 ground",
-   "pack 1 ladder",
-   "wait 1 x>=9.8",
-   "open 1 left",
+   "pack 1 spring",
+   "open 1 right",
    "after 1",
    "close 2",
    "wait home>=7",

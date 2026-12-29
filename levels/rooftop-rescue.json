@@ -165,6 +165,19 @@
    "y": 10.6,
    "when": "1 x>=2",
    "until": "any open"
+  },
+  {
+   "text": "If it pops too high, he falls more than 3. Wait until he is well below the edge",
+   "bag": "packed",
+   "when": "any open air x>=6.95",
+   "until": "1 y<=5"
+  },
+  {
+   "text": "A throw from up there ends in a fall of 5. Too far for anybody",
+   "x": 18.8,
+   "y": 4.4,
+   "when": "any y<=5 x>=11",
+   "until": "home>=1"
   }
  ]
 }

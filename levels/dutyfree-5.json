@@ -10,7 +10,7 @@
   "..........................",
   "..........................",
   "..........................",
-  "#####...########...#######",
+  "#####....########...######",
   "..........................",
   "..........................",
   ".........................."
@@ -19,10 +19,10 @@
   "x": 1.2,
   "y": 5,
   "dir": 1,
-  "interval": 1.3
+  "interval": 0.8
  },
  "gate": {
-  "x": 24.3,
+  "x": 24.5,
   "y": 4
  },
  "bags": [
@@ -67,7 +67,7 @@
    "colour": "orange"
   }
  ],
- "need": 8,
+ "need": 9,
  "time": 90,
  "shelf": {
   "ladder": 2,
@@ -75,34 +75,45 @@
  },
  "dogs": [
   {
-   "x": 12.5,
+   "x": 13.6,
    "y": 4
   }
  ],
  "tips": [
   {
    "text": "Shh. He hears a clock from eight away, and he would carry off a ladder",
-   "x": 12.5,
+   "x": 13.6,
    "y": 5.1,
    "when": "1 ground",
    "until": "home>=1"
   }
  ],
  "hints": [
-  "Two gaps, two ladders. Open one at each and leave them there. Two bags stay behind, and eight is enough.",
-  "A ladder holds just as well from the far side, and then the first bag is free. But the crowd is faster, so somebody has to stop it: a clock, well away from the dog.",
-  "Bag two crosses and flicks left. Bag five rings the clock at the first gap. Close bag one: he runs ahead to the second gap. When all are over, bag two holds that ladder from the far side."
+  "A ladder holds just as well from the far side, and then the first bag is free to bridge the second gap.",
+  "But the crowd gets there before him. Somebody has to stop them for a moment: a clock, well away from the dog.",
+  "Bag two crosses and flicks left. Bag seven rings the clock at the first gap. Close bag one: he runs ahead to the second gap. When all are over, bag two holds that ladder from the far side."
  ],
  "solutions": {
   "ordinary": [
    "wait 1 out",
    "pack 1 ladder",
-   "wait 1 x>=3.8",
-   "open 1 right",
    "wait 2 out",
    "pack 2 ladder",
-   "wait 2 x>=14.8",
-   "open 2 right"
+   "wait 1 x>=3.8",
+   "open 1 right",
+   "wait 7 out",
+   "pack 7 clock",
+   "wait 2 x>=9.2",
+   "open 2 left",
+   "open 7 right",
+   "after 0.2",
+   "close 1",
+   "wait 1 x>=15.7",
+   "open 1 right",
+   "close 7",
+   "wait 7 x>=9.4",
+   "wait 10 x>=9.4",
+   "close 2"
   ],
   "gold": [
    "wait 1 out",
@@ -111,24 +122,24 @@
    "pack 2 ladder",
    "wait 1 x>=3.8",
    "open 1 right",
-   "wait 5 out",
-   "pack 5 clock",
-   "wait 2 x>=8.2",
+   "wait 7 out",
+   "pack 7 clock",
+   "wait 2 x>=9.2",
    "open 2 left",
-   "open 5 right",
+   "open 7 right",
    "after 0.2",
    "close 1",
-   "wait 1 x>=14.7",
+   "wait 1 x>=15.7",
    "open 1 right",
-   "close 5",
-   "wait 5 x>=8.4",
-   "wait 10 x>=8.4",
+   "close 7",
+   "wait 7 x>=9.4",
+   "wait 10 x>=9.4",
    "close 2",
-   "wait 2 x>=19.2",
+   "wait 2 x>=20.2",
    "open 2 left",
    "after 0.2",
    "close 1",
-   "wait 1 x>=19.2",
+   "wait 1 x>=20.2",
    "close 2"
   ]
  }

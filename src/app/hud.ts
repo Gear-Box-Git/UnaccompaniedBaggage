@@ -57,7 +57,7 @@ export class Hud implements ControlHost {
     this.homeEl = h('div.pill.home', null, h('b', null, HOME[def.area] ?? 'Home'), this.count);
     this.clockEl = h('div.pill.clock', null, h('span.long', null, def.area === 'hold' ? 'Landing in' : 'Flight leaves in'), this.time);
     if (play.noClock) this.clockEl.replaceChildren(h('span', null, 'The flight waits'));
-    this.bar = h('div.timebar', { 'aria-hidden': 'true', }, h('div.track', null, play.noClock ? null : h('i.late', { style: `left:${100 - (PANIC / def.time) * 100}%` }), this.lost, this.past, this.marks), ...this.ahead(), this.knob);
+    this.bar = h('div.timebar', { 'aria-hidden': 'true', }, h('div.track', null, play.noClock ? null : h('i.late', { style: `left:${100 - (PANIC / def.time) * 100}%` }), this.lost, this.past, this.marks), ...this.due(), this.knob);
     this.scrubber();
     this.top = h('div.top', null, this.homeEl, shelf, this.clockEl, play.actors.length > 1 ? this.strip : null);
     this.bottom = h('div.bottom', null, h('div.left', null, menu, this.hintBtn), h('div.mid', null, h('div.strip', null, this.banner, this.stopBtn, this.runBtn, this.leaveBtn, this.finishBtn), this.bar), h('div.right', null, this.undoBtn, this.rewBtn, this.pauseBtn, this.fastBtn));
@@ -120,9 +120,9 @@ export class Hud implements ControlHost {
 
   /* ---- the time bar ---- */
   /** Leans and tides happen at set times, so the bar shows them from the start, like a timetable. */
-  private ahead() {
+  private due() {
     const { def } = this.play.level; if (this.play.noClock) return [];
-    const at = (t: number, cls: string, title: string) => h(`i.ahead.${cls}`, { style: `left:${(t / def.time) * 100}%`, title });
+    const at = (t: number, cls: string, title: string) => h(`i.due.${cls}`, { style: `left:${(t / def.time) * 100}%`, title });
     return [...(def.banks ?? []).filter((b) => b.t > 0).map((b) => at(b.t, b.v > 0 ? 'right' : b.v < 0 ? 'left' : 'level', b.v ? 'The plane leans' : 'The plane levels out')), ...(def.water ?? []).slice(0, 1).flatMap((w) => (w.rise ?? []).filter((r) => r.t > 0).map((r) => at(r.t, 'tide', 'The water moves')))];
   }
   private get span() { const { play } = this, end = Math.max(play.future?.tick ?? 0, play.state.tick); return play.noClock ? Math.max(play.level.def.time * TPS, end * 1.15) : play.level.timeTicks; }

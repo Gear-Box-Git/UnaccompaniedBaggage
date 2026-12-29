@@ -105,7 +105,7 @@
  "hints": [
   "Pull the trolley under the ledge and everybody can jump down on it. To do that, the magnet bag goes down first, on the ladder. Whoever comes third had better wait.",
   "When the magnet bag is down, flick the ladder left, out of his way. He turns at the trolley. Once he is under the ledge, flick him right. Then close the ladder bag.",
-  "Now the magnet bag is shut in with the dog. The dog knows the way back to the hatch. Close the magnet bag and ring the clock: he comes out at the top again and jumps like everybody else."
+  "Now the magnet bag is shut in with the dog. The dog knows the way back to the hatch. Ring the clock once more: the magnet bag comes out at the top again and jumps like everybody else."
  ],
  "solutions": {
   "ordinary": [
@@ -144,7 +144,7 @@
    "open 2 right",
    "after 1.4",
    "close 1",
-   "close 2",
+   "wait 1 x>=12",
    "open 3 right",
    "after 0.5",
    "close 3"

@@ -24,7 +24,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { only: ['mouse,keys', 'pad,touch,two', 'missed,settings,first', 'tips,panic', 'time,journey', 'unplug,spoken,editor,file', 'room,wide', 'room,phone', shots] }
+      matrix: { only: ['mouse,keys', 'pad,touch,two', 'missed,settings', first, 'tips,panic', time, journey, 'unplug,spoken', 'editor,file', 'room,wide', 'room,phone', shots] }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v5
@@ -33,6 +33,7 @@ jobs:
       - run: npm run build
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: node tests/e2e/ui.mjs --only ${{ matrix.only }}
+        env: { SLOW: 3 }
   desktop:
     strategy:
       fail-fast: false

@@ -19,7 +19,7 @@
   "x": 11.5,
   "y": 6,
   "dir": -1,
-  "interval": 1.2
+  "interval": 0.9
  },
  "gate": {
   "x": 17.3,
@@ -68,7 +68,7 @@
   }
  ],
  "need": 9,
- "time": 100,
+ "time": 80,
  "shelf": {
   "magnet": 1,
   "clock": 1
@@ -104,7 +104,7 @@
  "hints": [
   "The trolley needs a few seconds to roll in. The crowd will not wait that long, unless you make them.",
   "Bag one takes the magnet, the bag behind him the clock. The clock bag rings while the trolley rolls.",
-  "Ring as soon as the magnet comes out. When the hole is full, the magnet bag walks to the gate and holds it. Close the clock bag last, and let the magnet slip through right behind him."
+  "Ring just after the magnet comes out, and close the clock bag when the hole is full. A gate never shuts on a bag who is standing in it, so the magnet bag can close early and walk through in the crowd."
  ],
  "solutions": {
   "ordinary": [
@@ -123,16 +123,13 @@
    "pack 1 magnet",
    "wait 2 out",
    "pack 2 clock",
-   "wait 1 x>=7.15 y<=3 right",
+   "wait 1 x>=7.4 y<=3 right",
    "open 1 right",
+   "wait 3 x>=6 y<=3 right",
    "open 2 right",
-   "after 4",
-   "close 1",
-   "wait 1 x>=8.7",
-   "open 1 right",
-   "wait home>=8",
+   "wait 6 x>=6.4 y<=3 right",
    "close 2",
-   "wait 2 x>=9.8",
+   "wait 2 x>=10.5",
    "close 1"
   ]
  }

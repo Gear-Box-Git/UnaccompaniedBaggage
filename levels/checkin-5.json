@@ -11,10 +11,10 @@
   "######..##................",
   "..........................",
   "..........................",
-  "..####....########........",
-  "............######........",
-  "............######........",
-  "............######........",
+  "..........########........",
+  "..........########........",
+  "..........########........",
+  "..........########........",
   "##########################",
   "##########################"
  ],
@@ -73,13 +73,12 @@
  "need": 8,
  "time": 100,
  "shelf": {
-  "ladder": 2,
-  "umbrella": 1
+  "ladder": 2
  },
  "hints": [
   "A ladder at the first gap, a ladder at the last drop. Two bags stay behind, and eight is enough.",
-  "A ladder can lie lower down too, like a net. Falling three on to it hurts nobody, so then the bag at the top can simply step off.",
-  "Bag two crosses, drops, and flicks left at once. Close bag one: he lands on that ladder and serves the last drop. Bag three needs the umbrella. The net bag comes last and holds the ladder from below."
+  "A ladder holds just as well from the far side. Then the bag on the near side can close, hurry on and be first at the last drop.",
+  "Bag two crosses and flicks left at once. Close bag one: he runs ahead and opens at the drop. Bag two comes last, climbs down, flicks left and holds his ladder from below for his friend."
  ],
  "solutions": {
   "ordinary": [
@@ -95,27 +94,20 @@
   "gold": [
    "wait 1 out",
    "pack 1 ladder",
-   "wait 1 x>=5.1",
-   "open 1 right",
    "wait 2 out",
    "pack 2 ladder",
-   "wait 2 x>=10 y<=6 ground",
-   "open 2 left",
-   "after 0.3",
-   "close 1",
-   "wait 3 out",
-   "pack 3 umbrella",
-   "wait 3 air y<=5.5 x>=18",
-   "open 3 right",
-   "wait 1 x>=16.5 y<=6 ground",
+   "wait 1 x>=5.3",
    "open 1 right",
-   "wait 3 ground y<=2",
-   "close 3",
-   "wait 10 x>=10.6 y<=6 ground",
-   "close 2",
-   "wait 2 y<=2 ground",
+   "wait 2 x>=8.1 ground",
    "open 2 left",
-   "after 0.3",
+   "close 1",
+   "wait 1 x>=16.6",
+   "open 1 right",
+   "wait 10 x>=8.5",
+   "close 2",
+   "wait 2 x>=18.2 y<=2.1 ground",
+   "open 2 left",
+   "after 0.2",
    "close 1",
    "wait 1 y<=2 ground",
    "close 2"

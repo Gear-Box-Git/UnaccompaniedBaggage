@@ -17,6 +17,8 @@ if (!url) {
   for (let i = 0; i < 60; i++) { if (await fetch(url).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
 }
 if (shots) mkdirSync(shots, { recursive: true });
+/** SLOW=3 gives a machine that draws slowly three times as long to answer. What is checked stays the same. */
+const SLOW = Number(process.env.SLOW ?? 1);
 let browser = null; const launch = () => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const ok = (what, yes) => { if (yes) console.log(`  ok  ${what}`); else { failed++; console.log(`  NO  ${what}`); } };
 /** Check-in passed, so that belts are open. */
@@ -33,7 +35,7 @@ async function open({ size = [960, 540], save = passed, touch = false, pad = fal
   await page.goto(`${at}${query}`); await page.waitForFunction('window.ub', null, { timeout: 60000 });
   const g = {
     page, bad, ctx, close: async () => { ok(`no errors in the console${bad.length ? `: ${bad.slice(0, 3).join(' | ')}` : ''}`, !bad.length); await ctx.close(); },
-    screen: () => page.evaluate('ub.screen()'), until: (f, a, t = 90000) => page.waitForFunction(f, a, { timeout: t, polling: 'raf' }),
+    screen: () => page.evaluate('ub.screen()'), until: (f, a, t = 90000) => page.waitForFunction(f, a, { timeout: t * SLOW, polling: 100 }),
     get: (js) => page.evaluate(js), state: () => page.evaluate(() => ({ tick: ub.play.state.tick, flow: ub.play.flow, home: ub.play.session.home, over: ub.play.state.over, bags: ub.play.state.bags.map((b) => ({ phase: b.phase, items: [...b.items], open: b.open, x: b.x / 1000 })) })),
     where: (i) => page.evaluate((n) => { const w = ub.view.crowd.where(n); return ub.view.toScreen(w.x, w.y + 0.5); }, i),
     /** Runs until a bag meets a test, then stops time. */
@@ -256,7 +258,7 @@ const tests = {
     await other.close(); await g.close();
   },
   async unplug() {
-    const g = await open({ pad: true }), { page } = g, frames = () => page.waitForTimeout(250);
+    const g = await open({ pad: true }), { page } = g, frames = () => page.waitForTimeout(250 * SLOW);
     await g.get('ub.go("play", "belts-2"); window.pad.buttons[7] = { pressed: true, value: 1 }'); await frames(); ok('the right trigger runs fast', await g.get('ub.play.fast')); await g.get('window.old = navigator.getGamepads; navigator.getGamepads = () => [null, null, null, null]'); await frames(); ok('pulling the pad out stops that', !(await g.get('ub.play.fast')));
     await g.get('window.pad.buttons[7] = { pressed: false, value: 0 }; navigator.getGamepads = old; ub.go("two", "belts-2"); ub.jump(12); ub.play.actors[1].bag = ub.play.state.bags.find((b) => b.items.length && b.phase !== "queue" && b.phase !== "home").id'); await frames(); await g.get('window.pad.axes[2] = 1'); await frames(); ok('player 2 aims', (await g.get('ub.play.actors[1].aim')) === 1);
     await g.get('navigator.getGamepads = () => [null, null, null, null]'); await frames(); ok('and lets go when the pad is gone', await g.get('ub.play.actors.every((a) => a.aim === 0)'));
@@ -268,7 +270,7 @@ const tests = {
   /** What a screen reader hears, and words that fit the device. */
   async spoken() {
     const g = await open(), { page } = g; await g.get('ub.go("play", "belts-2"); ub.jump(6); ub.play.restart()'); await page.waitForTimeout(400);
-    await g.get('(() => { window.said = []; for (const e of document.querySelectorAll(".sr")) new MutationObserver(() => said.push(e.textContent)).observe(e, { childList: true, characterData: true, subtree: true }); })()'); const heard = async (n = 450) => { await page.waitForTimeout(n); return g.get('said.splice(0).join(" / ")'); };
+    await g.get('(() => { window.said = []; for (const e of document.querySelectorAll(".sr")) new MutationObserver(() => said.push(e.textContent)).observe(e, { childList: true, characterData: true, subtree: true }); })()'); const heard = async (n = 450) => { await page.waitForTimeout(n * SLOW); return g.get('said.splice(0).join(" / ")'); };
     await page.keyboard.press('Space'); await g.when('b[1].phase === "walk"', () => page.keyboard.press('Space')); await heard();
     await page.keyboard.press('ArrowRight'); let t = await heard(); ok(`the chosen bag is named: ${t}`, /^(blue|red|purple|cream|pink|orange|yellow|teal) (little )?(bag|briefcase|trunk) \d+, empty, walking (left|right)\.$/.test(t));
     await page.keyboard.press('KeyD'); t = await heard(); ok(`a refusal says why: ${t}`, t === 'He is empty. Give him something first.');
