@@ -130,10 +130,10 @@ const tests = {
     const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, id) => ({ x: p.x, y: p.y, id: p.id ?? id })) }), mid = async (s) => { const r = await page.locator(s).boundingBox(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
     const small = await g.get('[...document.querySelectorAll(".hud button")].filter((e) => e.offsetParent && Math.min(e.offsetWidth, e.offsetHeight) < 42).length'); ok('every button is big enough for a thumb', small === 0);
     await page.locator('.tc.main').tap(); await g.when('b[1].phase === "walk"', () => page.locator('.tc.main').tap());
-    const from = await mid('[data-item=ladder]'), to = await g.where(0); await send('touchStart', [from]); for (let i = 1; i <= 5; i++) await send('touchMove', [{ x: from.x + ((to.x - from.x) * i) / 5, y: from.y + ((to.y - from.y) * i) / 5 }]); await send('touchEnd', []); await page.waitForTimeout(80);
+    const from = await mid('[data-item=ladder]'), to = await g.where(0); await send('touchStart', [from]); for (let i = 1; i <= 5; i++) await send('touchMove', [{ x: from.x + ((to.x - from.x) * i) / 5, y: from.y + ((to.y - from.y) * i) / 5 }]); await send('touchEnd', []); await page.waitForTimeout(80 * SLOW);
     ok('a finger drags the ladder to a bag', (await g.state()).bags[0].items[0] === 'ladder');
     const a = await mid('[data-item=spring]'), p = await g.where(0), q = await g.where(1);
-    await send('touchStart', [{ ...a, id: 1 }]); await send('touchMove', [{ x: q.x, y: q.y - 30, id: 1 }]); await send('touchStart', [{ x: q.x, y: q.y - 30, id: 1 }, { ...p, id: 2 }]); await send('touchMove', [{ x: q.x, y: q.y, id: 1 }, { x: p.x + 50, y: p.y, id: 2 }]); await send('touchEnd', [{ x: q.x, y: q.y, id: 1 }]); await send('touchEnd', []); await page.waitForTimeout(80);
+    await send('touchStart', [{ ...a, id: 1 }]); await send('touchMove', [{ x: q.x, y: q.y - 30, id: 1 }]); await send('touchStart', [{ x: q.x, y: q.y - 30, id: 1 }, { ...p, id: 2 }]); await send('touchMove', [{ x: q.x, y: q.y, id: 1 }, { x: p.x + 50, y: p.y, id: 2 }]); await send('touchEnd', [{ x: q.x, y: q.y, id: 1 }]); await send('touchEnd', []); await page.waitForTimeout(80 * SLOW);
     const s = await g.state(); ok('two fingers do two things at once', s.bags[1].items[0] === 'spring' && s.bags[0].open);
     const w = await mid('.rew'); await send('touchStart', [w]); await page.waitForTimeout(500); await send('touchEnd', []); await page.waitForTimeout(100); ok('holding the button rewinds', (await g.state()).tick < s.tick);
     ok('nothing scrolls', await g.get('scrollX === 0 && scrollY === 0 && document.documentElement.scrollWidth <= innerWidth'));
@@ -144,15 +144,15 @@ const tests = {
     await page.locator('.title button:has-text("Two players")').click(); await page.locator('.row:has-text("Baggage belts")').click(); await page.locator('.row:has-text("Mind the Gap")').click();
     ok('there are two players', (await g.get('ub.play.actors.length')) === 2);
     await page.locator('.tc.main').click(); await g.when('b[1].phase === "walk"', () => page.locator('.tc.main').click());
-    await page.locator('[data-item=ladder]').click(); await page.keyboard.press('Comma'); await page.waitForTimeout(80);
+    await page.locator('[data-item=ladder]').click(); await page.keyboard.press('Comma'); await page.waitForTimeout(80 * SLOW);
     ok('both hold something from one shelf', JSON.stringify(await g.get('ub.play.actors.map((a) => a.held)')) === '["ladder","spring"]');
     await page.keyboard.press('Comma'); await page.keyboard.press('Comma'); ok('nobody can take what the other holds', (await g.get('ub.play.actors[1].held')) !== 'ladder');
     ok('player 2 is shown their keys, by name', /Comma/.test(await page.locator('.second').textContent())); if (shots) await page.screenshot({ path: `${shots}/two.png` });
     for (let i = 0; i < 6 && (await g.get('ub.play.actors[1].bag')) !== 0; i++) { await page.keyboard.press('KeyJ'); await page.waitForTimeout(40); }
-    await page.keyboard.press('KeyM'); const p = await g.where(1); await page.mouse.move(p.x, p.y); await page.mouse.click(p.x, p.y); await page.waitForTimeout(80);
+    await page.keyboard.press('KeyM'); const p = await g.where(1); await page.mouse.move(p.x, p.y); await page.mouse.click(p.x, p.y); await page.waitForTimeout(80 * SLOW);
     const s = await g.state(); ok('each gives theirs to a bag', s.bags[0].items[0] === 'spring' && s.bags[1].items[0] === 'ladder');
-    await page.keyboard.down('KeyO'); await page.keyboard.down('KeyA'); await page.waitForTimeout(120); ok('both see where theirs would reach', await g.get('ub.play.actors.every((a) => a.aim) && ub.view.ghosts.every((q) => q.busy)')); if (shots) await page.screenshot({ path: `${shots}/two-aim.png` }); await page.keyboard.press('KeyS'); await page.keyboard.up('KeyA');
-    await page.keyboard.up('KeyO'); await page.waitForTimeout(80); ok('player 2 can open him', (await g.state()).bags[0].open);
+    await page.keyboard.down('KeyO'); await page.keyboard.down('KeyA'); await page.waitForTimeout(120 * SLOW); ok('both see where theirs would reach', await g.get('ub.play.actors.every((a) => a.aim) && ub.view.ghosts.every((q) => q.busy)')); if (shots) await page.screenshot({ path: `${shots}/two-aim.png` }); await page.keyboard.press('KeyS'); await page.keyboard.up('KeyA');
+    await page.keyboard.up('KeyO'); await page.waitForTimeout(80 * SLOW); ok('player 2 can open him', (await g.state()).bags[0].open);
     await g.close();
   },
   async missed() {
@@ -232,7 +232,7 @@ const tests = {
     const g = await open({ query: '' }), { page } = g, at = async (t) => { await g.get(`ub.go("play", "belts-2"); ub.jump(${t})`); await page.waitForTimeout(60); }, blur = () => g.get('window.dispatchEvent(new Event("blur"))'), still = async () => { const a = (await g.state()).tick; await page.waitForTimeout(400); return !(await g.get('ub.play.busy')) && (await g.state()).tick === a; };
     await at(20); await g.get('document.querySelector(".rew").focus({ focusVisible: true })'); await page.keyboard.down('Space'); await page.waitForTimeout(300); ok('Space holds the focused rewind button', await g.get('ub.play.rewinding')); await blur(); ok('looking away lets go of it', await still()); await page.locator('.tc.main').click(); ok('and Play plays', (await g.state()).flow === 'play'); await page.keyboard.up('Space');
     await at(20); const r = await page.locator('.rew').boundingBox(); await page.mouse.move(r.x + 20, r.y + 20); await page.mouse.down(); await page.waitForTimeout(200); ok('the mouse holds it', await g.get('ub.play.rewinding')); await page.keyboard.press('Escape'); ok('the menu stops a held rewind', (await g.screen()) === 'pause' && await still()); await page.mouse.up(); await page.keyboard.press('Escape');
-    await at(20); const bar = await page.locator('.timebar').boundingBox(); await page.mouse.move(bar.x + bar.width * 0.3, bar.y + bar.height / 2); await page.mouse.down(); await page.waitForTimeout(80); await blur(); ok('and a drag of the time bar', await still()); await page.mouse.up();
+    await at(20); const bar = await page.locator('.timebar').boundingBox(); await page.mouse.move(bar.x + bar.width * 0.3, bar.y + bar.height / 2); await page.mouse.down(); await page.waitForTimeout(80 * SLOW); await blur(); ok('and a drag of the time bar', await still()); await page.mouse.up();
     await g.get('ub.shell.saves.data.settings.rewind = "toggle"'); await at(20); await page.keyboard.press('KeyR'); await page.waitForTimeout(200); ok('one press rewinds', await g.get('ub.play.rewinding')); await page.keyboard.press('Escape'); ok('the menu stops that too', (await g.screen()) === 'pause' && await still()); await page.keyboard.press('Escape');
     await at(2); await page.keyboard.press('KeyR'); await g.until('ub.play.state.tick === 0'); await page.waitForTimeout(100); ok('at the start it stops by itself', await g.get('!ub.play.busy && ub.play.flow === "ready"')); await page.keyboard.press('Space'); await page.waitForTimeout(200); ok('and Space plays', (await g.state()).flow === 'play');
     // With the clock off, an answer still ends when the real flight would have left.
