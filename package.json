@@ -1,7 +1,7 @@
 {
   "name": "unaccompanied-baggage",
   "productName": "Unaccompanied Baggage",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "A puzzle game about suitcases that will not stop walking.",
   "private": true,
   "type": "module",
