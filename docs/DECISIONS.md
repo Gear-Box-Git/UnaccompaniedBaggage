@@ -1,0 +1,14 @@
+# Decisions
+
+| # | Decision | Why |
+|---|---|---|
+| 1 | TypeScript, three.js, Vite. One page for browsers, the same page in Electron for desktop | The artifact's look is real 3D; one code base reaches every platform we can test |
+| 2 | Simulation in integers at 60 ticks a second, no randomness | Exact replays and exact rewind on every machine |
+| 3 | Rewind = snapshot each second + replay of orders | Exact, unlimited and small |
+| 4 | "Mind the Gap" is belts-2 | It needs the spring, which the brief introduces in Baggage belts |
+| 5 | Open bags brace on belts and slopes | Artifact: "An open bag stays put, unless its item moves it" |
+| 6 | Both of a Trunk's items come out together | One flick stays one gesture; two tools at once is the fun part |
+| 7 | Kerbs added | Bags never stop, so a duck ferry needs somewhere the queue can pace |
+| 8 | The dog returns bags through his basket's flap to the hatch | Works on any level shape and nobody is hurt |
+| 9 | Banking rolls the whole picture instead of authoring slopes | Matches the artifact's tilted hold; every slope really does reverse |
+| 10 | A spring catches falling bags | Falls out of the general rule; makes good combinations |

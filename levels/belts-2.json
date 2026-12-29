@@ -1,0 +1,88 @@
+{
+ "format": 1,
+ "id": "belts-2",
+ "name": "Mind the Gap",
+ "area": "belts",
+ "map": [
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "..................",
+  "#######....#######",
+  "..................",
+  "..................",
+  "..................",
+  ".................."
+ ],
+ "hatch": {
+  "x": 1.5,
+  "y": 5,
+  "dir": 1,
+  "interval": 1.6
+ },
+ "gate": {
+  "x": 16.5,
+  "y": 5
+ },
+ "bags": [
+  {
+   "kind": "regular",
+   "colour": "pink"
+  },
+  {
+   "kind": "regular",
+   "colour": "blue"
+  },
+  {
+   "kind": "regular",
+   "colour": "red"
+  },
+  {
+   "kind": "regular",
+   "colour": "yellow"
+  },
+  {
+   "kind": "regular",
+   "colour": "teal"
+  },
+  {
+   "kind": "regular",
+   "colour": "orange"
+  },
+  {
+   "kind": "regular",
+   "colour": "cream"
+  }
+ ],
+ "need": 6,
+ "time": 60,
+ "shelf": {
+  "ladder": 1,
+  "spring": 1
+ },
+ "solutions": {
+  "ordinary": [
+   "wait 1 out",
+   "pack 1 ladder",
+   "wait 1 x>=6",
+   "open 1 right"
+  ],
+  "gold": [
+   "wait 1 out",
+   "pack 1 spring",
+   "wait 2 out",
+   "pack 2 ladder",
+   "wait 1 x>=6.3",
+   "open 1 right",
+   "wait 2 x>=11 ground",
+   "open 2 left",
+   "wait home>=5",
+   "close 1",
+   "wait 1 x>=12",
+   "close 2"
+  ]
+ }
+}
