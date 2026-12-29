@@ -1,12 +1,13 @@
 import '../ui/style.css';
 import { LEVELS } from '../levels';
+import { readyPortraits } from './portraits';
 import { Shell } from './shell';
 
 /** `?test` skips scenes, curtains and pausing in the background, for automated checks. */
 const testing = new URLSearchParams(location.search).has('test'), canvas = document.getElementById('stage') as HTMLCanvasElement, ui = document.getElementById('ui')!;
 try {
   await Promise.race([Promise.all([document.fonts.load('800 20px "Rubik Variable"'), document.fonts.load('900 20px "Rubik Variable"')]), new Promise((r) => setTimeout(r, 4000))]);
-  const shell = new Shell(canvas, ui, testing);
+  const shell = new Shell(canvas, ui, testing); readyPortraits();
   (window as unknown as { ub: unknown }).ub = {
     screen: () => shell.screen(), go: (s: string, arg?: string) => shell.go(s, arg), jump: (t: number, w?: 'gold' | 'ordinary') => shell.jump(t, w),
     load: shell.load.bind(shell), shell, levels: () => LEVELS.map((l) => l.id), get play() { return shell.play; }, get hud() { return shell.hud; }, view: shell.view,

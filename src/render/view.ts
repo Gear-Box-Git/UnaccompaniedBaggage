@@ -84,15 +84,17 @@ export class GameView {
   /** Set by the editor to steer the camera itself: centre and height in units. Null frames the whole level. */
   manual: { x: number; y: number; h: number } | null = null;
   /** Frames everything that matters in the level, as close as the bars allow. Small touch screens then start closer still, at the hatch. */
-  frame(now = false) {
+  frame(now = false, keep = false) {
     const L = this.level; if (!L) return;
-    this.follow = false;
+    const { follow, zoomed } = this; this.follow = false;
     if (this.manual) { this.fit = { ...this.manual }; this.want = { ...this.manual }; if (now) this.cam = { ...this.manual }; return; }
     const { top, bottom } = this.margin;
-const shot = (covers: Cover[], head: number) => frameLevel(L, this.camera.aspect, covers, bottom, head), { covers } = this, { shelf } = L.def;
+    const shot = (covers: Cover[], head: number) => frameLevel(L, this.camera.aspect, covers, bottom, head), { covers } = this, { shelf } = L.def;
     this.fit = shot([{ l: -1, t: -1, r: 2, b: top }, { l: -1, t: 1 - bottom, r: 2, b: 2 }], 2);
     // Between the bars there has to be room for whoever is thrown or floats up as well.
     if (covers) { const near = shot(covers, shelf.spring || shelf.balloons ? 4 : 2); if (near.h < this.fit.h) this.fit = near; }
+    // Bars that only changed their width do not take away what the player has zoomed in on.
+    if (keep && zoomed) { this.follow = follow; this.clamp(); return; }
     this.want = { ...this.fit };
     if (this.size.h && this.size.h < 520 && this.size.h / this.fit.h < CLOSE - 4 && matchMedia('(pointer: coarse)').matches) {
       this.follow = true; const h = (this.want.h = this.size.h / CLOSE), { x, y } = L.def.hatch; this.want.x = this.across(x); this.want.y = y + 0.7 + (h * (top - bottom)) / 2; this.clamp();

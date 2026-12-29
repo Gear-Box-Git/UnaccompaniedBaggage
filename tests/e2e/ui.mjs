@@ -177,7 +177,7 @@ const tests = {
     await tab('Picture'); await page.locator('.field:has-text("Text size") button:has-text("Largest")').click(); await page.locator('.field:has-text("High contrast") button:text-is("On")').click(); await page.locator('.field:has-text("Less movement") button:text-is("On")').click();
     if (shots) await page.screenshot({ path: `${shots}/settings-large.png` });
     await tab('Playing'); await page.locator('.field:has-text("Flight clock") button:text-is("Off")').click();
-    await page.reload(); await page.waitForFunction('window.ub');
+    await page.reload(); await page.waitForFunction('window.ub', null, { polling: 100, timeout: 30000 * SLOW });
     const s = await g.get('ub.shell.saves.data.settings'); ok('settings are remembered', s.bindings.keys.rewind === 'Space' && s.bindings.keys.pause === 'KeyR' && s.textSize === 1.45 && s.contrast === 'on' && s.clock === false); ok('and used', await g.get('document.documentElement.matches(".calm.contrast") && ub.view.opts.calm'));
     await g.get('ub.go("play", "belts-2")'); await page.keyboard.press('KeyR'); await page.waitForTimeout(300); ok('the new pause key plays', (await g.state()).flow === 'play'); ok('the flight waits', /waits/.test(await page.locator('.pill.clock').innerText()));
     if (shots) await page.screenshot({ path: `${shots}/large-text.png` });
@@ -191,15 +191,15 @@ const tests = {
     for (const [name, size] of [['wide', [1280, 720]], ['phone', [844, 390]]]) {
       const g = await open({ size }), { page } = g;
       await g.get(`(() => { ub.go('play', 'checkin-1'); const def = structuredClone(ub.play.level.def); def.id = 'my-own'; def.bags.forEach((b, i) => (b.colour = i ? 'blue' : 'red')); def.shelf = { ladder: 3 }; def.tips = []; ub.shell.load(def, 'test'); ub.play.session.advance(360); ub.play.flow = 'pause'; })()`);
-      await g.get(`(() => { const o = ub.hud.overlay; o.tips = [{ text: 'Near the wall, flick him towards it', bag: 'packed', when: 'any packed closed', each: [], doneAt: Infinity }]; })()`); await page.waitForTimeout(200);
+      await g.get(`(() => { const o = ub.hud.overlay; o.tips = [{ text: 'Near the wall, flick him towards it', bag: 'packed', when: 'any packed closed', each: [], doneAt: Infinity }]; })()`); await page.waitForTimeout(200 * SLOW);
       ok(`${name}: nothing packed, no tip`, !(await page.locator('.callout').isVisible().catch(() => false)));
-      const r = await page.locator('[data-item=ladder]').boundingBox(), p = await g.where(1); await page.mouse.move(r.x + 20, r.y + 20); await page.mouse.down(); await page.mouse.move(p.x, p.y, { steps: 4 }); await page.waitForTimeout(150);
-      ok(`${name}: carrying an item over a bag only says he will take it`, /carry it/.test(await page.locator('.carry:visible').innerText()) && !(await g.get('ub.view.ghosts.some((q) => q.busy)'))); await page.mouse.up(); await page.waitForTimeout(700);
+      const r = await page.locator('[data-item=ladder]').boundingBox(), p = await g.where(1); await page.mouse.move(r.x + 20, r.y + 20); await page.mouse.down(); await page.mouse.move(p.x, p.y, { steps: 4 }); await page.waitForTimeout(150 * SLOW);
+      ok(`${name}: carrying an item over a bag only says he will take it`, /carry it/.test(await page.locator('.carry:visible').innerText()) && !(await g.get('ub.view.ghosts.some((q) => q.busy)'))); await page.mouse.up(); await page.waitForTimeout(700 * SLOW);
       const see = () => g.get(`(() => { const c = document.querySelector('.callout').getBoundingClientRect(), l = document.querySelector('.overlay line:not(.shade)'), v = ub.view, face = (i) => { const w = v.crowd.where(i), a = v.toScreen(w.x - 0.45, w.y + 1), b = v.toScreen(w.x + 0.45, w.y); return { l: a.x, t: a.y, r: b.x, b: b.y }; };
         const over = ub.play.state.bags.filter((b) => v.crowd.where(b.id)).filter((b) => { const f = face(b.id); return c.left < f.r && c.right > f.l && c.top < f.b && c.bottom > f.t; }).length, f = face(1), x = +l.getAttribute('x1'), y = +l.getAttribute('y1'); return { over, inside: x > f.l && x < f.r && y > f.t && y < f.b, near: Math.hypot(x - (f.l + f.r) / 2, y - (f.t + f.b) / 2) < v.scale * 2.2 }; })()`);
       let s = await see(); ok(`${name}: the tip follows bag 2, the one that was packed`, s.near); ok(`${name}: it covers no bag and stays off his face`, s.over === 0 && !s.inside);
-      await g.get('ub.play.actors[0].at = null; ub.play.actors[0].bag = 1; ub.play.actors[0].aim = 1'); await page.waitForTimeout(700); s = await see(); ok(`${name}: opening shows the reach, still uncovered`, await g.get('ub.view.ghosts[0].busy') && s.over === 0 && !s.inside); if (shots) await page.screenshot({ path: `${shots}/${name}-tip.png` });
-      await g.get('ub.play.actors[0].aim = 0; ub.play.pack(0, "ladder")'); await page.waitForTimeout(500); ok(`${name}: and moves on to whoever is packed next`, (await g.get('ub.hud.overlay.about(ub.hud.overlay.tips[0])')) === 0);
+      await g.get('ub.play.actors[0].at = null; ub.play.actors[0].bag = 1; ub.play.actors[0].aim = 1'); await page.waitForTimeout(700 * SLOW); s = await see(); ok(`${name}: opening shows the reach, still uncovered`, await g.get('ub.view.ghosts[0].busy') && s.over === 0 && !s.inside); if (shots) await page.screenshot({ path: `${shots}/${name}-tip.png` });
+      await g.get('ub.play.actors[0].aim = 0; ub.play.pack(0, "ladder")'); await page.waitForTimeout(500 * SLOW); ok(`${name}: and moves on to whoever is packed next`, (await g.get('ub.hud.overlay.about(ub.hud.overlay.tips[0])')) === 0);
       await g.close();
     }
   },
@@ -207,6 +207,7 @@ const tests = {
   async panic() {
     const g = await open(), { page } = g; await g.get('ub.go("play", "belts-2"); ub.jump(3); ub.play.level.timeTicks = ub.play.state.tick + 11 * 60; ub.play.fast = true; ub.play.flow = "play"'); await g.until('ub.play.session.left <= 10');
     ok('fast-forward stops at ten seconds', !(await g.get('ub.play.fast')) && (await g.get('ub.play.session.left')) > 8); await page.keyboard.press('KeyF'); ok('and can be pressed again', await g.get('ub.play.fast'));
+    await g.get('ub.go("play", "belts-2"); ub.jump(3); ub.play.level.timeTicks = ub.play.state.tick + 11 * 60'); await page.waitForTimeout(300 * SLOW); await g.get('ub.view.zoom(0.6, 400, 250); window.near = ub.view.want.h; ub.play.flow = "play"'); await g.until('ub.play.session.left <= 9'); ok('the hurrying clock leaves a zoomed picture alone', await g.get('ub.view.want.h === near'));
     let yes = 0, no = 0, wrong = 0;
     for (const id of ['belts-2', 'rooftop-1', 'checkin-1', 'checkin-2']) for (const left of [3, 6, 9.5]) for (const at of [14, 19, 22, 25, 30, 40]) {
       const r = await g.get(`(() => { ub.go('play', '${id}'); ub.jump(${at}); const p = ub.play; if (p.state.over || !p.openBags.length) return null; p.level.timeTicks = p.state.tick + ${left} * 60; const open = p.openBags.map((b) => b.id), said = p.runners.slice(); p.closeAll(); while (!p.state.over) p.session.advance(1); return { said, open, home: open.filter((i) => p.state.bags[i].phase === 'home') }; })()`);
@@ -249,10 +250,10 @@ const tests = {
     await skip(); await g.until('ub.screen() === "area"'); ok('and one skip ends it', (await page.locator('.layer.scene').count()) === 0); await clear();
     await g.get('ub.shell.saves.data.seen = ["intro"]; localStorage.setItem("unaccompanied-baggage", JSON.stringify(ub.shell.saves.data))');
     for (const b of ['Continue', 'Departures']) {
-      await g.get('localStorage.setItem("unaccompanied-baggage", JSON.stringify({ ...JSON.parse(localStorage.getItem("unaccompanied-baggage")), seen: ["intro"] }))'); await page.reload(); await page.waitForFunction('window.ub'); await watch();
+      await g.get('localStorage.setItem("unaccompanied-baggage", JSON.stringify({ ...JSON.parse(localStorage.getItem("unaccompanied-baggage")), seen: ["intro"] }))'); await page.reload(); await page.waitForFunction('window.ub', null, { polling: 100, timeout: 30000 * SLOW }); await watch();
       await page.locator(`.title button:has-text("${b}")`).first().dblclick(); await g.until('ub.screen() === "scene"'); await skip(); await g.until(`ub.screen() === "${b === 'Continue' ? 'play' : 'board'}"`); ok(`${b} first shows a scene that was missed`, (await g.get('log.join()')) === 'checkin'); await clear();
     }
-    await g.get('ub.go("title")'); const other = await g.ctx.newPage(); await other.goto(url); await other.waitForFunction('window.ub');
+    await g.get('ub.go("title")'); const other = await g.ctx.newPage(); await other.goto(url); await other.waitForFunction('window.ub', null, { polling: 100, timeout: 30000 * SLOW });
     await other.evaluate('ub.shell.saves.result("belts-1", { passed: true, gold: true, home: 6, seconds: 30 }); ub.shell.saves.data.settings.textSize = 1.2; ub.shell.saves.write()'); await g.until('ub.shell.saves.best("belts-1").gold'); ok('a second tab is heard at once', await g.get('document.documentElement.style.getPropertyValue("--scale") === "1.2"'));
     await g.get('ub.shell.saves.result("belts-3", { passed: true, gold: false, home: 5, seconds: 30 })'); const l = await other.evaluate('JSON.parse(localStorage.getItem("unaccompanied-baggage")).levels'); ok('and both keep what they won', l['belts-1'].gold && l['belts-3'].passed && l['checkin-1'].passed);
     await other.close(); await g.close();
@@ -296,7 +297,7 @@ const tests = {
     ok(`it builds into one file${r.status ? `: ${r.stderr.slice(-300)}` : ''}`, r.status === 0 && readdirSync(dir).filter((f) => /\.(js|css|html)$/.test(f) || f === 'assets').join() === 'index.html');
     try {
       const g = await open({ at: pathToFileURL(join(dir, 'index.html')).href, save: null }), { page } = g, asked = []; page.on('request', (q) => { if (/^https?:/.test(q.url())) asked.push(q.url()); });
-      await g.get('ub.go("play", "belts-2"); ub.jump(27.5)'); await page.keyboard.press('Space'); await g.until('ub.screen() === "results"'); await page.reload(); await page.waitForFunction('window.ub');
+      await g.get('ub.go("play", "belts-2"); ub.jump(27.5)'); await page.keyboard.press('Space'); await g.until('ub.screen() === "results"'); await page.reload(); await page.waitForFunction('window.ub', null, { polling: 100, timeout: 30000 * SLOW });
       ok('saves last from file://', await g.get('location.protocol === "file:" && ub.shell.saves.best("belts-2").gold')); ok('nothing is fetched', !asked.length); await g.close();
     } finally { rmSync(dir, { recursive: true, force: true }); }
   },

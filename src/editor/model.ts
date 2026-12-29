@@ -284,8 +284,10 @@ function setBags(d: LevelDef, bags: BagSpec[], from: number[]) {
   d.tips = d.tips?.filter((t: TipDef) => {
     if (typeof t.bag === 'number' && !(t.bag = now(t.bag))) return false;
     for (const k of ['when', 'until'] as const) {
-      const m = /^(\d+) (.*)$/.exec(t[k] ?? '');
-      if (m) { const n = now(Number(m[1])); if (!n) return false; t[k] = `${n} ${m[2]}`; }
+      if (t[k] === undefined) continue;
+      const parts = t[k]!.split(/ and /).map((c) => { const m = /^\s*(\d+) (.*)$/.exec(c), n = m && now(Number(m[1])); return m ? n && `${n} ${m[2]}` : c; });
+      if (parts.some((c) => !c)) return false;
+      t[k] = parts.join(' and ');
     }
     return true;
   });

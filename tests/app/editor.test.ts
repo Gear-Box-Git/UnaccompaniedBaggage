@@ -133,6 +133,12 @@ describe('resizing', () => {
 });
 
 describe('bags and steps', () => {
+  it('renumbers every half of a two-part tip', () => {
+    const tip = (when: string) => edit((d) => { d.tips = [{ text: 'Him', x: 5, y: 3, when }]; }), two = tip('1 open and 3 home');
+    M.removeBag(two, 1); expect(two.tips![0].when).toBe('1 open and 2 home'); ok(two);
+    const gone = tip('1 open and 2 home'); M.removeBag(gone, 1); expect(gone.tips).toBeUndefined();
+    const any = tip('any open and home>=1'); M.removeBag(any, 1); expect(any.tips![0].when).toBe('any open and home>=1');
+  });
   it('keeps how many may be missed', () => { const d = full(); M.addBag(d); expect(d.need).toBe(3); M.removeBag(d, 0); expect(d.need).toBe(2); while (d.bags.length) M.removeBag(d, 0); expect(d.need).toBe(1); M.addBag(d); M.addBag(d); expect(d.need).toBe(2); });
   it('keeps tips pointing at the same bag', () => {
     const d = full(); M.moveBag(d, 1, 0); expect(d.bags[0].kind).toBe('trunk'); expect(d.tips![0]).toMatchObject({ bag: 1, when: '1 x>=3.5 closed' }); M.moveBag(d, 0, 9); expect(d.bags[0].kind).toBe('trunk');

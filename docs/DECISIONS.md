@@ -21,3 +21,7 @@
 | 17 | Stickers are worn by bag colour | Works on every level without choosing again |
 | 18 | Menus sit on a still, blurred picture | The title scene only costs anything while it is on show |
 | 19 | Messages and late choices live in one strip above the time bar, and the picture is framed above it | No floor that bags walk on is ever covered; the end-to-end test checks every level |
+| 20 | Most flights leave after one to two minutes, not two to three | Making them longer only added waiting. With stops and rewinds a level still takes minutes |
+| 21 | Leans and tides are marked under the time bar | Playtesters had to waste a first try to learn when they come |
+| 22 | The picture is framed around the bars' real shapes, and phones start close to the crowd | Playtesters found the bags too small |
+| 23 | A duck never sets a friend down on a floor that is flooded or about to be | He would drown for doing as he was told |

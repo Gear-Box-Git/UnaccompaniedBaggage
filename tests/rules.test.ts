@@ -147,6 +147,12 @@ describe('duck', () => {
     const up = run(L({ water: [{ x: 6, w: 6, surface: 1.5, rise: [{ t: 10, surface: 2.5 }] }], time: 40 }), ['wait 1 out', 'pack 1 duck', 'wait 1 x>=5', 'open 1 right', 'wait 1 docked x>=9 y>=2.9', 'close 1', 'wait 1 home']);
     expect(up.problem).toBeNull();
   });
+  it('lets a friend off where the bank is only damp', () => {
+    for (const surface of [2.5, 3, 3.1]) {
+      const r = run(L({ kinds: ['regular', 'regular'], water: [{ x: 6, w: 12, surface }], time: 40 }), ['wait 1 out', 'pack 1 duck', 'wait 1 x>=5', 'open 1 right', 'wait 2 home']);
+      expect(r.problem, `${surface}`).toBeNull();
+    }
+  });
   describe('and rising water', () => {
     const tide = (t: number) => world([...E(18, 4), '............######', '............######', '######......######', '######......######', '##################'], {
       kinds: ['regular', 'regular'], hatch: { x: 1.5, y: 3, dir: 1, interval: 2 }, gate: { x: 16, y: 5 }, time: 60, water: [{ x: 0, w: 12, surface: 2.5, rise: [{ t, surface: 2.5 }, { t: t + 12, surface: 4.5 }] }] });

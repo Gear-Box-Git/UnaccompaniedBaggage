@@ -18,6 +18,8 @@ export const T = {
   fanRange: 6 * SUB, fanPush: 30, fanBelow: 500, fanAbove: 3 * SUB,
 
   duckPaddle: 20, duckHalf: 900, duckDeck: 500, duckHop: 1600, duckDock: 400, stepUp: 600,
+  /** Water this far above the floor carries a walking bag off. */
+  drownDepth: 400,
   /** A friend stays aboard at a bank that will be under water within this many ticks. */
   duckLook: 300,
 

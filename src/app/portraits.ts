@@ -29,13 +29,18 @@ class Booth {
     p.set({ ...POSES[mood], blink: false }); this.cast.update(0);
     const { w, up } = frame(kind), c = this.cam; this.r.setSize(Math.round(w * PX), Math.round(up * PX), false);
     c.left = -w / 2; c.right = w / 2; c.top = up / 2; c.bottom = -up / 2; c.near = 0.1; c.far = 20; c.position.set(0, up / 2 - 0.1 + 0.9, 8); c.lookAt(0, up / 2 - 0.1, 0); c.updateProjectionMatrix();
-    this.r.render(this.scene, c); return this.r.domElement.toDataURL('image/png');
+    this.r.render(this.scene, c); if (this.r.getContext().isContextLost()) throw new Error('lost'); return this.r.domElement.toDataURL('image/png');
   }
 }
 /** Size of a portrait in units, so that a trunk stays bigger than a little one. */
 const frame = (k: BagKind) => ({ w: { regular: 1.22, little: 0.78, briefcase: 1.34, trunk: 1.86 }[k], up: topOf(k) + (k === 'little' ? 0.3 : 0.42) });
 let booth: Booth | null = null, broken = false; const taken = new Map<string, string>();
 
+/** Sets the booth up while nothing else is going on, so that the first results screen does not wait for it. */
+export function readyPortraits() {
+  const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 1500));
+  idle(() => { if (!booth && !broken) portrait({ colour: 'blue', kind: 'regular', mood: 'happy' }); }, { timeout: 8000 });
+}
 /** A picture of the bag himself, as he looks in the game. Where that cannot be had, a drawing of him. */
 export function portrait(s: Sitter): HTMLElement {
   const key = `${s.colour} ${s.kind} ${s.mood}`; let src = taken.get(key);

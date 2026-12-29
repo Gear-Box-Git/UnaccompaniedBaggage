@@ -209,10 +209,10 @@ function waterAt(L: Level, S: SimState, x: number, y = Infinity): { surface: num
   return null;
 }
 
-/** Is this floor under water, or going to be before anybody could walk away? Ducks keep a friend aboard there. */
+/** Is this floor too deep in water to walk on, or going to be before anybody could walk away? Ducks keep a friend aboard there. */
 function flooding(L: Level, S: SimState, at: { x: number; y: number }) {
   const w = waterAt(L, S, at.x, at.y);
-  return w !== null && Math.max(w.surface, surfaceAt(L, w.i, S.tick + T.duckLook)) > at.y;
+  return w !== null && Math.max(w.surface, surfaceAt(L, w.i, S.tick + T.duckLook)) >= at.y + T.drownDepth;
 }
 
 /** Is there a clear line along the row at height y between two x positions? */
@@ -433,7 +433,7 @@ class World {
     const w = waterAt(L, S, b.x, b.y);
     if (!w) return;
     if (active(b, 'duck') && w.surface + T.duckDeck > b.y + NEAR) { b.phase = 'float'; b.y = w.surface + T.duckDeck; b.timer = 0; this.emit('float', b); }
-    else if (w.surface >= b.y + 400) this.lose(b, 'water');
+    else if (w.surface >= b.y + T.drownDepth) this.lose(b, 'water');
   }
 
   turn(b: Bag) {
@@ -463,7 +463,7 @@ class World {
     if (!here) { this.fall(b); return; }
     b.on = here.block;
     const w = waterAt(L, S, b.x, b.y);
-    if (w && w.surface >= b.y + 400) { this.lose(b, 'water'); return; }
+    if (w && w.surface >= b.y + T.drownDepth) { this.lose(b, 'water'); return; }
 
     let pace = k.speed;
     if (little && !frozen) pace = this.follow(b);

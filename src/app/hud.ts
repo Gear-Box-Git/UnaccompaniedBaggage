@@ -107,15 +107,15 @@ export class Hud implements ControlHost {
   private layout() {
     const H = window.innerHeight, t = this.top.getBoundingClientRect(), b = this.bottom.getBoundingClientRect();
     // Bars grow as their words come in: measure again when one is clearly wider, not for every digit.
-    const wide = [...this.top.children, ...this.bottom.children].map((e) => e.getBoundingClientRect().width); if (wide.some((w, i) => w > (this.wide[i] ?? 0) + 10)) this.wide = wide;
-    const key = `${H}|${window.innerWidth}|${t.bottom | 0}|${b.top | 0}|${this.wide.map(Math.round)}`;
+    const wide = [...this.top.children, ...this.bottom.children].map((e) => (e as HTMLElement).offsetWidth); if (wide.some((w, i) => w > (this.wide[i] ?? 0) + 10)) this.wide = wide;
+    const size = `${H}|${window.innerWidth}`, same = this.layoutKey.startsWith(size), key = `${size}|${t.bottom | 0}|${b.top | 0}|${this.wide.map(Math.round)}`;
     if (key === this.layoutKey || !H) return;
     this.layoutKey = key;
     this.play.view.margin = { top: Math.min(0.34, (t.bottom + 10) / H + (this.play.shelf.some((k) => k === 'spring' || k === 'balloons') ? 0.05 : 0)), bottom: Math.min(0.3, (H - b.top) / H + 0.005) };
     // The level may use the gaps between the bars. What lies above the top ones or below the bottom ones is no use to anybody.
     const W = window.innerWidth, cover = (el: Element, up: boolean) => { const r = el.getBoundingClientRect(); return { l: (r.left - 12) / W, r: (r.right + 12) / W, t: up ? -1 : (r.top - 8) / H, b: up ? (r.bottom + 10) / H : 2 }; };
     this.play.view.covers = [...[...this.top.children].filter((e) => (e as HTMLElement).offsetParent).map((e) => cover(e, true)), ...[...this.bottom.children].map((e) => cover(e, false))];
-    this.play.view.frame(true);
+    this.play.view.frame(true, same);
   }
 
   /* ---- the time bar ---- */
