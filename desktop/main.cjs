@@ -35,7 +35,7 @@ async function check(w) {
   const thumbs = {}, shot = async (n) => { const i = await w.webContents.capturePage(); fs.writeFileSync(`${smoke}-${n}.png`, i.toPNG()); thumbs[n] = i.resize({ width: 480 }).toJPEG(55).toString('base64'); };
   const errors = []; w.webContents.on('render-process-gone', (_, d) => errors.push(d.reason));
   try {
-    await until('!!window.ub', 'the game'); await new Promise((r) => setTimeout(r, 2500)); await shot('title');
+    await until('!!window.ub && !document.getElementById("wait")', 'the first picture'); out.firstPicture = Math.round(await js('performance.now()')); await new Promise((r) => setTimeout(r, 2500)); await shot('title');
     out.levels = await js('ub.go("play","belts-2"), document.querySelectorAll(".slot").length'); await js('ub.jump(16,"gold")'); await new Promise((r) => setTimeout(r, 1200)); await shot('level');
     out.gl = await js('(()=>{const g=ub.view.renderer.getContext(),e=g.getExtension("WEBGL_debug_renderer_info");return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):"?"})()');
     await js('ub.jump(27.5,"gold"), ub.play.togglePause()'); await until('!!ub.play && !!ub.play.state.over', 'the end of the level');

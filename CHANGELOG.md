@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.9.0
+## 1.0.0
 
-Release candidate for testing.
+The first release.
 
 - 33 levels in six areas, plus six rescue levels, each with a replayed ordinary and gold answer
 - Nine items, four kinds of bag, exact and unlimited rewind

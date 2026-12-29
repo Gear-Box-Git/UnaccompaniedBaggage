@@ -1,5 +1,5 @@
 name: Release
-# Pushing a tag such as v1.0.0 builds every download, publishes them with checksums,
+# Publishing a release on GitHub with a new tag such as v1.0.0 (or pushing the tag) builds every download, publishes them with checksums,
 # then downloads each one from the release page and plays it on its own system.
 # The Mac file joins the release by itself, because GitHub's Macs can take long to become free.
 on:
@@ -40,7 +40,15 @@ jobs:
       - run: cd release && sha256sum *.zip | tee SHA256SUMS.txt
       - name: Notes from the changelog
         run: awk -v v="${TAG#v}" '$0 ~ "^## \\[?" v "([^0-9.-]|$)" {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md && test -s notes.md
-      - run: gh release create "$TAG" release/* --title "Unaccompanied Baggage ${TAG#v}" --notes-file notes.md --verify-tag $(case "$TAG" in *-*|v0.*) echo --prerelease;; esac)
+      - name: Attach to the release, or make it if only the tag was pushed
+        run: |
+          name="Unaccompanied Baggage ${TAG#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file notes.md --title "$name" --prerelease
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --title "$name" --notes-file notes.md --verify-tag --prerelease
+          fi
   verify:
     needs: publish
     strategy:
@@ -93,3 +101,10 @@ jobs:
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: verify-macos-arm64, path: out }
+  finish:
+    # Only now, with every file downloaded and played, does it stop being a pre-release.
+    needs: [verify, mac]
+    if: ${{ !startsWith(inputs.tag || github.ref_name, 'v0.') && !contains(inputs.tag || github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release edit "$TAG" --prerelease=false --latest
