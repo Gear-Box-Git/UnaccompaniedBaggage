@@ -68,7 +68,7 @@ jobs:
         with: { name: "verify-${{ matrix.file }}", path: out/smoke }
   mac:
     needs: publish
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
