@@ -28,5 +28,7 @@ if (file.includes('-web')) {
   const r = spawnSync(headless ? 'xvfb-run' : exe, headless ? ['-a', '-s', '-screen 0 1280x720x24', exe] : [], { env: { ...process.env, UB_SMOKE: tag }, stdio: ['ignore', 'ignore', 'pipe'], timeout: 240000, encoding: 'utf8' });
   result = existsSync(`${tag}.json`) ? JSON.parse(readFileSync(`${tag}.json`, 'utf8')) : { ok: false, status: r.status, signal: r.signal, stderr: r.stderr?.slice(-1500) };
 }
+// Small pictures go into the log, where they can be read even if the full ones cannot be fetched.
+const { thumbs = {} } = result; delete result.thumbs; for (const [n, d] of Object.entries(thumbs)) console.log(`thumb ${n} ${d}`);
 console.log(path.basename(file), JSON.stringify(result));
-process.exit(result.ok ? 0 : 1);
+process.exitCode = result.ok ? 0 : 1;

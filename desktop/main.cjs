@@ -8,7 +8,10 @@ if (smoke) { app.commandLine.appendSwitch('enable-unsafe-swiftshader'); app.comm
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (!smoke && !app.requestSingleInstanceLock()) app.quit();
 
+app.commandLine.appendSwitch('disable-component-update'); app.commandLine.appendSwitch('disable-background-networking');
 app.whenReady().then(async () => {
+  // Chromium would otherwise fetch a spelling dictionary, although nothing here is ever spell-checked.
+  session.defaultSession.setSpellCheckerEnabled(false); if (process.platform !== 'darwin') { session.defaultSession.setSpellCheckerLanguages([]); session.defaultSession.setSpellCheckerDictionaryDownloadURL('https://localhost/'); }
   session.defaultSession.setPermissionRequestHandler((_, what, done) => done(what === 'fullscreen' || what === 'clipboard-sanitized-write' || what === 'clipboard-read'));
   session.defaultSession.setPermissionCheckHandler((_, what) => what === 'fullscreen' || what === 'clipboard-sanitized-write' || what === 'clipboard-read');
   // Nothing in the game needs a network, so there isn't one.
@@ -29,7 +32,7 @@ app.on('window-all-closed', () => app.quit());
 async function check(w) {
   const js = (s) => w.webContents.executeJavaScript(s), out = { ok: false, platform: process.platform, arch: process.arch, electron: process.versions.electron, version: app.getVersion() };
   const until = async (s, what, ms = 90000) => { for (const t = Date.now(); Date.now() - t < ms;) { if (await js(s)) return; await new Promise((r) => setTimeout(r, 200)); } throw new Error(`Waited too long for ${what}`); };
-  const shot = async (n) => fs.writeFileSync(`${smoke}-${n}.png`, (await w.webContents.capturePage()).toPNG());
+  const thumbs = {}, shot = async (n) => { const i = await w.webContents.capturePage(); fs.writeFileSync(`${smoke}-${n}.png`, i.toPNG()); thumbs[n] = i.resize({ width: 480 }).toJPEG(55).toString('base64'); };
   const errors = []; w.webContents.on('render-process-gone', (_, d) => errors.push(d.reason));
   try {
     await until('!!window.ub', 'the game'); await new Promise((r) => setTimeout(r, 2500)); await shot('title');
@@ -38,8 +41,12 @@ async function check(w) {
     await js('ub.jump(27.5,"gold"), ub.play.togglePause()'); await until('!!ub.play && !!ub.play.state.over', 'the end of the level');
     out.gold = await js('ub.play.session.gold'); await new Promise((r) => setTimeout(r, 1500)); await shot('results');
     out.saved = await js('/belts-2/.test(localStorage.getItem("unaccompanied-baggage")||"")');
+    // How fast this machine draws a full crowd. Told, not judged: test machines have no real graphics card.
+    out.crowd = await js(`(async () => { ub.shell.load({ format: 1, id: 'crowd', name: 'Crowd', area: 'belts', map: [...Array(9).fill('.'.repeat(24)), '#'.repeat(24), '#'.repeat(24)], hatch: { x: 1.5, y: 2, dir: 1, interval: 0.25 }, gate: { x: 22, y: 8 }, bags: Array.from({ length: 60 }, (_, i) => ({ kind: ['regular', 'little', 'briefcase', 'trunk'][i % 4], colour: 'blue' })), need: 60, time: 90, shelf: {} }, 'test');
+      ub.play.session.advance(960); ub.play.flow = 'play'; let n = 0; const t = performance.now(); await new Promise((r) => { const f = () => { n++; performance.now() - t > 4000 ? r() : requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      return { fps: Math.round(n / (performance.now() - t) * 1000), out: ub.play.state.bags.filter((b) => b.phase !== 'queue' && b.phase !== 'home').length, size: innerWidth + 'x' + innerHeight }; })()`); await shot('crowd');
     out.ok = out.gold && out.saved && errors.length === 0;
   } catch (e) { out.error = String(e); }
-  out.errors = errors; fs.writeFileSync(`${smoke}.json`, JSON.stringify(out, null, 1));
+  out.errors = errors; out.thumbs = thumbs; fs.writeFileSync(`${smoke}.json`, JSON.stringify(out, null, 1));
   app.exit(out.ok ? 0 : 1);
 }
